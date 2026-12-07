@@ -1,0 +1,108 @@
+# Baut die iPhone-App (Capacitor) auf einem Mac von GitHub und lädt sie zu App Store Connect hoch.
+# Start: Push auf main mit Änderung unter ios/ – oder in GitHub unter Actions → „iPhone-App“ → Run workflow.
+# Ohne Secrets wird nur zur Probe für den Simulator gebaut.
+# Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (Inhalt der .p8-Datei), APPLE_TEAM_ID.
+# Das Protokoll landet im Zweig ios-protokoll (Datei protokoll.txt).
+name: iPhone-App
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ios
+  cancel-in-progress: false
+jobs:
+  bauen:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vorbereiten
+        run: |
+          LOG="$RUNNER_TEMP/log"; echo "LOG=$LOG" >> "$GITHUB_ENV"; mkdir -p "$LOG"
+          {
+            echo "Lauf ${{ github.run_number }} · $(date -u) · Commit ${GITHUB_SHA::7}"
+            XC=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
+            sudo xcode-select -s "$XC"
+            xcodebuild -version
+            sw_vers -productVersion
+            if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ] && [ -n "$APPLE_TEAM_ID" ]; then echo "Secrets: alle 4 da"; echo "SIGNIEREN=ja" >> "$GITHUB_ENV"; else
+              echo "Secrets fehlen:$( [ -z "$ASC_KEY_ID" ] && echo ' ASC_KEY_ID')$( [ -z "$ASC_ISSUER_ID" ] && echo ' ASC_ISSUER_ID')$( [ -z "$ASC_KEY_P8" ] && echo ' ASC_KEY_P8')$( [ -z "$APPLE_TEAM_ID" ] && echo ' APPLE_TEAM_ID') – nur Probebau"; echo "SIGNIEREN=nein" >> "$GITHUB_ENV"; fi
+          } 2>&1 | tee "$LOG/0-vorbereiten.txt"
+      - name: Spieldateien einpacken
+        run: |
+          set -o pipefail
+          cd ios && (npm ci --no-audit --no-fund && npm run sync) 2>&1 | tee "$LOG/1-sync.txt"
+      - name: Schlüssel und App Store Connect
+        id: asc
+        if: env.SIGNIEREN == 'ja'
+        run: |
+          set -o pipefail
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          echo "KEY=$KEY" >> "$GITHUB_ENV"
+          node ios/asc.js "$KEY" "$ASC_KEY_ID" "$ASC_ISSUER_ID" 2>&1 | tee "$LOG/2-asc.txt"
+      - name: Probebau (Simulator, ohne Signatur)
+        if: env.SIGNIEREN != 'ja'
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/native/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$LOG/3-bau.txt" | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" "$LOG/3-bau.txt"
+      - name: Archiv bauen und signieren
+        if: env.SIGNIEREN == 'ja'
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/native/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
+            -allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=${{ github.run_number }} 2>&1 | tee "$LOG/3-bau.txt" | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
+          grep -q "ARCHIVE SUCCEEDED" "$LOG/3-bau.txt"
+      - name: Hochladen zu App Store Connect
+        if: env.SIGNIEREN == 'ja' && steps.asc.outputs.app == 'ja'
+        run: |
+          set -o pipefail
+          sed "s/TEAM_ID/$APPLE_TEAM_ID/" ios/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee "$LOG/4-upload.txt" | grep -E "error|Upload|EXPORT (SUCCEEDED|FAILED)" || true
+          grep -q "EXPORT SUCCEEDED" "$LOG/4-upload.txt"
+      - uses: ruby/setup-ruby@v1
+        if: env.SIGNIEREN == 'ja' && steps.asc.outputs.app == 'ja'
+        with:
+          ruby-version: "3.3"
+      - name: Texte und Bilder in den App Store
+        if: env.SIGNIEREN == 'ja' && steps.asc.outputs.app == 'ja'
+        run: |
+          set -o pipefail
+          gem install fastlane --no-document > /dev/null
+          cat > "$RUNNER_TEMP/asc.json" <<JSON
+          {"key_id":"$ASC_KEY_ID","issuer_id":"$ASC_ISSUER_ID","key_filepath":"$KEY","in_house":false}
+          JSON
+          cd ios && fastlane deliver --api_key_path "$RUNNER_TEMP/asc.json" --app_identifier com.kahvehanebatak.app \
+            --app_version 1.0.0 --skip_binary_upload true --force true --submit_for_review false \
+            --metadata_path fastlane/metadata --screenshots_path fastlane/screenshots --overwrite_screenshots true \
+            --run_precheck_before_submit false --ignore_language_directory_validation true 2>&1 | tee "$LOG/5-texte.txt"
+      - name: Protokoll speichern
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP" && rm -rf prot && mkdir prot && cd prot
+          {
+            echo "Ergebnis: ${{ job.status }}"
+            for f in "$LOG"/*.txt; do echo; echo "===== $(basename "$f")"; grep -E "error:|Error|FEHLER|FEHLT|SUCCEEDED|FAILED|Secrets|Xcode|Bundle-ID|App in|Lauf|Upload|uploaded|Successfully" "$f" | head -80; echo "--- letzte Zeilen"; tail -40 "$f"; done
+          } > protokoll.txt
+          git init -q && git checkout -q -b ios-protokoll
+          git -c user.name=github-actions -c user.email=actions@github.com add protokoll.txt
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Protokoll Lauf ${{ github.run_number }}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ios-protokoll

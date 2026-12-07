@@ -1,0 +1,13 @@
+{
+  "appId": "com.kahvehanebatak.app",
+  "appName": "Batak",
+  "webDir": "www",
+  "backgroundColor": "#1A0E07",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1A0E07",
+    "scrollEnabled": false,
+    "limitsNavigationsToAppBoundDomains": false,
+    "path": "native"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "kahvehane-batak-ios",
+  "private": true,
+  "description": "iPhone-Hülle (Capacitor) für Kahvehane Batak – die Spieldateien liegen im Paket",
+  "scripts": {
+    "www": "node www-kopieren.js",
+    "sync": "node www-kopieren.js && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.6.2",
+    "@capacitor/ios": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  }
+}
