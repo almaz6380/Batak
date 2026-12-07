@@ -14,7 +14,7 @@
 <style>
 :root {
   --holz: #2a170d; --holz2: #4a2a17; --gold: #e8b04a; --creme: #fff6e4; --rot: #c8263a; --schwarz: #1d1d24;
-  --filz: #1d6b45; --filz2: #0f4a2e; --kw: 56px; --kh: 80px;
+  --filz: #1d6b45; --filz2: #0f4a2e; --kw: 56px; --kh: 80px; --z2: calc(var(--kh) + 6px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1a0e07; color: var(--creme);
@@ -33,7 +33,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 .kozAnzeige { display: inline-block; min-width: 30px; padding: 0 6px; border-radius: 8px; background: var(--creme); color: var(--schwarz); font-size: 18px; font-weight: 700; }
 .kozAnzeige.rot { color: var(--rot); }
 
-.filz { position: absolute; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 96px); bottom: 200px;
+.filz { position: absolute; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 96px); bottom: calc(200px + var(--z2));
   border-radius: 48% / 34%; border: 11px solid transparent;
   background: radial-gradient(ellipse at 50% 40%, rgba(255,240,180,.16) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.45) 100%) padding-box,
     url(bilder/tisch/filz.webp) center / cover padding-box,
@@ -42,9 +42,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 .filz::after { content: "KAHVEHANE"; position: absolute; left: 0; right: 0; top: 50%; text-align: center; transform: translateY(-50%);
   font-weight: 800; letter-spacing: 6px; font-size: 13px; color: rgba(255,255,255,.06); }
 .deko { position: absolute; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0,0,0,.55)); }
-.deko.cay { right: 16px; bottom: 210px; width: 46px; }
-.deko.seker { right: 64px; bottom: 212px; width: 22px; }
-.deko.tesbih { left: 18px; bottom: 208px; width: 40px; transform: rotate(-18deg); }
+.deko.cay { right: 16px; bottom: calc(210px + var(--z2)); width: 46px; }
+.deko.seker { right: 64px; bottom: calc(212px + var(--z2)); width: 22px; }
+.deko.tesbih { left: 18px; bottom: calc(208px + var(--z2)); width: 40px; transform: rotate(-18deg); }
 /* Porträts der Figuren: Foto über der gezeichneten Figur (die bleibt, falls das Bild nicht lädt) */
 .bild, .meinBild { position: relative; }
 .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -83,7 +83,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
   font-size: 13px; line-height: 1.25; box-shadow: 0 4px 14px rgba(0,0,0,.45); animation: blase .25s ease-out; pointer-events: none; }
 @keyframes blase { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 
-#mitte { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 96px + (100% - 296px - env(safe-area-inset-top, 0px)) / 2);
+#mitte { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 96px + (100% - 296px - var(--z2) - env(safe-area-inset-top, 0px)) / 2);
   width: 0; height: 0; z-index: 4; }
 #mitte .karte { position: absolute; transition: transform .35s ease-in, opacity .35s ease-in; }
 .platz0 { left: calc(var(--kw) * -0.5); top: calc(var(--kh) * -0.05); }
@@ -112,18 +112,18 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
   background: repeating-linear-gradient(45deg, transparent 0 3px, rgba(255,255,255,.35) 3px 4px), repeating-linear-gradient(-45deg, #b3122a 0 3px, rgba(255,255,255,.35) 3px 4px);
   box-shadow: 0 0 0 1px #8a0d20; }
 
-#ichInfo { position: absolute; left: 0; right: 0; bottom: 150px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px;
+#ichInfo { position: absolute; left: 0; right: 0; bottom: calc(150px + var(--z2)); height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px;
   font-size: 14px; z-index: 5; text-shadow: 0 1px 2px #000; padding: 0 8px; }
 #ichInfo .meinBild { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; border: 2px solid rgba(0,0,0,.4); flex: none; }
 #ichInfo.dran .meinBild { border-color: var(--gold); box-shadow: 0 0 12px rgba(232,176,74,.8); }
 #status { font-size: 13px; opacity: .95; }
-#hand { position: absolute; left: 6px; right: 6px; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); height: calc(var(--kh) + 26px); z-index: 6; }
+#hand { position: absolute; left: 6px; right: 6px; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); height: calc(var(--kh) + 26px + var(--z2)); z-index: 6; }
 #hand .karte { position: absolute; bottom: 0; transition: transform .15s, filter .15s; }
 #hand .karte.hoch { transform: translateY(-22px); box-shadow: 0 6px 14px rgba(0,0,0,.6); }
 #hand .karte.aus { filter: brightness(.55) saturate(.6); }
 #hand .karte.tipp::after { content: ""; position: absolute; right: 2px; top: 2px; width: 15px; height: 15px; background: url(bilder/ui/trainer.webp) center / contain; }
 #hand .karte.tipp { box-shadow: 0 0 0 3px #ffe27a, 0 0 14px rgba(255,226,122,.9); }
-#tipp { position: absolute; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 198px); z-index: 7;
+#tipp { position: absolute; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 198px + var(--z2)); z-index: 7;
   background: rgba(255,246,228,.96); color: #2a170d; border-radius: 12px; padding: 7px 10px; font-size: 13px; line-height: 1.3;
   box-shadow: 0 4px 16px rgba(0,0,0,.5); display: none; }
 #tipp.zeigen { display: block; }
@@ -165,7 +165,7 @@ h3 { margin: 14px 0 6px; font-size: 14px; color: var(--gold); text-transform: up
 .schalter.an .knipser { background: var(--gold); } .schalter.an .knipser::after { left: 25px; }
 details { margin-top: 8px; background: rgba(255,255,255,.05); border-radius: 12px; padding: 8px 10px; }
 summary { font-size: 14px; font-weight: 700; }
-#bietPanel, #kozPanel { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--kh) + 36px); left: 6px; right: 6px; border-radius: 18px;
+#bietPanel, #kozPanel { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--kh) + 36px + var(--z2)); left: 6px; right: 6px; border-radius: 18px;
   border: 2px solid var(--gold); padding: 10px 10px 12px; background: rgba(43,24,13,.97); }
 #bietPanel h2, #kozPanel h2 { font-size: 17px; margin-bottom: 2px; } #bietPanel .unter, #kozPanel .unter { margin-bottom: 0; font-size: 13px; }
 .bietGitter { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
@@ -5089,11 +5089,15 @@ function zeichneHand(v) {
   const meinZug = v.am === v.s && v.phase === "spiel";
   const legal = meinZug ? erlaubt(v.hand, v.stich, v.koz, v.gebrochen) : null;
   const W = el.clientWidth || 360, kw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kw")) || 56;
-  const n = h.length, step = n > 1 ? Math.min(kw * 0.82, (W - kw) / (n - 1)) : 0, off = (W - (kw + step * (n - 1))) / 2;
+  // Zwei Reihen (oben die erste Hälfte), damit jede Karte ganz zu sehen ist; bis 7 Karten eine Reihe
+  const kh = kw * 1.42, n = h.length, oben = n > 7 ? Math.ceil(n / 2) : 0;
+  const reihe = k => { const step = k > 1 ? Math.min(kw + 4, (W - kw) / (k - 1)) : 0; return { step, off: (W - (kw + step * (k - 1))) / 2 }; };
+  const r1 = reihe(oben), r2 = reihe(n - oben);
   const tipp = einst.trainer && meinZug && app.tipp && app.tipp.key === zugKey(v) ? app.tipp.c : -1;
   const html = h.map((c, i) => {
     const cls = [legal && !legal.includes(c) ? "aus" : "", app.auswahl === c ? "hoch" : "", tipp === c ? "tipp" : ""].join(" ");
-    return karteHTML(c, cls).replace('class="karte', `style="left:${off + i * step}px;z-index:${i + 1}" class="karte`);
+    const o = i < oben, r = o ? r1 : r2, j = o ? i : i - oben;
+    return karteHTML(c, cls).replace('class="karte', `style="left:${r.off + j * r.step}px;bottom:${o ? Math.round(kh + 6) : 0}px;z-index:${i + 1}" class="karte`);
   }).join("");
   setHTML(el, html);
 }
@@ -5841,7 +5845,7 @@ $("einladung").addEventListener("click", e => {
    ================================================================ */
 function groesse() {
   const w = Math.min(window.innerWidth, 520), h = window.innerHeight;
-  const kw = Math.max(40, Math.min(66, (w - 20) / 7.2, h / 13));
+  const kw = Math.max(40, Math.min(66, (w - 20) / 7.2, h / 14.5));
   document.documentElement.style.setProperty("--kw", kw + "px");
   document.documentElement.style.setProperty("--kh", Math.round(kw * 1.42) + "px");
   if (app.v) { $("hand")._html = ""; render(); }
