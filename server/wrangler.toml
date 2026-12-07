@@ -1,0 +1,18 @@
+# Online-Server für Kahvehane Batak (Cloudflare Worker + Durable Objects)
+# Deploy:  cd server && npx wrangler deploy
+name = "kahvebatak"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "TISCH"
+class_name = "Tisch"
+
+[[durable_objects.bindings]]
+name = "ZENTRALE"
+class_name = "Zentrale"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Tisch", "Zentrale"]

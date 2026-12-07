@@ -1,9 +1,10 @@
 // Online mit Freunden: Gastgeber und zwei Gäste in drei Fenstern, freier Platz = Computer.
 // Aufruf: im Ordner batak  python3 -m http.server 8766 &   dann  node tests/online.test.js local
-//   local = Test-Verbindung zwischen Fenstern ohne Internet, peer = echter PeerJS-Vermittlungsdienst (braucht Internet).
+//   local  = Test-Verbindung zwischen Fenstern ohne Internet
+//   server = über den eigenen Online-Server, lokal gestartet:  cd server && npx wrangler dev --port 8787
 "use strict";
 const { chromium, devices } = require("playwright");
-const art = process.argv[2] === "peer" ? "" : "&net=local";
+const art = process.argv[2] === "server" ? "&api=ws://localhost:8787/api/v3" : "&net=local";
 const URL = `http://localhost:8766/?runden=1&modus=ihaleli&stufe=2&tempo=6&auto${art}`;
 
 let failed = 0;
@@ -11,8 +12,10 @@ const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (
 
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ ...devices["Pixel 7"] });
+  // local: alle Fenster im selben Browser (BroadcastChannel). server: jedes Fenster ein eigenes Handy mit eigenem Online-Profil
+  const geteilt = await browser.newContext({ ...devices["Pixel 7"] });
   const fenster = async (sprache) => {
+    const ctx = art.includes("api") ? await browser.newContext({ ...devices["Pixel 7"] }) : geteilt;
     const p = await ctx.newPage(); p.fehler = [];
     p.on("pageerror", e => p.fehler.push(e.message));
     p.on("console", m => { if (m.type() === "error") p.fehler.push(m.text()); });

@@ -1,6 +1,6 @@
 // Kahvehane Batak Service-Worker: macht das Spiel installierbar und (gegen den Computer) offline spielbar.
-const VERSION = "kahvebatak-v4";
-const PEER = "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js";
+// Online-Spiel läuft über den eigenen Server (server/), nicht über diesen Speicher.
+const VERSION = "kahvebatak-v5";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/icon-maskable-512.png", "./bilder/start.webp",
   ...["J", "Q", "K"].flatMap(b => ["S", "H", "D", "C"].map(f => `./bilder/karten/${b}${f}.svg`)),
@@ -12,7 +12,6 @@ self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSION);
     await cache.addAll(SHELL);
-    await cache.add(new Request(PEER, { mode: "cors" })).catch(() => {});
     await self.skipWaiting();
   })());
 });
@@ -33,7 +32,7 @@ self.addEventListener("fetch", event => {
     })());
     return;
   }
-  if (url.origin === self.location.origin || req.url === PEER) {
+  if (url.origin === self.location.origin && !url.pathname.includes("/api/")) {
     event.respondWith((async () => {
       const hit = await caches.match(req, { ignoreSearch: url.origin === self.location.origin });
       if (hit) return hit;

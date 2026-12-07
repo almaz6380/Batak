@@ -204,6 +204,22 @@ input[type=text] { width: 100%; padding: 12px; border-radius: 12px; border: 2px 
 .fehlerListe button { margin: 3px; padding: 5px 10px; border-radius: 10px; background: rgba(255,120,120,.25); font-size: 13px; }
 .stat { text-align: center; font-size: 12px; opacity: .7; margin-top: 12px; }
 .sieger { font-size: 40px; text-align: center; }
+/* Online: Freunde, Einladung */
+.freund { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.06); margin-top: 6px; font-size: 14px; }
+.freund bdi { font-weight: 700; } .freund small { opacity: .75; flex: 1; }
+.freund button { padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.14); font-size: 13px; font-weight: 700; }
+.freund button.ein { background: var(--gold); color: #2a170d; }
+.punkt { width: 10px; height: 10px; border-radius: 50%; background: #777; flex: none; }
+.punkt.online { background: #5fd07a; box-shadow: 0 0 6px #5fd07a; } .punkt.spielt { background: #f0b84a; }
+.freundMehr { display: flex; gap: 6px; margin: 4px 0 0; } .freundMehr button { flex: 1; padding: 8px; border-radius: 10px; background: rgba(255,120,120,.2); font-size: 13px; }
+.freundMehr button[data-a=entfernen] { background: rgba(255,255,255,.12); }
+.codeZeile { display: flex; gap: 8px; margin-top: 8px; } .codeZeile input { flex: 1; font-size: 16px; padding: 10px; } .codeZeile button { flex: none; width: auto; margin: 0; padding: 0 14px; }
+.kleinLinks { text-align: center; margin-top: 14px; font-size: 12px; opacity: .75; }
+.kleinLinks a, .kleinLinks button { color: var(--creme); background: none; text-decoration: underline; font-size: 12px; padding: 4px; }
+.gross small { display: block; font-size: 12px; font-weight: 600; opacity: .8; }
+#einladung { position: absolute; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 56px); z-index: 45; padding: 12px;
+  background: rgba(43,24,13,.97); border: 2px solid var(--gold); border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.6); text-align: center; font-weight: 700; animation: blase .25s ease-out; }
+#einladung .reihe button { margin-top: 10px; }
 /* Sprachwahl */
 #menuPanel { padding-top: calc(env(safe-area-inset-top, 0px) + 50px);
   background: linear-gradient(180deg, rgba(28,15,7,.55) 0%, rgba(28,15,7,.9) 32%, rgba(28,15,7,.96) 100%), url(bilder/start.webp) center top / cover, #1c0f07; }
@@ -300,14 +316,20 @@ table.tafel td.n { text-align: start; }
     <div class="unter" data-t="onlineUnter"></div>
     <h3 data-t="deinName"></h3>
     <input type="text" id="nameFeld" maxlength="14" data-tp="namePlatzhalter">
-    <button class="gross" id="hostKnopf" data-t="eroeffnen"></button>
-    <h3 data-t="beitretenTitel"></h3>
-    <input type="text" id="codeFeld" inputmode="numeric" maxlength="4" data-tp="codePlatzhalter">
-    <button class="zweit" id="joinKnopf" data-t="beitreten"></button>
+    <div class="status" id="nameStatus"></div>
+    <div id="schnellBereich"></div>
+    <h3><img class="ik" src="bilder/ui/freunde.webp" alt=""> <span data-t="freundeTitel"></span></h3>
+    <div id="freundeBereich"></div>
+    <div class="codeZeile"><input type="text" id="freundFeld" maxlength="8" autocapitalize="characters" data-tp="freundCodePlatzhalter"><button class="zweit" id="freundDazuKnopf" data-t="hinzufuegen"></button></div>
+    <h3 data-t="mitCode"></h3>
+    <button class="zweit" id="hostKnopf" data-t="eroeffnen"></button>
+    <div class="codeZeile"><input type="text" id="codeFeld" inputmode="numeric" maxlength="4" data-tp="codePlatzhalter"><button class="zweit" id="joinKnopf" data-t="beitreten"></button></div>
     <div class="status" id="onlineStatus"></div>
     <button class="zweit" id="onlineZurueck" data-t="zurueck"></button>
+    <div class="kleinLinks"><a href="datenschutz.html" target="_blank" rel="noopener" data-t="datenschutz"></a> · <button id="profilLoeschen" data-t="profilLoeschen"></button></div>
   </div>
   <div class="voll hidden" id="lobbyPanel"></div>
+  <div class="hidden" id="einladung"></div>
 
   <div class="voll hidden regeln" id="regelPanel">
     <h2 data-t="regelTitel"></h2>
@@ -950,6 +972,47 @@ de: {
   netKeinSpiel: "Kein Spiel mit diesem Code gefunden.",
   netVergeben: "Code schon vergeben, bitte nochmal versuchen.",
   netFehler: "Verbindung fehlgeschlagen.",
+  schnellesSpiel: "🎲 Schnelles Spiel",
+  schnellesSpielKlein: "mit Spielern aus aller Welt · {modus}",
+  sucheLaeuft: "Suche Mitspieler für {modus} …",
+  abbrechen: "Abbrechen",
+  keinerDa: "Gerade sucht niemand. Spiel gegen die Figuren im Kaffeehaus!",
+  gegenComputer: "▶ Gegen den Computer spielen",
+  gefunden: "Mitspieler gefunden! Gleich geht's los …",
+  freundeTitel: "Freunde",
+  keineFreunde: "Noch keine Freunde. Schick deinen Code!",
+  deinCode: "Dein Freundescode: <b>{code}</b>",
+  codeTeilen: "📤 Code teilen",
+  freundCodePlatzhalter: "Code eines Freundes",
+  hinzufuegen: "Hinzufügen",
+  freundDazu: "Freund hinzugefügt.",
+  codeFalsch: "Diesen Code gibt es nicht.",
+  codeSelbst: "Das ist dein eigener Code.",
+  zOnline: "online",
+  zSpielt: "spielt gerade",
+  zAus: "offline",
+  einladen: "Einladen",
+  eingeladen: "Einladung an {name} geschickt.",
+  nichtOnline: "{name} ist gerade nicht online.",
+  einladungVon: "{name} lädt dich zu {modus} ein.",
+  annehmen: "Annehmen",
+  ablehnen: "Nein danke",
+  entfernen: "Entfernen",
+  blockieren: "Blockieren",
+  melden: "Melden",
+  blockiertOk: "{name} ist blockiert.",
+  gemeldetOk: "Danke! Wir sehen uns {name} an.",
+  mitspieler: "Mitspieler",
+  nameVerboten: "Dieser Name ist nicht erlaubt.",
+  keinServer: "Keine Verbindung zum Online-Server.",
+  datenschutz: "Datenschutz",
+  profilLoeschen: "Online-Profil löschen",
+  loeschenFrage: "Online-Profil, Freundescode und Freunde wirklich löschen?",
+  profilGeloescht: "Dein Online-Profil ist gelöscht.",
+  profilAnlegen: "Online-Profil anlegen",
+  freundText: "Spiel mit mir Batak im Kaffeehaus! Mein Freundescode: {code}",
+  mitCode: "Mit Code spielen",
+  netVoll: "Der Tisch ist schon voll.",
   deinSpiel: "👥 Dein Spiel",
   verbunden: "👥 Verbunden",
   codeAnsage: "Freunde geben diesen Code ein:",
@@ -1225,6 +1288,47 @@ tr: {
   netKeinSpiel: "Bu kodla bir oyun bulunamadı.",
   netVergeben: "Kod zaten alınmış, lütfen tekrar dene.",
   netFehler: "Bağlantı kurulamadı.",
+  schnellesSpiel: "🎲 Hızlı Oyun",
+  schnellesSpielKlein: "dünyanın her yerinden oyuncularla · {modus}",
+  sucheLaeuft: "{modus} için oyuncu aranıyor …",
+  abbrechen: "İptal",
+  keinerDa: "Şu an kimse aramıyor. Kahvehanedekilere karşı oyna!",
+  gegenComputer: "▶ Bilgisayara karşı oyna",
+  gefunden: "Oyuncular bulundu! Birazdan başlıyor …",
+  freundeTitel: "Arkadaşlar",
+  keineFreunde: "Henüz arkadaşın yok. Kodunu gönder!",
+  deinCode: "Arkadaşlık kodun: <b>{code}</b>",
+  codeTeilen: "📤 Kodu paylaş",
+  freundCodePlatzhalter: "Arkadaşının kodu",
+  hinzufuegen: "Ekle",
+  freundDazu: "Arkadaş eklendi.",
+  codeFalsch: "Böyle bir kod yok.",
+  codeSelbst: "Bu senin kendi kodun.",
+  zOnline: "çevrimiçi",
+  zSpielt: "oyunda",
+  zAus: "çevrimdışı",
+  einladen: "Davet et",
+  eingeladen: "{name} davet edildi.",
+  nichtOnline: "{name} şu an çevrimiçi değil.",
+  einladungVon: "{name} seni {modus} oyununa davet ediyor.",
+  annehmen: "Kabul et",
+  ablehnen: "Hayır, sağ ol",
+  entfernen: "Kaldır",
+  blockieren: "Engelle",
+  melden: "Şikâyet et",
+  blockiertOk: "{name} engellendi.",
+  gemeldetOk: "Teşekkürler! {name} adlı oyuncuya bakacağız.",
+  mitspieler: "Oyuncular",
+  nameVerboten: "Bu isme izin verilmiyor.",
+  keinServer: "Çevrimiçi sunucuya bağlanılamadı.",
+  datenschutz: "Gizlilik",
+  profilLoeschen: "Çevrimiçi profili sil",
+  loeschenFrage: "Çevrimiçi profil, arkadaşlık kodu ve arkadaşlar gerçekten silinsin mi?",
+  profilGeloescht: "Çevrimiçi profilin silindi.",
+  profilAnlegen: "Çevrimiçi profil oluştur",
+  freundText: "Kahvehanede benimle Batak oyna! Arkadaşlık kodum: {code}",
+  mitCode: "Kodla oyna",
+  netVoll: "Masa zaten dolu.",
   deinSpiel: "👥 Oyunun",
   verbunden: "👥 Bağlandı",
   codeAnsage: "Arkadaşların bu kodu girsin:",
@@ -1500,6 +1604,47 @@ en: {
   netKeinSpiel: "No game found with this code.",
   netVergeben: "Code already taken, please try again.",
   netFehler: "Connection failed.",
+  schnellesSpiel: "🎲 Quick Match",
+  schnellesSpielKlein: "with players worldwide · {modus}",
+  sucheLaeuft: "Looking for players for {modus} …",
+  abbrechen: "Cancel",
+  keinerDa: "Nobody's searching right now. Play against the regulars at the coffee house!",
+  gegenComputer: "▶ Play vs. computer",
+  gefunden: "Players found! Starting soon …",
+  freundeTitel: "Friends",
+  keineFreunde: "No friends yet. Send your code!",
+  deinCode: "Your friend code: <b>{code}</b>",
+  codeTeilen: "📤 Share code",
+  freundCodePlatzhalter: "Friend's code",
+  hinzufuegen: "Add",
+  freundDazu: "Friend added.",
+  codeFalsch: "That code doesn't exist.",
+  codeSelbst: "That's your own code.",
+  zOnline: "online",
+  zSpielt: "playing",
+  zAus: "offline",
+  einladen: "Invite",
+  eingeladen: "Invite sent to {name}.",
+  nichtOnline: "{name} isn't online right now.",
+  einladungVon: "{name} invites you to {modus}.",
+  annehmen: "Accept",
+  ablehnen: "No thanks",
+  entfernen: "Remove",
+  blockieren: "Block",
+  melden: "Report",
+  blockiertOk: "{name} is blocked.",
+  gemeldetOk: "Thanks! We'll look into {name}.",
+  mitspieler: "Players",
+  nameVerboten: "That name isn't allowed.",
+  keinServer: "Can't reach the online server.",
+  datenschutz: "Privacy",
+  profilLoeschen: "Delete online profile",
+  loeschenFrage: "Really delete your online profile, friend code and friends?",
+  profilGeloescht: "Your online profile has been deleted.",
+  profilAnlegen: "Create online profile",
+  freundText: "Play Batak with me at the coffee house! My friend code: {code}",
+  mitCode: "Play with code",
+  netVoll: "The table is already full.",
   deinSpiel: "👥 Your game",
   verbunden: "👥 Connected",
   codeAnsage: "Friends enter this code:",
@@ -1775,6 +1920,47 @@ ar: {
   netKeinSpiel: "لا توجد لعبة بهذا الرمز.",
   netVergeben: "الرمز مستخدم، حاول مرة أخرى.",
   netFehler: "فشل الاتصال.",
+  schnellesSpiel: "🎲 لعبة سريعة",
+  schnellesSpielKlein: "مع لاعبين من كل العالم · {modus}",
+  sucheLaeuft: "نبحث عن لاعبين لـ {modus} …",
+  abbrechen: "إلغاء",
+  keinerDa: "لا أحد يبحث الآن. العب ضد رواد المقهى!",
+  gegenComputer: "▶ العب ضد الكمبيوتر",
+  gefunden: "وجدنا لاعبين! سنبدأ حالًا …",
+  freundeTitel: "الأصدقاء",
+  keineFreunde: "لا أصدقاء بعد. أرسل رمزك!",
+  deinCode: "رمز صداقتك: <b>{code}</b>",
+  codeTeilen: "📤 شارك الرمز",
+  freundCodePlatzhalter: "رمز صديقك",
+  hinzufuegen: "إضافة",
+  freundDazu: "تمت إضافة الصديق.",
+  codeFalsch: "هذا الرمز غير موجود.",
+  codeSelbst: "هذا رمزك أنت.",
+  zOnline: "متصل",
+  zSpielt: "يلعب الآن",
+  zAus: "غير متصل",
+  einladen: "دعوة",
+  eingeladen: "أرسلنا الدعوة إلى {name}.",
+  nichtOnline: "{name} غير متصل الآن.",
+  einladungVon: "{name} يدعوك للعب {modus}.",
+  annehmen: "قبول",
+  ablehnen: "لا، شكرًا",
+  entfernen: "إزالة",
+  blockieren: "حظر",
+  melden: "إبلاغ",
+  blockiertOk: "تم حظر {name}.",
+  gemeldetOk: "شكرًا! سنراجع أمر {name}.",
+  mitspieler: "اللاعبون",
+  nameVerboten: "هذا الاسم غير مسموح.",
+  keinServer: "لا يوجد اتصال بخادم اللعب.",
+  datenschutz: "الخصوصية",
+  profilLoeschen: "حذف الملف الشخصي",
+  loeschenFrage: "هل تريد حقًا حذف ملفك الشخصي ورمز الصداقة والأصدقاء؟",
+  profilGeloescht: "تم حذف ملفك الشخصي.",
+  profilAnlegen: "إنشاء ملف شخصي",
+  freundText: "العب معي Batak في المقهى! رمز صداقتي: {code}",
+  mitCode: "العب برمز",
+  netVoll: "الطاولة ممتلئة بالفعل.",
   deinSpiel: "👥 لعبتك",
   verbunden: "👥 متصل",
   codeAnsage: "يُدخل أصدقاؤك هذا الرمز:",
@@ -2050,6 +2236,47 @@ fa: {
   netKeinSpiel: "بازی‌ای با این کد پیدا نشد.",
   netVergeben: "این کد قبلاً گرفته شده، دوباره امتحان کن.",
   netFehler: "اتصال برقرار نشد.",
+  schnellesSpiel: "🎲 بازی سریع",
+  schnellesSpielKlein: "با بازیکنانی از سراسر دنیا · {modus}",
+  sucheLaeuft: "دنبال هم‌بازی برای {modus} …",
+  abbrechen: "لغو",
+  keinerDa: "الان کسی دنبال بازی نیست. با آدم‌های قهوه‌خانه بازی کن!",
+  gegenComputer: "▶ بازی با کامپیوتر",
+  gefunden: "هم‌بازی پیدا شد! الان شروع می‌کنیم …",
+  freundeTitel: "دوستان",
+  keineFreunde: "هنوز دوستی نداری. کدت را بفرست!",
+  deinCode: "کد دوستی تو: <b>{code}</b>",
+  codeTeilen: "📤 اشتراک کد",
+  freundCodePlatzhalter: "کد دوستت",
+  hinzufuegen: "افزودن",
+  freundDazu: "دوست اضافه شد.",
+  codeFalsch: "چنین کدی وجود ندارد.",
+  codeSelbst: "این کد خودت است.",
+  zOnline: "آنلاین",
+  zSpielt: "در حال بازی",
+  zAus: "آفلاین",
+  einladen: "دعوت",
+  eingeladen: "دعوت برای {name} فرستاده شد.",
+  nichtOnline: "{name} الان آنلاین نیست.",
+  einladungVon: "{name} تو را به {modus} دعوت می‌کند.",
+  annehmen: "قبول",
+  ablehnen: "نه، ممنون",
+  entfernen: "حذف",
+  blockieren: "مسدود کردن",
+  melden: "گزارش",
+  blockiertOk: "{name} مسدود شد.",
+  gemeldetOk: "ممنون! {name} را بررسی می‌کنیم.",
+  mitspieler: "هم‌بازی‌ها",
+  nameVerboten: "این نام مجاز نیست.",
+  keinServer: "اتصال به سرور آنلاین برقرار نیست.",
+  datenschutz: "حریم خصوصی",
+  profilLoeschen: "حذف پروفایل آنلاین",
+  loeschenFrage: "پروفایل آنلاین، کد دوستی و دوستانت واقعاً حذف شوند؟",
+  profilGeloescht: "پروفایل آنلاینت حذف شد.",
+  profilAnlegen: "ساخت پروفایل آنلاین",
+  freundText: "بیا با من در قهوه‌خانه Batak بازی کن! کد دوستی من: {code}",
+  mitCode: "بازی با کد",
+  netVoll: "میز دیگر پر است.",
   deinSpiel: "👥 بازی تو",
   verbunden: "👥 وصل شدی",
   codeAnsage: "دوستانت این کد را وارد کنند:",
@@ -2325,6 +2552,47 @@ ku: {
   netKeinSpiel: "Bi vê kodê lîstik nehat dîtin.",
   netVergeben: "Ev kod jixwe tê bikaranîn, ji kerema xwe dîsa biceribîne.",
   netFehler: "Girêdan bi ser neket.",
+  schnellesSpiel: "🎲 Lîstika Bilez",
+  schnellesSpielKlein: "bi lîstikvanên ji hemû cîhanê re · {modus}",
+  sucheLaeuft: "Ji bo {modus} li hevlîstikvanan tê gerîn …",
+  abbrechen: "Betal bike",
+  keinerDa: "Niha kes nagere. Li dijî kesên qehwexaneyê bilîze!",
+  gegenComputer: "▶ Li dijî komputerê bilîze",
+  gefunden: "Hevlîstikvan hatin dîtin! Niha dest pê dike …",
+  freundeTitel: "Heval",
+  keineFreunde: "Hîn hevalên te tune ne. Koda xwe bişîne!",
+  deinCode: "Koda te ya hevaltiyê: <b>{code}</b>",
+  codeTeilen: "📤 Kodê parve bike",
+  freundCodePlatzhalter: "Koda hevalekî",
+  hinzufuegen: "Lê zêde bike",
+  freundDazu: "Heval hat zêdekirin.",
+  codeFalsch: "Kodeke wiha tune ye.",
+  codeSelbst: "Ev koda te bi xwe ye.",
+  zOnline: "serhêl",
+  zSpielt: "dilîze",
+  zAus: "derhêl",
+  einladen: "Vexwîne",
+  eingeladen: "Vexwendin ji {name} re hat şandin.",
+  nichtOnline: "{name} niha ne serhêl e.",
+  einladungVon: "{name} te vedixwîne {modus}.",
+  annehmen: "Qebûl bike",
+  ablehnen: "Na, spas",
+  entfernen: "Rake",
+  blockieren: "Asteng bike",
+  melden: "Ragihîne",
+  blockiertOk: "{name} hat astengkirin.",
+  gemeldetOk: "Spas! Em ê li {name} binêrin.",
+  mitspieler: "Hevlîstikvan",
+  nameVerboten: "Ev nav qedexe ye.",
+  keinServer: "Girêdana bi servera serhêl re tune.",
+  datenschutz: "Nepenî",
+  profilLoeschen: "Profîla serhêl jê bibe",
+  loeschenFrage: "Bi rastî profîla serhêl, koda hevaltiyê û heval jê bibin?",
+  profilGeloescht: "Profîla te ya serhêl hat jêbirin.",
+  profilAnlegen: "Profîla serhêl çêke",
+  freundText: "Li qehwexaneyê bi min re Batak bilîze! Koda min a hevaltiyê: {code}",
+  mitCode: "Bi kodê bilîze",
+  netVoll: "Mase jixwe tije ye.",
   deinSpiel: "👥 Lîstika te",
   verbunden: "👥 Girêdayî",
   codeAnsage: "Heval vê kodê binivîsin:",
@@ -2600,6 +2868,47 @@ fr: {
   netKeinSpiel: "Aucune partie trouvée avec ce code.",
   netVergeben: "Code déjà pris, réessaie.",
   netFehler: "Échec de la connexion.",
+  schnellesSpiel: "🎲 Partie rapide",
+  schnellesSpielKlein: "avec des joueurs du monde entier · {modus}",
+  sucheLaeuft: "Recherche de joueurs pour {modus} …",
+  abbrechen: "Annuler",
+  keinerDa: "Personne ne cherche pour l'instant. Joue contre les personnages du café !",
+  gegenComputer: "▶ Jouer contre l'ordi",
+  gefunden: "Joueurs trouvés ! C'est parti …",
+  freundeTitel: "Amis",
+  keineFreunde: "Pas encore d'amis. Envoie ton code !",
+  deinCode: "Ton code ami : <b>{code}</b>",
+  codeTeilen: "📤 Partager le code",
+  freundCodePlatzhalter: "Code d'un ami",
+  hinzufuegen: "Ajouter",
+  freundDazu: "Ami ajouté.",
+  codeFalsch: "Ce code n'existe pas.",
+  codeSelbst: "C'est ton propre code.",
+  zOnline: "en ligne",
+  zSpielt: "en partie",
+  zAus: "hors ligne",
+  einladen: "Inviter",
+  eingeladen: "Invitation envoyée à {name}.",
+  nichtOnline: "{name} n'est pas en ligne.",
+  einladungVon: "{name} t'invite à une partie de {modus}.",
+  annehmen: "Accepter",
+  ablehnen: "Non merci",
+  entfernen: "Retirer",
+  blockieren: "Bloquer",
+  melden: "Signaler",
+  blockiertOk: "Tu as bloqué {name}.",
+  gemeldetOk: "Merci ! On va vérifier {name}.",
+  mitspieler: "Joueurs",
+  nameVerboten: "Ce nom n'est pas autorisé.",
+  keinServer: "Pas de connexion au serveur en ligne.",
+  datenschutz: "Confidentialité",
+  profilLoeschen: "Supprimer le profil en ligne",
+  loeschenFrage: "Supprimer vraiment ton profil en ligne, ton code ami et tes amis ?",
+  profilGeloescht: "Ton profil en ligne a été supprimé.",
+  profilAnlegen: "Créer un profil en ligne",
+  freundText: "Joue au Batak avec moi au café ! Mon code ami : {code}",
+  mitCode: "Jouer avec un code",
+  netVoll: "La table est déjà complète.",
   deinSpiel: "👥 Ta partie",
   verbunden: "👥 Connexion établie",
   codeAnsage: "Tes amis entrent ce code :",
@@ -2875,6 +3184,47 @@ es: {
   netKeinSpiel: "No hay ninguna partida con este código.",
   netVergeben: "Código ya en uso, inténtalo de nuevo.",
   netFehler: "Error de conexión.",
+  schnellesSpiel: "🎲 Partida rápida",
+  schnellesSpielKlein: "con jugadores de todo el mundo · {modus}",
+  sucheLaeuft: "Buscando jugadores para {modus} …",
+  abbrechen: "Cancelar",
+  keinerDa: "Ahora mismo no busca nadie. ¡Juega contra los personajes del café!",
+  gegenComputer: "▶ Jugar contra la máquina",
+  gefunden: "¡Jugadores encontrados! Empezamos enseguida …",
+  freundeTitel: "Amigos",
+  keineFreunde: "Aún no tienes amigos. ¡Envía tu código!",
+  deinCode: "Tu código de amigo: <b>{code}</b>",
+  codeTeilen: "📤 Compartir código",
+  freundCodePlatzhalter: "Código de un amigo",
+  hinzufuegen: "Añadir",
+  freundDazu: "Amigo añadido.",
+  codeFalsch: "Este código no existe.",
+  codeSelbst: "Es tu propio código.",
+  zOnline: "en línea",
+  zSpielt: "jugando",
+  zAus: "desconectado",
+  einladen: "Invitar",
+  eingeladen: "Invitación enviada a {name}.",
+  nichtOnline: "{name} no está en línea ahora.",
+  einladungVon: "{name} te invita a una partida de {modus}.",
+  annehmen: "Aceptar",
+  ablehnen: "No, gracias",
+  entfernen: "Eliminar",
+  blockieren: "Bloquear",
+  melden: "Denunciar",
+  blockiertOk: "Has bloqueado a {name}.",
+  gemeldetOk: "¡Gracias! Revisaremos a {name}.",
+  mitspieler: "Jugadores",
+  nameVerboten: "Este nombre no está permitido.",
+  keinServer: "Sin conexión con el servidor online.",
+  datenschutz: "Privacidad",
+  profilLoeschen: "Borrar perfil online",
+  loeschenFrage: "¿Seguro que quieres borrar tu perfil online, tu código de amigo y tus amigos?",
+  profilGeloescht: "Tu perfil online se ha borrado.",
+  profilAnlegen: "Crear perfil online",
+  freundText: "¡Juega al Batak conmigo en el café! Mi código de amigo: {code}",
+  mitCode: "Jugar con código",
+  netVoll: "La mesa ya está llena.",
   deinSpiel: "👥 Tu partida",
   verbunden: "👥 Conexión establecida",
   codeAnsage: "Tus amigos introducen este código:",
@@ -3150,6 +3500,47 @@ it: {
   netKeinSpiel: "Nessuna partita trovata con questo codice.",
   netVergeben: "Codice già in uso, riprova.",
   netFehler: "Connessione non riuscita.",
+  schnellesSpiel: "🎲 Partita veloce",
+  schnellesSpielKlein: "con giocatori da tutto il mondo · {modus}",
+  sucheLaeuft: "Cerco giocatori per {modus} …",
+  abbrechen: "Annulla",
+  keinerDa: "Al momento non cerca nessuno. Gioca contro i personaggi del caffè!",
+  gegenComputer: "▶ Gioca contro il computer",
+  gefunden: "Giocatori trovati! Si comincia …",
+  freundeTitel: "Amici",
+  keineFreunde: "Ancora nessun amico. Invia il tuo codice!",
+  deinCode: "Il tuo codice amico: <b>{code}</b>",
+  codeTeilen: "📤 Condividi codice",
+  freundCodePlatzhalter: "Codice di un amico",
+  hinzufuegen: "Aggiungi",
+  freundDazu: "Amico aggiunto.",
+  codeFalsch: "Questo codice non esiste.",
+  codeSelbst: "È il tuo codice.",
+  zOnline: "online",
+  zSpielt: "sta giocando",
+  zAus: "offline",
+  einladen: "Invita",
+  eingeladen: "Invito inviato a {name}.",
+  nichtOnline: "{name} non è online ora.",
+  einladungVon: "{name} ti invita a una partita di {modus}.",
+  annehmen: "Accetta",
+  ablehnen: "No grazie",
+  entfernen: "Rimuovi",
+  blockieren: "Blocca",
+  melden: "Segnala",
+  blockiertOk: "Hai bloccato {name}.",
+  gemeldetOk: "Grazie! Controlleremo {name}.",
+  mitspieler: "Giocatori",
+  nameVerboten: "Questo nome non è consentito.",
+  keinServer: "Nessuna connessione al server online.",
+  datenschutz: "Privacy",
+  profilLoeschen: "Elimina profilo online",
+  loeschenFrage: "Vuoi davvero eliminare profilo online, codice amico e amici?",
+  profilGeloescht: "Il tuo profilo online è stato eliminato.",
+  profilAnlegen: "Crea profilo online",
+  freundText: "Gioca a Batak con me al caffè! Il mio codice amico: {code}",
+  mitCode: "Gioca con codice",
+  netVoll: "Il tavolo è già pieno.",
   deinSpiel: "👥 La tua partita",
   verbunden: "👥 Connessione riuscita",
   codeAnsage: "Gli amici inseriscono questo codice:",
@@ -3425,6 +3816,47 @@ nl: {
   netKeinSpiel: "Geen spel gevonden met deze code.",
   netVergeben: "Code al in gebruik, probeer het opnieuw.",
   netFehler: "Verbinding mislukt.",
+  schnellesSpiel: "🎲 Snel spel",
+  schnellesSpielKlein: "met spelers van over de hele wereld · {modus}",
+  sucheLaeuft: "Spelers zoeken voor {modus} …",
+  abbrechen: "Annuleren",
+  keinerDa: "Er zoekt nu niemand. Speel tegen de figuren in het koffiehuis!",
+  gegenComputer: "▶ Speel tegen de computer",
+  gefunden: "Spelers gevonden! We beginnen zo …",
+  freundeTitel: "Vrienden",
+  keineFreunde: "Nog geen vrienden. Stuur je code!",
+  deinCode: "Je vriendencode: <b>{code}</b>",
+  codeTeilen: "📤 Code delen",
+  freundCodePlatzhalter: "Code van een vriend",
+  hinzufuegen: "Toevoegen",
+  freundDazu: "Vriend toegevoegd.",
+  codeFalsch: "Deze code bestaat niet.",
+  codeSelbst: "Dat is je eigen code.",
+  zOnline: "online",
+  zSpielt: "speelt nu",
+  zAus: "offline",
+  einladen: "Uitnodigen",
+  eingeladen: "Uitnodiging naar {name} gestuurd.",
+  nichtOnline: "{name} is nu niet online.",
+  einladungVon: "{name} nodigt je uit voor {modus}.",
+  annehmen: "Accepteren",
+  ablehnen: "Nee, bedankt",
+  entfernen: "Verwijderen",
+  blockieren: "Blokkeren",
+  melden: "Melden",
+  blockiertOk: "{name} is geblokkeerd.",
+  gemeldetOk: "Bedankt! We kijken naar {name}.",
+  mitspieler: "Medespelers",
+  nameVerboten: "Deze naam is niet toegestaan.",
+  keinServer: "Geen verbinding met de onlineserver.",
+  datenschutz: "Privacy",
+  profilLoeschen: "Onlineprofiel verwijderen",
+  loeschenFrage: "Onlineprofiel, vriendencode en vrienden echt verwijderen?",
+  profilGeloescht: "Je onlineprofiel is verwijderd.",
+  profilAnlegen: "Onlineprofiel aanmaken",
+  freundText: "Speel Batak met me in het koffiehuis! Mijn vriendencode: {code}",
+  mitCode: "Spelen met code",
+  netVoll: "De tafel is al vol.",
   deinSpiel: "👥 Jouw spel",
   verbunden: "👥 Verbonden",
   codeAnsage: "Vrienden voeren deze code in:",
@@ -3700,6 +4132,47 @@ pl: {
   netKeinSpiel: "Nie znaleziono gry z tym kodem.",
   netVergeben: "Kod jest już zajęty, spróbuj jeszcze raz.",
   netFehler: "Błąd połączenia.",
+  schnellesSpiel: "🎲 Szybka gra",
+  schnellesSpielKlein: "z graczami z całego świata · {modus}",
+  sucheLaeuft: "Szukam graczy do gry {modus} …",
+  abbrechen: "Anuluj",
+  keinerDa: "Nikt teraz nie szuka gry. Zagraj z postaciami w kawiarni!",
+  gegenComputer: "▶ Graj z komputerem",
+  gefunden: "Znaleziono graczy! Zaraz zaczynamy …",
+  freundeTitel: "Znajomi",
+  keineFreunde: "Nie masz jeszcze znajomych. Wyślij swój kod!",
+  deinCode: "Twój kod znajomego: <b>{code}</b>",
+  codeTeilen: "📤 Udostępnij kod",
+  freundCodePlatzhalter: "Kod znajomego",
+  hinzufuegen: "Dodaj",
+  freundDazu: "Dodano znajomego.",
+  codeFalsch: "Taki kod nie istnieje.",
+  codeSelbst: "To twój własny kod.",
+  zOnline: "online",
+  zSpielt: "w grze",
+  zAus: "offline",
+  einladen: "Zaproś",
+  eingeladen: "Wysłano zaproszenie: {name}.",
+  nichtOnline: "{name} nie jest teraz online.",
+  einladungVon: "{name} zaprasza cię do gry {modus}.",
+  annehmen: "Akceptuj",
+  ablehnen: "Nie, dzięki",
+  entfernen: "Usuń",
+  blockieren: "Zablokuj",
+  melden: "Zgłoś",
+  blockiertOk: "Zablokowano: {name}.",
+  gemeldetOk: "Dzięki! Sprawdzimy konto {name}.",
+  mitspieler: "Gracze",
+  nameVerboten: "Ta nazwa jest niedozwolona.",
+  keinServer: "Brak połączenia z serwerem online.",
+  datenschutz: "Prywatność",
+  profilLoeschen: "Usuń profil online",
+  loeschenFrage: "Na pewno usunąć profil online, kod znajomego i znajomych?",
+  profilGeloescht: "Twój profil online został usunięty.",
+  profilAnlegen: "Utwórz profil online",
+  freundText: "Zagraj ze mną w Batak w kawiarni! Mój kod znajomego: {code}",
+  mitCode: "Graj z kodem",
+  netVoll: "Stół jest już pełny.",
   deinSpiel: "👥 Twoja gra",
   verbunden: "👥 Połączono",
   codeAnsage: "Znajomi wpisują ten kod:",
@@ -3975,6 +4448,47 @@ ru: {
   netKeinSpiel: "Игра с таким кодом не найдена.",
   netVergeben: "Код уже занят, попробуй ещё раз.",
   netFehler: "Ошибка соединения.",
+  schnellesSpiel: "🎲 Быстрая игра",
+  schnellesSpielKlein: "с игроками со всего мира · {modus}",
+  sucheLaeuft: "Ищем игроков: {modus} …",
+  abbrechen: "Отмена",
+  keinerDa: "Сейчас никто не ищет игру. Сыграй с персонажами кофейни!",
+  gegenComputer: "▶ Играть с компьютером",
+  gefunden: "Игроки найдены! Сейчас начнём …",
+  freundeTitel: "Друзья",
+  keineFreunde: "Пока нет друзей. Отправь свой код!",
+  deinCode: "Твой код друга: <b>{code}</b>",
+  codeTeilen: "📤 Поделиться кодом",
+  freundCodePlatzhalter: "Код друга",
+  hinzufuegen: "Добавить",
+  freundDazu: "Друг добавлен.",
+  codeFalsch: "Такого кода нет.",
+  codeSelbst: "Это твой собственный код.",
+  zOnline: "в сети",
+  zSpielt: "играет",
+  zAus: "не в сети",
+  einladen: "Пригласить",
+  eingeladen: "Приглашение отправлено: {name}.",
+  nichtOnline: "{name} сейчас не в сети.",
+  einladungVon: "{name} зовёт тебя сыграть: {modus}.",
+  annehmen: "Принять",
+  ablehnen: "Нет, спасибо",
+  entfernen: "Удалить",
+  blockieren: "Заблокировать",
+  melden: "Пожаловаться",
+  blockiertOk: "Игрок {name} заблокирован.",
+  gemeldetOk: "Спасибо! Мы проверим игрока {name}.",
+  mitspieler: "Игроки",
+  nameVerboten: "Это имя запрещено.",
+  keinServer: "Нет связи с онлайн-сервером.",
+  datenschutz: "Конфиденциальность",
+  profilLoeschen: "Удалить онлайн-профиль",
+  loeschenFrage: "Точно удалить онлайн-профиль, код друга и друзей?",
+  profilGeloescht: "Твой онлайн-профиль удалён.",
+  profilAnlegen: "Создать онлайн-профиль",
+  freundText: "Сыграй со мной в Batak в кофейне! Мой код друга: {code}",
+  mitCode: "Играть по коду",
+  netVoll: "Стол уже заполнен.",
   deinSpiel: "👥 Твоя игра",
   verbunden: "👥 Подключено",
   codeAnsage: "Друзья вводят этот код:",
@@ -4127,8 +4641,11 @@ const params = new URLSearchParams(location.search);
 const TEMPO = Math.max(0.2, +params.get("tempo") || 1);
 const AUTO = params.has("auto");
 const LOCAL_NET = params.get("net") === "local";
-const NET_PREFIX = "kahvebatak-v1-";
-const PEER_URL = "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js";
+const NET_PREFIX = "kahvebatak-v3-";
+// Eigener Online-Server (Ordner server/). Für Tests: ?api=ws://localhost:8787/api/v3
+const API = params.get("api") || "wss://kahvehane-batak.pages.dev/api/v3";
+// Adresse für geteilte Links (in der iPhone-App ist die Seite selbst keine Web-Adresse)
+const WEB = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://kahvehane-batak.pages.dev/";
 const speicher = {
   get(k, d) { try { const v = localStorage.getItem("bt_" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("bt_" + k, JSON.stringify(v)); } catch {} },
@@ -4282,6 +4799,7 @@ function neuesSpiel({ regeln, seed, sitze, stufe, tag }) {
   app.sprueche = []; app.gesehen = {}; app.bew = {}; app.bewGebot = {}; app.letzterBis = 0; app.stichZahl = 0;
   app.auswahl = null; app.tipp = null; app.bietTipp = null; app.rk = null;
   zeige("menuPanel", false); zeige("rundePanel", false); zeige("rueckPanel", false);
+  zStatus(true);
   const bots = sitze.map((x, i) => x.typ === "bot" ? i : -1).filter(i => i >= 0);
   if (bots.length) sage(bots[(seed >>> 3) % bots.length], "hallo", {}, 1);
   schritt();
@@ -4679,6 +5197,8 @@ function zeichneTafel(v) {
   const seats = v.modus === "esli" ? [v.s % 2, 1 - v.s % 2] : [0, 1, 2, 3].map(r => (v.s + r) % 4);
   setHTML($("tafelPanel"), `<h2>${t("punktetafel")}</h2><table class="tafel"><tr>${kopf}</tr>${zeilen}
     <tr><td><b>Σ</b></td>${seats.map(s => `<td><b>${v.summe[s]}</b></td>`).join("")}</tr></table>
+    ${mitspieler().length ? `<h3>${t("mitspieler")}</h3>${mitspieler().map(x => `<div class="freund"><bdi>${esc(x.name)}</bdi><small></small>
+      <button data-a="blockieren" data-id="${esc(x.pid)}" data-n="${esc(x.name)}">${t("blockieren")}</button><button data-a="melden" data-id="${esc(x.pid)}" data-n="${esc(x.name)}">${t("melden")}</button></div>`).join("")}` : ""}
     <button class="zweit" data-a="zu">${t("schliessen")}</button>`);
 }
 
@@ -4794,7 +5314,16 @@ $("rueckPanel").addEventListener("click", e => {
   if (b.dataset.k !== undefined) { app.rk.k = +b.dataset.k; zeichneRueckblick(); $("rueckPanel").scrollTop = 0; }
 });
 $("tafelKnopf").onclick = () => { if (!app.v) return; const an = $("tafelPanel").classList.contains("hidden"); zeige("tafelPanel", an); if (an) zeichneTafel(app.v); };
-$("tafelPanel").addEventListener("click", e => { if (e.target.closest("button[data-a=zu]")) zeige("tafelPanel", false); });
+$("tafelPanel").addEventListener("click", e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  if (b.dataset.a === "zu") zeige("tafelPanel", false);
+  else zSperre(b.dataset.a, b.dataset.id, b.dataset.n);
+});
+// Andere Menschen am Tisch (mit Online-Profil): zum Blockieren und Melden
+function mitspieler() {
+  if (app.modus === "host" || app.modus === "lobby") return app.gaeste.filter(g => g.pid).map(g => ({ name: g.name, pid: g.pid }));
+  return app.modus === "gast" ? app.mitspieler || [] : [];
+}
 $("trainerKnopf").onclick = () => { einst.trainer = !einst.trainer; merkeEinst(); hinweis(t(einst.trainer ? "trainerAn" : "trainerAus"), 1200); render(); };
 $("menuKnopf").onclick = () => { zeichneMenu(); zeige("menuPanel", true); };
 
@@ -4831,8 +5360,16 @@ $("tagKnopf").onclick = () => starteTag();
 $("regelKnopf").onclick = () => zeige("regelPanel", true);
 $("regelZurueck").onclick = () => zeige("regelPanel", false);
 $("fortsetzenKnopf").onclick = () => zeige("menuPanel", false);
-$("onlineKnopf").onclick = () => { $("nameFeld").value = einst.name || ""; $("onlineStatus").textContent = ""; zeige("onlinePanel", true); };
-$("onlineZurueck").onclick = () => zeige("onlinePanel", false);
+$("onlineKnopf").onclick = oeffneOnline;
+function oeffneOnline() {
+  $("nameFeld").value = einst.name || ""; $("onlineStatus").textContent = ""; $("nameStatus").textContent = "";
+  zeige("onlinePanel", true); Z.aus = false; zVerbinden(); zeichneOnline();
+}
+$("onlineZurueck").onclick = () => { zeige("onlinePanel", false); if (Z.sucht) zSucheAbbrechen(); };
+function merkeName() {
+  const n = $("nameFeld").value.trim().slice(0, 14);
+  if (n && n !== einst.name) { einst.name = n; merkeEinst(); if (Z.bereit) zNameSenden(n); }
+}
 
 function eigenerName() { return (einst.name || "").trim() || t("du"); }
 function sitzeMitBots(menschen, gegner) {
@@ -4861,6 +5398,7 @@ function zumMenu() {
   for (const id of ["rundePanel", "bietPanel", "kozPanel", "tafelPanel", "rueckPanel", "lobbyPanel", "onlinePanel"]) zeige(id, false);
   $("mitte").innerHTML = ""; setHTML($("hand"), ""); $("tipp").classList.remove("zeigen"); setHTML($("blasen"), "");
   zeichneMenu(); zeige("menuPanel", true);
+  zStatus(false); clearTimeout(app.startTimer); app.erwartet = 0; app.fremde = []; app.mitspieler = [];
 }
 
 /* ---------- Tages-Blatt ---------- */
@@ -4890,7 +5428,7 @@ function teileTag() {
 /* ================================================================
    Online: Gastgeber rechnet, Gäste bekommen nur ihre eigene Sicht
    ================================================================ */
-function verbindung(rolle, code) {
+function verbindung(rolle, code, warte = false) {
   const t = { onready: null, onjoin: null, onleave: null, onmessage: null, onopen: null, onclose: null, onerror: null, send() {}, close() {} };
   if (LOCAL_NET) {
     const ch = new BroadcastChannel(NET_PREFIX + code);
@@ -4918,42 +5456,35 @@ function verbindung(rolle, code) {
     }
     return t;
   }
-  (async () => {
-    try {
-      if (!window.Peer) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = PEER_URL; s.onload = res; s.onerror = () => rej(new Error("lib")); document.head.appendChild(s); });
-    } catch { t.onerror && t.onerror("lib"); return; }
-    if (t.closed) return;
+  // Eigener Server: Tisch-Vermittlung per WebSocket (Gastgeber rechnet, Server reicht nur Nachrichten weiter)
+  let ws, auf = false, fertig = false;
+  const ende = (art, x) => { if (fertig) return; fertig = true; clearInterval(ping); clearTimeout(frist); if (art === "zu") t.onclose && t.onclose(); else t.onerror && t.onerror(x); };
+  try { ws = new WebSocket(`${API}/tisch/${encodeURIComponent(code)}?rolle=${rolle}${warte ? "&warte=1" : ""}`); }
+  catch { setTimeout(() => ende("fehler", "netz"), 0); return t; }
+  const ping = setInterval(() => { if (ws.readyState === 1) ws.send("ping"); }, 25000);
+  const frist = setTimeout(() => { if (!auf) { ende("fehler", rolle === "gast" ? "peer-unavailable" : "netz"); try { ws.close(); } catch {} } }, warte ? 20000 : 10000);
+  ws.onmessage = e => {
+    if (e.data === "pong") return;
+    let d; try { d = JSON.parse(e.data); } catch { return; }
+    if (d.sys === "n") return rolle === "host" ? t.onmessage && t.onmessage(d.id, d.m) : t.onmessage && t.onmessage(d.m);
     if (rolle === "host") {
-      const peer = new Peer(NET_PREFIX + code), conns = new Map();
-      peer.on("open", () => t.onready && t.onready());
-      peer.on("connection", c => {
-        if (conns.size >= 3) { try { c.close(); } catch {} return; }
-        c.on("open", () => { conns.set(c.peer, c); t.onjoin && t.onjoin(c.peer); });
-        c.on("data", d => t.onmessage && t.onmessage(c.peer, d));
-        const weg = () => { if (conns.delete(c.peer)) t.onleave && t.onleave(c.peer); };
-        c.on("close", weg); c.on("error", weg);
-      });
-      peer.on("error", e => t.onerror && t.onerror((e && e.type) || "error"));
-      t.send = (id, m) => { const c = conns.get(id); if (c && c.open) c.send(m); };
-      t.close = () => { t.closed = true; try { peer.destroy(); } catch {} };
+      if (d.sys === "bereit") { auf = true; clearTimeout(frist); t.onready && t.onready(); }
+      else if (d.sys === "vergeben") ende("fehler", "unavailable-id");
+      else if (d.sys === "dazu") t.onjoin && t.onjoin(d.id);
+      else if (d.sys === "weg") t.onleave && t.onleave(d.id);
     } else {
-      const peer = new Peer();
-      let conn = null;
-      peer.on("open", () => {
-        conn = peer.connect(NET_PREFIX + code, { reliable: true, serialization: "json" });
-        conn.on("open", () => t.onopen && t.onopen());
-        conn.on("data", d => t.onmessage && t.onmessage(d));
-        conn.on("close", () => t.onclose && t.onclose());
-        conn.on("error", () => t.onclose && t.onclose());
-      });
-      peer.on("error", e => t.onerror && t.onerror((e && e.type) || "error"));
-      t.send = m => { if (conn && conn.open) conn.send(m); };
-      t.close = () => { t.closed = true; try { peer.destroy(); } catch {} };
+      if (d.sys === "offen") { auf = true; clearTimeout(frist); t.onopen && t.onopen(); }
+      else if (d.sys === "keinHost") ende("fehler", "peer-unavailable");
+      else if (d.sys === "voll") ende("fehler", "voll");
+      else if (d.sys === "zu") ende("zu");
     }
-  })();
+  };
+  ws.onclose = () => { if (!t.closed) ende(auf && rolle === "gast" ? "zu" : "fehler", "netz"); };
+  t.send = rolle === "host" ? (id, m) => { if (ws.readyState === 1) ws.send(JSON.stringify({ an: id, m })); } : m => { if (ws.readyState === 1) ws.send(JSON.stringify({ m })); };
+  t.close = () => { t.closed = true; fertig = true; clearInterval(ping); clearTimeout(frist); try { ws.close(); } catch {} };
   return t;
 }
-const netzFehler = e => t(e === "lib" ? "netLib" : e === "peer-unavailable" ? "netKeinSpiel" : e === "unavailable-id" ? "netVergeben" : "netFehler");
+const netzFehler = e => t(e === "peer-unavailable" ? "netKeinSpiel" : e === "unavailable-id" ? "netVergeben" : e === "voll" ? "netVoll" : "netFehler");
 
 function sendeAnAlle(m) { if (app.modus === "host" && app.net) for (const g of app.gaeste) app.net.send(g.id, m); }
 function sendeStand() {
@@ -4964,13 +5495,15 @@ function lobbyZeichnen() {
   const host = app.modus === "lobby";
   const namen = host ? [eigenerName() + " " + t("gastgeber"), ...app.gaeste.map(g => g.name)]
     : (app.lobbyNamen || []).map((n, i) => i === 0 ? n + " " + t("gastgeber") : n);
-  const url = `${location.origin}${location.pathname}?join=${app.code}${LOCAL_NET ? "&net=local" : ""}`;
+  const url = `${WEB}?join=${app.code}${LOCAL_NET ? "&net=local" : ""}`;
+  const einladbar = host && !app.erwartet ? Z.freunde.filter(f => f.zustand === "online" && !app.gaeste.some(g => g.pid === f.id)) : [];
   setHTML($("lobbyPanel"), `<h2>${t(host ? "deinSpiel" : "verbunden")}</h2>
     ${host ? `<div class="unter">${t("codeAnsage")}</div><div class="code">${app.code}</div>
       <button class="zweit" data-a="link">${t("einladung")}</button>` : `<div class="unter">${t("warteStart")}</div>`}
     <h3>${t("amTisch")}</h3>
     ${namen.map(n => `<div class="rkZeile">🙂 <bdi>${esc(n)}</bdi></div>`).join("")}
     ${[...Array(Math.max(0, 4 - namen.length))].map(() => `<div class="rkZeile" style="opacity:.6">${t("freierPlatz")}</div>`).join("")}
+    ${einladbar.length ? `<h3>${t("freundeTitel")}</h3>${einladbar.map(f => `<div class="freund"><span class="punkt online"></span><bdi>${esc(f.name)}</bdi><small></small><button class="ein" data-a="einladen" data-id="${esc(f.id)}">${t("einladen")}</button></div>`).join("")}` : ""}
     ${host ? `<div class="unter" style="margin-top:8px">${t("lobbyInfo", { modus: MODUS_NAME[einst.modus], n: einst.runden })}</div>
       <button class="gross" data-a="start">${t("losGehts")}</button>` : ""}
     <div class="status" id="lobbyStatus"></div>
@@ -4981,6 +5514,7 @@ $("lobbyPanel").addEventListener("click", e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   if (b.dataset.a === "start") hostStart();
   if (b.dataset.a === "weg") zumMenu();
+  if (b.dataset.a === "einladen") zEinladen(b.dataset.id);
   if (b.dataset.a === "link") {
     const url = $("lobbyPanel")._url, text = t("einladungText", { code: app.code });
     if (navigator.share) navigator.share({ title: "Kahvehane Batak", text, url }).catch(() => {});
@@ -4988,28 +5522,55 @@ $("lobbyPanel").addEventListener("click", e => {
   }
 });
 
-$("hostKnopf").onclick = () => {
-  einst.name = $("nameFeld").value.trim().slice(0, 14); merkeEinst();
-  app.code = String(1000 + ((Math.random() * 9000) | 0));
-  app.gaeste = [];
+$("hostKnopf").onclick = () => eroeffne();
+// Tisch eröffnen. code: fester Code (Schnelles Spiel), opt.erwartet: so viele Mitspieler kommen, dann startet es von selbst
+function eroeffne(code, opt = {}) {
+  merkeName();
+  if (app.net) { try { app.net.close(); } catch {} app.net = null; }
+  app.code = code || String(1000 + ((Math.random() * 9000) | 0));
+  app.gaeste = []; app.erwartet = opt.erwartet || 0; app.fremde = opt.fremde || []; clearTimeout(app.startTimer);
   $("onlineStatus").textContent = t("eroeffne"); $("onlineStatus").className = "status";
   const net = verbindung("host", app.code);
   app.net = net;
-  net.onready = () => { app.modus = "lobby"; zeige("onlinePanel", false); zeige("menuPanel", false); zeige("lobbyPanel", true); lobbyZeichnen(); };
-  net.onerror = e => { $("onlineStatus").textContent = netzFehler(e); $("onlineStatus").className = "status err"; app.net = null; };
-  net.onjoin = id => { app.gaeste.push({ id, name: t("gast") }); lobbyRundruf(); };
+  net.onready = () => {
+    app.modus = "lobby"; zeige("onlinePanel", false); zeige("menuPanel", false); zeige("lobbyPanel", true); lobbyZeichnen();
+    if (app.erwartet) app.startTimer = setTimeout(() => { if (app.modus === "lobby") hostStart(); }, 15000);
+    if (opt.danach) opt.danach();
+  };
+  net.onerror = e => {
+    if (app.net !== net) return;
+    app.net = null;
+    if (e === "unavailable-id" && !code && (opt.versuch || 0) < 3) return eroeffne(null, { ...opt, versuch: (opt.versuch || 0) + 1 });
+    if (app.modus === "host" || app.modus === "lobby") {
+      // Server weg: Gäste übernehmen die Figuren, das Spiel läuft gegen den Computer weiter
+      for (const g of app.gaeste.slice()) gastWeg(g.id);
+      if (app.modus === "lobby") zumMenu();
+      hinweis(t("keinServer"), 3000);
+    } else { $("onlineStatus").textContent = netzFehler(e); $("onlineStatus").className = "status err"; }
+  };
+  net.onjoin = id => { app.gaeste.push({ id, name: t("gast"), pid: "" }); lobbyRundruf(); };
   net.onleave = id => gastWeg(id);
   net.onmessage = (id, m) => hostNachricht(id, m);
-};
+}
 function lobbyRundruf() {
   if (app.modus === "lobby") lobbyZeichnen();
-  const namen = [eigenerName(), ...app.gaeste.map(g => g.name)];
-  for (const g of app.gaeste) app.net.send(g.id, { k: "lobby", namen });
+  const namen = [eigenerName(), ...app.gaeste.map(g => g.name)], pids = [Z.profil ? Z.profil.id : "", ...app.gaeste.map(g => g.pid)];
+  for (const g of app.gaeste) app.net.send(g.id, { k: "lobby", namen, pids });
+  // Schnelles Spiel: sobald alle gefundenen Mitspieler da sind, geht es los
+  if (app.modus === "lobby" && app.erwartet && app.gaeste.filter(g => g.pid).length >= app.erwartet) {
+    clearTimeout(app.startTimer); app.startTimer = setTimeout(() => { if (app.modus === "lobby") hostStart(); }, 700);
+  }
 }
 function hostNachricht(id, m) {
   if (!m || typeof m !== "object") return;
   const g = app.gaeste.find(x => x.id === id);
-  if (m.k === "hallo" && g) { g.name = String(m.name || "").slice(0, 14) || t("gast"); lobbyRundruf(); if (spiel) sendeStand(); }
+  if (m.k === "hallo" && g) {
+    g.pid = String(m.pid || "").slice(0, 40);
+    // Bei Fremden gilt der vom Server geprüfte Name
+    const fremd = (app.fremde || []).find(f => f.id && f.id === g.pid);
+    g.name = fremd ? fremd.name : String(m.name || "").slice(0, 14) || t("gast");
+    lobbyRundruf(); if (spiel) sendeStand();
+  }
   else if (m.k === "aktion" && spiel) {
     const s = spiel.sitze.findIndex(x => x.typ === "gast" && x.gid === id);
     if (s >= 0 && spiel.partie.runde.am === s && m.a && typeof m.a === "object") handle(s, { k: m.a.k, g: +m.a.g, f: +m.a.f, c: +m.a.c });
@@ -5030,6 +5591,7 @@ function gastWeg(id) {
   } else lobbyRundruf();
 }
 function hostStart() {
+  clearTimeout(app.startTimer);
   app.modus = "host";
   zeige("lobbyPanel", false);
   const menschen = [{ typ: "ich", name: eigenerName() }, ...app.gaeste.map(g => ({ typ: "gast", gid: g.id, name: g.name }))];
@@ -5038,29 +5600,38 @@ function hostStart() {
 }
 
 $("joinKnopf").onclick = () => beitreten($("codeFeld").value.trim());
-function beitreten(code) {
-  if (!/^\d{4}$/.test(code)) { $("onlineStatus").textContent = t("codeFehlt"); $("onlineStatus").className = "status err"; return; }
-  einst.name = $("nameFeld").value.trim().slice(0, 14) || einst.name; merkeEinst();
+function beitreten(code, warte = false) {
+  if (!(warte ? /^[a-z0-9]{4,12}$/i : /^\d{4}$/).test(code)) { $("onlineStatus").textContent = t("codeFehlt"); $("onlineStatus").className = "status err"; return; }
+  merkeName();
+  if (app.net) { try { app.net.close(); } catch {} app.net = null; }
   $("onlineStatus").textContent = t("verbinde"); $("onlineStatus").className = "status";
   app.code = code;
-  const net = verbindung("gast", code);
+  const net = verbindung("gast", code, warte);
   app.net = net;
   net.onopen = () => {
-    net.send({ k: "hallo", name: eigenerName() });
+    net.send({ k: "hallo", name: eigenerName(), pid: Z.profil ? Z.profil.id : "" });
     app.modus = "gast"; app.gaeste = [];
     app.bew = {}; app.bewGebot = {}; app.gesehen = {};
     zeige("onlinePanel", false); zeige("menuPanel", false); zeige("lobbyPanel", true); lobbyZeichnen();
   };
-  net.onerror = e => { $("onlineStatus").textContent = netzFehler(e); $("onlineStatus").className = "status err"; app.net = null; };
+  net.onerror = e => {
+    if (app.net !== net) return;
+    app.net = null; $("onlineStatus").textContent = netzFehler(e); $("onlineStatus").className = "status err";
+    if (app.modus === "gast") { zumMenu(); hinweis(netzFehler(e), 3000); }
+  };
   net.onclose = () => { if (app.modus === "gast") { zumMenu(); hinweis(t("verbindungWeg"), 3000); } };
   net.onmessage = m => gastNachricht(m);
 }
 function gastNachricht(m) {
   if (!m || typeof m !== "object") return;
-  if (m.k === "lobby") { app.lobbyNamen = (m.namen || []).map(n => String(n)); if (!app.v) lobbyZeichnen(); }
+  if (m.k === "lobby") {
+    app.lobbyNamen = (m.namen || []).map(n => String(n));
+    app.mitspieler = app.lobbyNamen.map((name, i) => ({ name, pid: String((m.pids || [])[i] || "") })).filter(x => x.pid && (!Z.profil || x.pid !== Z.profil.id));
+    if (!app.v) lobbyZeichnen();
+  }
   else if (m.k === "stand") {
     if (app.v && m.v.nr !== app.v.nr) { app.letzterBis = 0; app.stichZahl = 0; app.rk = null; zeige("rueckPanel", false); }
-    if (!app.v) zeige("lobbyPanel", false);
+    if (!app.v) { zeige("lobbyPanel", false); zStatus(true); }
     app.v = m.v; app.letzteNachricht = m;
     render();
   } else if (m.k === "weiter") { app.rk = null; zeige("rueckPanel", false); }
@@ -5075,6 +5646,195 @@ function gastAuto(v) {
     aktion(botZug(app.v, 3, null, zufallsSeed()));
   }, 500 / TEMPO);
 }
+
+/* ================================================================
+   Online-Zentrale: Profil ohne Anmeldung, Freunde, Einladungen, Schnelles Spiel, Blockieren/Melden/Löschen
+   ================================================================ */
+const Z = { ws: null, bereit: false, versucht: false, r: 0, warter: {}, freunde: [], profil: speicher.get("profil", null),
+  sucht: null, keiner: false, versuch: 0, timer: 0, geloescht: false, spielt: null, offenId: null, aus: false };
+const Z_AN = !LOCAL_NET || params.has("api");
+function zVerbinden() {
+  if (!Z_AN || Z.ws || typeof WebSocket === "undefined") return;
+  let ws; try { ws = new WebSocket(API + "/zentrale"); } catch { return; }
+  Z.ws = ws; Z.bereit = false;
+  ws.onopen = async () => {
+    Z.versuch = 0;
+    if (Z.profil) {
+      const p = await zRoh({ k: "anmelden", id: Z.profil.id, geheim: Z.profil.geheim });
+      if (p.k === "profil") zProfil(p);
+      else if (p.f === "unbekannt") { Z.profil = null; speicher.set("profil", null); }
+    }
+    if (!Z.profil && !Z.geloescht) {
+      let p = await zRoh({ k: "neu", name: einst.name || "Batak " + (1000 + ((Math.random() * 9000) | 0)) });
+      if (p.f === "name") p = await zRoh({ k: "neu", name: "Batak " + (1000 + ((Math.random() * 9000) | 0)) });
+      if (p.k === "profil") zProfil(p);
+    }
+    Z.bereit = !!Z.profil && ws.readyState === 1; Z.versucht = true;
+    if (Z.bereit) {
+      if (Z.spielt) ws.send(JSON.stringify({ k: "status", spielt: true }));
+      if (Z.freundCode) { const c = Z.freundCode; Z.freundCode = null; zFreundDazu(c); }
+    }
+    zeichneOnline();
+  };
+  ws.onmessage = e => {
+    if (e.data === "pong") return;
+    let m; try { m = JSON.parse(e.data); } catch { return; }
+    if (m.r && Z.warter[m.r]) { Z.warter[m.r](m); delete Z.warter[m.r]; } else zNachricht(m);
+  };
+  ws.onclose = () => {
+    if (Z.ws !== ws) return;
+    Z.ws = null; Z.bereit = false; Z.versucht = true; Z.sucht = null;
+    for (const k in Z.warter) { Z.warter[k]({ k: "fehler", f: "netz" }); delete Z.warter[k]; }
+    zeichneOnline(); clearTimeout(Z.timer);
+    if (Z.profil && !Z.aus) Z.timer = setTimeout(zVerbinden, Math.min(60000, 2000 * 2 ** Z.versuch++));
+  };
+  ws.onerror = () => {};
+}
+function zRoh(m) {
+  return new Promise(res => {
+    const r = ++Z.r; Z.warter[r] = res;
+    try { Z.ws.send(JSON.stringify({ ...m, r })); } catch { delete Z.warter[r]; return res({ k: "fehler", f: "netz" }); }
+    setTimeout(() => { if (Z.warter[r]) { delete Z.warter[r]; res({ k: "fehler", f: "netz" }); } }, 10000);
+  });
+}
+const zFrag = m => Z.bereit ? zRoh(m) : Promise.resolve({ k: "fehler", f: "netz" });
+setInterval(() => { if (Z.ws && Z.ws.readyState === 1) Z.ws.send("ping"); }, 25000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Z.profil && !Z.ws) { Z.versuch = 0; zVerbinden(); } });
+function zProfil(p) {
+  Z.profil = { id: p.id, name: p.name, code: p.code, geheim: p.geheim || (Z.profil && Z.profil.geheim) };
+  speicher.set("profil", Z.profil);
+  if (einst.name !== p.name) { einst.name = p.name; merkeEinst(); if (document.activeElement !== $("nameFeld")) $("nameFeld").value = p.name; }
+}
+function zNachricht(m) {
+  if (m.k === "freunde") { Z.freunde = Array.isArray(m.liste) ? m.liste : []; zeichneOnline(); if (app.modus === "lobby") lobbyZeichnen(); }
+  else if (m.k === "profil") zProfil(m);
+  else if (m.k === "einladung") zeigeEinladung(m);
+  else if (m.k === "gefunden") zGefunden(m);
+  else if (m.k === "keiner") { Z.sucht = null; Z.keiner = true; zeichneOnline(); }
+  else if (m.k === "geloescht") zGeloescht();
+}
+function zStatus(spielt) {
+  if (Z.spielt === spielt) return;
+  Z.spielt = spielt;
+  if (Z.bereit) try { Z.ws.send(JSON.stringify({ k: "status", spielt })); } catch {}
+}
+async function zNameSenden(n) {
+  const a = await zFrag({ k: "name", name: n });
+  if (a.f === "name") {
+    $("nameStatus").textContent = t("nameVerboten"); $("nameStatus").className = "status err";
+    if (Z.profil) { einst.name = Z.profil.name; merkeEinst(); $("nameFeld").value = Z.profil.name; }
+  } else if (a.k === "profil") { zProfil(a); $("nameStatus").textContent = ""; }
+}
+$("nameFeld").addEventListener("change", merkeName);
+const freundName = id => (Z.freunde.find(f => f.id === id) || {}).name || "";
+
+// Online-Tafel zeichnen: Schnelles Spiel, Freundesliste, eigener Code
+function zeichneOnline() {
+  if ($("onlinePanel").classList.contains("hidden")) return;
+  const verbunden = Z.bereit, mn = MODUS_NAME[einst.modus];
+  let s = "";
+  if (Z.sucht) s = `<div class="unter">${t("sucheLaeuft", { modus: MODUS_NAME[Z.sucht] })}</div><button class="zweit" data-a="abbrechen">${t("abbrechen")}</button>`;
+  else {
+    if (Z.keiner) s += `<div class="unter">${t("keinerDa")}</div><button class="gross" data-a="computer">${t("gegenComputer")}</button>`;
+    s += `<button class="${Z.keiner ? "zweit" : "gross"}" data-a="schnell" ${verbunden ? "" : "disabled style=opacity:.5"}>${t("schnellesSpiel")}<small>${t("schnellesSpielKlein", { modus: mn })}</small></button>`;
+  }
+  setHTML($("schnellBereich"), s);
+  let f = "";
+  if (!Z.profil && Z.geloescht) f = `<button class="zweit" data-a="anlegen">${t("profilAnlegen")}</button>`;
+  else if (!verbunden) f = `<div class="status ${Z.versucht ? "err" : ""}">${Z.versucht ? t("keinServer") : t("verbinde")}</div>`;
+  else {
+    const zt = { online: t("zOnline"), spielt: t("zSpielt"), aus: t("zAus") };
+    f = Z.freunde.length ? Z.freunde.map(x => `<div class="freund"><span class="punkt ${x.zustand}"></span><bdi>${esc(x.name)}</bdi><small>${zt[x.zustand] || ""}</small>
+        ${x.zustand === "online" ? `<button class="ein" data-a="einladen" data-id="${esc(x.id)}">${t("einladen")}</button>` : ""}<button data-a="mehr" data-id="${esc(x.id)}">⋯</button></div>
+        ${Z.offenId === x.id ? `<div class="freundMehr"><button data-a="entfernen" data-id="${esc(x.id)}">${t("entfernen")}</button><button data-a="blockieren" data-id="${esc(x.id)}" data-n="${esc(x.name)}">${t("blockieren")}</button><button data-a="melden" data-id="${esc(x.id)}" data-n="${esc(x.name)}">${t("melden")}</button></div>` : ""}`).join("")
+      : `<div class="unter">${t("keineFreunde")}</div>`;
+    f += `<div class="unter" style="margin-top:10px">${t("deinCode", { code: esc(Z.profil.code) })}</div><button class="zweit" data-a="codeTeilen">${t("codeTeilen")}</button>`;
+  }
+  setHTML($("freundeBereich"), f);
+  $("profilLoeschen").classList.toggle("hidden", !Z.profil);
+}
+$("onlinePanel").addEventListener("click", e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const a = b.dataset.a, id = b.dataset.id;
+  if (a === "schnell") zSuche();
+  else if (a === "abbrechen") zSucheAbbrechen();
+  else if (a === "computer") { Z.keiner = false; zeige("onlinePanel", false); starteLokal(); }
+  else if (a === "einladen") zEinladen(id);
+  else if (a === "mehr") { Z.offenId = Z.offenId === id ? null : id; zeichneOnline(); }
+  else if (a === "entfernen") zFrag({ k: "freundWeg", id }).then(x => { if (x.f) hinweis(t("keinServer"), 2000); });
+  else if (a === "blockieren" || a === "melden") zSperre(a, id, b.dataset.n);
+  else if (a === "codeTeilen") teileCode();
+  else if (a === "anlegen") { Z.geloescht = false; if (Z.ws) { try { Z.ws.close(); } catch {} Z.ws = null; } zVerbinden(); zeichneOnline(); }
+});
+$("freundDazuKnopf").onclick = () => zFreundDazu($("freundFeld").value);
+$("profilLoeschen").onclick = async () => {
+  if (!confirm(t("loeschenFrage"))) return;
+  const a = await zFrag({ k: "loeschen" });
+  if (a.k === "geloescht") zGeloescht(); else hinweis(t("keinServer"), 2500);
+};
+function zGeloescht() {
+  Z.profil = null; speicher.set("profil", null); Z.geloescht = true; Z.freunde = []; Z.bereit = false;
+  hinweis(t("profilGeloescht"), 2500); zeichneOnline();
+}
+async function zFreundDazu(code) {
+  code = String(code || "").trim();
+  if (!code) return;
+  if (!Z.bereit) { Z.freundCode = code; return hinweis(t("keinServer"), 2000); }
+  const a = await zFrag({ k: "freundDazu", code });
+  if (a.k === "ok") { $("freundFeld").value = ""; hinweis(t("freundDazu"), 2000); }
+  else hinweis(t(a.f === "selbst" ? "codeSelbst" : a.f === "code" ? "codeFalsch" : "keinServer"), 2500);
+}
+function teileCode() {
+  if (!Z.profil) return;
+  const text = t("freundText", { code: Z.profil.code }), url = `${WEB}?freund=${Z.profil.code}`;
+  if (navigator.share) navigator.share({ title: "Kahvehane Batak", text, url }).catch(() => {});
+  else { try { navigator.clipboard.writeText(text + "\n" + url); hinweis(t("linkKopiert")); } catch { hinweis(url, 5000); } }
+}
+async function zSperre(art, id, name) {
+  if (!id) return;
+  const a = await zFrag(art === "blockieren" ? { k: "blockieren", id } : { k: "melden", id, grund: "name" });
+  if (a.k !== "ok") return hinweis(t("keinServer"), 2000);
+  hinweis(t(art === "blockieren" ? "blockiertOk" : "gemeldetOk", { name: name || "" }), 2500);
+  Z.offenId = null; zeichneOnline();
+}
+async function zEinladen(id) {
+  const name = freundName(id);
+  const schicke = async () => {
+    const a = await zFrag({ k: "einladen", id, tisch: app.code, modus: einst.modus });
+    hinweis(a.k !== "ok" ? t("keinServer") : t(a.online ? "eingeladen" : "nichtOnline", { name }), 2500);
+  };
+  if (app.modus === "lobby" && app.net) schicke();
+  else eroeffne(null, { danach: schicke });
+}
+async function zSuche() {
+  merkeName(); Z.keiner = false;
+  const a = await zFrag({ k: "suche", modus: einst.modus });
+  if (a.k === "ok") Z.sucht = einst.modus; else hinweis(t("keinServer"), 2000);
+  zeichneOnline();
+}
+function zSucheAbbrechen() { Z.sucht = null; zFrag({ k: "sucheAbbrechen" }); zeichneOnline(); }
+function zGefunden(m) {
+  Z.sucht = null; Z.keiner = false;
+  if (MODUS_NAME[m.modus]) { einst.modus = m.modus; merkeEinst(); }
+  const spieler = Array.isArray(m.spieler) ? m.spieler : [];
+  hinweis(t("gefunden"), 2500);
+  if (m.rolle === "host") eroeffne(m.tisch, { erwartet: Math.max(1, spieler.length - 1), fremde: spieler });
+  else beitreten(m.tisch, true);
+}
+function zeigeEinladung(m) {
+  if (!m.von || !m.tisch) return;
+  const el = $("einladung"); el._m = m;
+  setHTML(el, `<div>${t("einladungVon", { name: esc(m.von.name), modus: MODUS_NAME[m.modus] || "" })}</div>
+    <div class="reihe"><button class="gross" data-a="ja">${t("annehmen")}</button><button class="zweit" data-a="nein">${t("ablehnen")}</button></div>`);
+  zeige("einladung", true); clearTimeout(el._t); el._t = setTimeout(() => zeige("einladung", false), 60000);
+}
+$("einladung").addEventListener("click", e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const m = $("einladung")._m; zeige("einladung", false);
+  if (b.dataset.a !== "ja" || !m) return;
+  if (app.net || spiel || app.v) zumMenu();
+  oeffneOnline(); beitreten(String(m.tisch), true);
+});
 
 /* ================================================================
    Start
@@ -5122,13 +5882,15 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 
 window.BT = {
   app, einst, get spiel() { return spiel; }, Partie, Runde, sicht, botZug, erlaubt, bewerten, schaetzen, wertung, CHARAKTERE,
-  starteLokal, starteTag, weiterRunde, zumMenu, aktion, t, TEXTE, SPRACHEN, fehlendeTexte, spruchText, get sprache() { return sprache; },
+  starteLokal, starteTag, weiterRunde, zumMenu, aktion, t, TEXTE, SPRACHEN, fehlendeTexte, spruchText, get sprache() { return sprache; }, Z,
   info() {
     const v = app.v;
     return { modus: app.modus, phase: v && v.phase, nr: v && v.nr, vorbei: v && v.vorbei, am: v && v.am, ich: v && v.s,
       rundePanel: !$("rundePanel").classList.contains("hidden"), hand: v ? v.hand.length : 0, summe: v && v.summe };
   },
 };
+if (params.get("freund")) { Z.freundCode = params.get("freund"); oeffneOnline(); }
+else if (Z.profil) zVerbinden();
 if (params.get("join")) { $("codeFeld").value = params.get("join"); $("nameFeld").value = einst.name || ""; zeige("onlinePanel", true); beitreten(params.get("join")); }
 else if (params.has("tag")) starteTag();
 else if (params.has("start")) starteLokal();
