@@ -106,6 +106,7 @@ const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (
   check(await p.isVisible("#rueckPanel"), "Rückblick öffnet");
   await p.screenshot({ path: `${BILDER}/6-rueckblick-gebote.png` });
   for (let k = 0; k < 3; k++) await p.click("#rueckPanel .rkNav button:last-child");
+  check(!/["<>]/.test(await p.textContent("#rueckPanel .rkNav")), "Rückblick: Pfeil-Knöpfe sauber gezeichnet (kein kaputtes HTML)");
   const rk = await p.textContent("#rueckPanel");
   check(rk.includes("Stich 3 von 13") && /Starker Zug|Gut\.|Besser wäre/.test(rk), "Rückblick zeigt Stich 3 mit Bewertung deines Zugs");
   await p.screenshot({ path: `${BILDER}/7-rueckblick-stich.png` });

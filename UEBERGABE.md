@@ -34,12 +34,32 @@ statt SVG-Gesichter mit Rückfall), Rohbilder wieder entfernen.
 12 Symbole statt Emojis, Holz/Filz/Messing, Teeglas/Zucker/Gebetskette am Tisch, 7 Porträts. Neuer Text `antippen`
 in allen 12 Sprachen. Rohbilder sind nicht im Repo. Offen/freiwillig: Gesichtsausdrücke (freut sich/ärgert sich).
 
+## Stores, Online-Server, Freunde (7.12.2026)
+Wunsch: „mach du alles fertig“ für Google Play und App Store, mit Online-Spiel und Freunden. Der User hat beide
+Entwicklerkonten, bei Google keine Testphase nötig.
+- **Eigener Server** `server/` (Cloudflare-Worker `kahvebatak`) ersetzt PeerJS: Tische mit 4-stelligem Code,
+  Profil ohne Anmeldung (Name + 6-stelliger Freundescode), Freunde (Code oder Link `?freund=`), online/spielt,
+  Einladen/Annehmen, Schnelles Spiel mit Fremden (bis 4 Menschen, ab 2 nach 12 s, Rest Bots), Blockieren und
+  Melden über die Punktetafel, Namen-Filter (12 Sprachen), Profil löschen. Meldungen liegen nur in der Tabelle
+  `meldung` der Zentrale – ansehen nur per Cloudflare (noch keine Oberfläche).
+- **Neue Adresse** https://kahvehane-batak.pages.dev (Pages → Worker, `werkzeug/pages-deploy.sh`), dort auch
+  `/.well-known/assetlinks.json`. GitHub Pages bleibt parallel und nutzt denselben Server.
+- **Android:** `.aab` mit Bubblewrap gebaut (Paket `com.kahvehanebatak.app`, Version 1.0.0 / 1). Upload-Schlüssel
+  und Passwort hat der User bekommen (nicht im Repo). **Offen:** Nach dem ersten Upload den SHA-256 des
+  „App-Signaturschlüssels“ aus der Play Console in `pages/assetlinks.json` ergänzen und neu deployen – sonst zeigt
+  die App oben eine Adressleiste.
+- **Store-Unterlagen:** Texte, Antworten (Datensicherheit, Altersfreigabe, App-Datenschutz), Bildschirmfotos und
+  Werbebild auf einer privaten Anleitungsseite (claude.ai-Artefakt, Link in der Sitzung). Fotos: `werkzeug/store-fotos.js`.
+- **iPhone:** Capacitor-Hülle + GitHub-Actions-Bau (siehe `ios/`, sobald vorhanden).
+- Geprüft: alle Tests grün, Freunde/Einladung/Schnelles Spiel/Löschen auch gegen den echten Server (Chromium).
+  **Nicht geprüft:** echte Handys, die fertige Android-App auf einem Gerät.
+
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):
 - Regeln, Wertung, Bieten, Wiederholbarkeit, Bot-Wissen: `sim.test.js` grün.
 - Simuliertes iPhone: eine Runde selbst angetippt, alle drei Spielarten durchgespielt, Trainer, Rückblick,
   Tages-Blatt, Installierbarkeit und Offline-Spiel: `ui.test.js` grün.
-- Online: Gastgeber + 2 Gäste + 1 Computer, Gast geht mitten in der Partie: `online.test.js local` und `peer` grün –
+- Online: Gastgeber + 2 Gäste + 1 Computer, Gast geht mitten in der Partie: `online.test.js local` und `server` grün –
   allerdings alles in drei Fenstern auf **einem** Rechner.
 
 **Noch nie geprüft:** echte Handys (Bedienung, Lesbarkeit, Tempo), Online zwischen zwei Handys in verschiedenen
@@ -50,8 +70,8 @@ Netzen, ob die Spielstärken für Menschen passen.
   (Koz Maça: − 5). Alles im Menü unter „Hausregeln“ änderbar.
 - Gespielt wird gegen den Uhrzeigersinn: Der nächste Spieler sitzt rechts.
 - Tages-Blatt ist immer İhaleli, eine Runde, Stufe „Stark“, du beginnst mit dem Bieten. Vergleich nur über Teilen
-  (keine Rangliste, die bräuchte einen Server).
-- Online: Der Gastgeber rechnet alles; theoretisch könnte er mit Entwickler-Werkzeugen schummeln. Für Spiele unter
+  (noch keine Rangliste).
+- Online: Der Gastgeber rechnet alles, der Server reicht nur weiter (Spielzüge werden nicht gespeichert); theoretisch könnte er mit Entwickler-Werkzeugen schummeln. Für Spiele unter
   Freunden in Ordnung.
 
 ## Nächste Schritte (mit dem User klären)

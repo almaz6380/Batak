@@ -1,6 +1,7 @@
 # CLAUDE.md – „Kahvehane Batak“ (Repo `almaz6380/Batak`)
 
-Veröffentlicht über GitHub Pages aus `main`, Ordner `/`: **https://almaz6380.github.io/Batak/**.
+Veröffentlicht über GitHub Pages aus `main`, Ordner `/`: **https://almaz6380.github.io/Batak/** und (für die
+Store-Apps) über Cloudflare: **https://kahvehane-batak.pages.dev** (`werkzeug/pages-deploy.sh`).
 Herkunft: Repo `almaz6380/brainstorm`, Ordner `batak/`. Hier im Repo-Root weiterbauen, nicht neu schreiben.
 
 **Lies zu Beginn einer neuen Sitzung zuerst [`UEBERGABE.md`](UEBERGABE.md):** Stand, Entscheidungen, nächste Schritte.
@@ -9,9 +10,10 @@ Der User ist kein Programmierer, schreibt kurz auf Deutsch und arbeitet **am Han
 Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf echten Handys.
 
 ## Feste Regeln
-- **Eine Datei:** Das ganze Spiel bleibt in `index.html`. Kein Build-Tool, keine Frameworks. Einzige fremde
-  Bibliothek: `peerjs@1.5.5`, fest gepinnt, nur für „Mit Freunden“ nachgeladen.
-- **Keine Kosten, keine Schlüssel, kein eigener Server, keine Werbung, kein Echtgeld.**
+- **Eine Datei:** Das ganze Spiel bleibt in `index.html`. Kein Build-Tool, keine Frameworks, keine fremde Bibliothek.
+- **Keine Kosten, keine Werbung, kein Echtgeld.** Einziger Server: eigener Cloudflare-Worker `kahvebatak`
+  (`server/`, Gratisstufe). Fremde Cloudflare-Projekte des Users (Worker `plattform-production`, vorhandene D1/KV)
+  **nicht anfassen**. Schlüssel (Android-Upload-Key) nie ins Repo und nie in Cloudflare.
 - **Wiederholbar:** Zwischen `/* SIM-START` und `/* SIM-END */` kein `Math.random()`, kein `Date`, kein DOM.
   Nur `mulberry32`. `tests/sim.test.js` liest genau diesen Block und prüft das. Marker stehen lassen.
 - **Ehrlich verdeckt:** Bots und Gäste bekommen nur `sicht(runde, platz)` – nie fremde Karten. Ein Gast bekommt
@@ -33,8 +35,10 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 - Spielwörter Koz, İhale, Pas, batar und die Namen İhaleli, Eşli, Koz Maça bleiben in allen Sprachen.
   Figuren-Namen bleiben türkisch; Titel und Sprüche stehen je Sprache in `TEXTE.xx.figuren`.
 - Deutsch für Kommentare und Commits.
-- Handy zuerst, Hochformat. `localStorage` (Präfix `bt_`) immer in try/catch. Netz-Präfix `kahvebatak-v2-`
-  (bei unverträglichen Änderungen am Online-Protokoll hochzählen; v2: Sprüche gehen als Verweis `{s, art, i, g}`).
+- Handy zuerst, Hochformat. `localStorage` (Präfix `bt_`) immer in try/catch. Netz-Präfix `kahvebatak-v3-`
+  (bei unverträglichen Änderungen am Online-Protokoll hochzählen; v3: eigener Server statt PeerJS).
+- **Pflicht für die Stores:** Namen-Filter (`server/src/namen.js`), Blockieren, Melden, Profil löschen, kein freier
+  Chat, Datenschutz in `datenschutz.html` (Kontakt 63almaz80@gmail.com, vom User so gewünscht).
 
 ## Dateien
 | Datei | Inhalt |
@@ -47,7 +51,14 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 | `tests/sprachen.test.js` | Alle Sprachen vollständig, gleiche Platzhalter, jeder benutzte Schlüssel vorhanden, keine festen deutschen Texte |
 | `tests/sim.test.js` | Regeln, Wertung, Bieten, Wiederholbarkeit, Bot-Wissen, Bot-Stufen (Argument `schnell` = weniger Partien) |
 | `tests/ui.test.js` | Simuliertes iPhone: Menü, Bieten, Koz, Antippen, Trainer, Rückblick, alle Spielarten, Tages-Blatt, Offline, jede Sprache, Handy-Sprache |
-| `tests/online.test.js` | Gastgeber + 2 Gäste (einer auf Türkisch) + 1 Computer; `local` (ohne Internet) oder `peer` (echter Dienst) |
+| `tests/online.test.js` | Gastgeber + 2 Gäste (einer auf Türkisch) + 1 Computer; `local` (ohne Internet) oder `server` (lokaler Worker auf 8787) |
+| `tests/freunde.test.js` | Freunde per Code, Einladen, „spielt gerade“, Schnelles Spiel mit Fremden, Blockieren/Melden, Namen-Filter, `?freund=`, Profil löschen (lokaler Worker) |
+| `datenschutz.html` | Datenschutzerklärung de + en (Link in App und Stores) |
+| `server/` | Cloudflare-Worker `kahvebatak`: Durable Objects `Tisch` (Vermittler Gastgeber ↔ Gäste) und `Zentrale` (Profile, Freunde, Einladungen, Schnelles Spiel, Blockieren, Melden, Löschen; SQLite). Liefert auch die App aus (`src/app.gen.js`, erzeugt von `werkzeug/app-in-worker.js`). Test: `server/test.js` |
+| `pages/` | Cloudflare-Pages-Projekt `kahvehane-batak`: `_worker.js` reicht alles an den Worker weiter; `assetlinks.json` für die Android-App |
+| `werkzeug/pages-deploy.sh` | Worker + Pages veröffentlichen (Uploads von Dateien scheitern am Proxy, darum steckt die App im Worker) |
+| `werkzeug/store-fotos.js` | Store-Bildschirmfotos (Play, iPhone 6,9″/6,5″; de/en/tr) |
+| `android/twa-manifest.json` | Android-App (Trusted Web Activity, Bubblewrap), Paket `com.kahvehanebatak.app` |
 | `tests/screenshots/` | Bilder aus den Tests – nach Änderungen an der Oberfläche ansehen |
 
 ## Aufbau von `index.html`
@@ -67,11 +78,12 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 | `render`, `zeichne…` | Anzeige (DOM): Tisch, Hand, Stich, Blasen, Bieten, Koz, Rundenende, Tafel, Rückblick |
 | `tippErklaeren`, `merkeBewertung`, `trainerRechnen` | Trainer und Bewertung für den Rückblick |
 | `starteTag`, `teileTag` | Tages-Blatt (Seed aus Datum, nur erster Versuch zählt, Speicher `bt_tag_JJJJ-MM-TT`) |
-| `verbindung`, `host…`, `gast…` | Online: Gastgeber rechnet, Nachrichten `hallo`, `aktion`, `lobby`, `stand`, `weiter`, `bye` |
+| `verbindung`, `host…`, `gast…` | Online: WebSocket zum `Tisch`; Gastgeber rechnet, Nachrichten `hallo`, `aktion`, `lobby`, `stand`, `weiter`, `bye` |
+| `Z`, `zVerbinden`, `zFrag`, `zeichneOnline`, `zSuche`, `zEinladen`, `eroeffne`, `beitreten` | Zentrale: Profil (Speicher `bt_profil`), Freunde, Einladungen, Schnelles Spiel |
 | `window.BT` | Für Tests: `info()`, `app`, `spiel`, `Partie`, `Runde`, `botZug`, … |
 
 Schalter: `?start`, `?auto` (Computer spielt für dich), `?tempo=8`, `?modus=ihaleli|esli|kozmaca`, `?stufe=1…5`,
-`?runden=`, `?seed=`, `?tag` bzw. `?tag=JJJJ-MM-TT`, `?join=CODE`, `?net=local`, `?sprache=de|tr|en|ar|fa|ku|fr|es|it|nl|pl|ru`.
+`?runden=`, `?seed=`, `?tag` bzw. `?tag=JJJJ-MM-TT`, `?join=CODE`, `?freund=CODE`, `?net=local`, `?api=ws://…/api/v3`, `?sprache=de|tr|en|ar|fa|ku|fr|es|it|nl|pl|ru`.
 
 ## Bot-Stufen (`STUFEN`)
 | Stufe | Menü | Durchgespielte Verteilungen je Zug | Zufallszüge | Unschärfe beim Bieten |
@@ -94,10 +106,21 @@ rund 80 %. Eşli, Team Stufe 5 gegen Team Stufe 2: +1,8. **Ob die Stufen für Me
   node tests/ui.test.js
   node tests/online.test.js local
   ```
-  Nach Änderungen am Netz-Code zusätzlich `node tests/online.test.js peer`.
+  Nach Änderungen am Netz-Code oder Server zusätzlich (Worker lokal):
+  ```bash
+  node werkzeug/app-in-worker.js
+  (cd server && npm install && npx wrangler dev --port 8787) &
+  node server/test.js http://localhost:8787
+  node tests/online.test.js server
+  node tests/freunde.test.js
+  ```
+- Veröffentlichen auf Cloudflare: `werkzeug/pages-deploy.sh` (braucht `CLOUDFLARE_ACCOUNT_ID`; das Token setzt der
+  Proxy ein, `CLOUDFLARE_API_TOKEN=dummy`). Nach jeder Änderung an der App beides: push auf `main` **und** deploy.
+- Android-Paket: Bubblewrap 1.28 + JDK 17 + Android-SDK (build-tools 35/36, platform 36) in `android/` bauen
+  (`bubblewrap build`); Upload-Schlüssel hat der User. `appVersionCode` bei jedem Upload hochzählen.
 - Bei Änderungen an `sw.js` oder an den gespeicherten Dateien `VERSION` in `sw.js` hochzählen.
 - Wer an `STUFEN`, `faustregel` oder `botZug` dreht: Messwerte vorher/nachher vergleichen und hier eintragen.
-- Nach grünen Tests auf `main` pushen; Pages liefert `main` aus. Danach prüfen, dass der Link antwortet.
+- Nach grünen Tests auf `main` pushen; Pages liefert `main` aus. Danach prüfen, dass beide Links antworten.
 - Nach jeder größeren Änderung `UEBERGABE.md` nachführen.
 - **Neue Sprache:** Eintrag in `SPRACHEN` (Kürzel, Eigenname, ggf. `rtl: true`), `TEXTE.xx` mit allen Schlüsseln
   von `TEXTE.de` samt `figuren`; in `sprachen.test.js` und `ui.test.js` die erwartete Anzahl (12) anpassen.

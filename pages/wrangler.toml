@@ -1,8 +1,0 @@
-# Cloudflare Pages: App + Weiterleitung /api → Worker „kahvebatak“ (server/). Deploy: bash werkzeug/pages-deploy.sh
-name = "kahvehane-batak"
-pages_build_output_dir = "../dist"
-compatibility_date = "2025-06-01"
-
-[[services]]
-binding = "API"
-service = "kahvebatak"

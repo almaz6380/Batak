@@ -7,3 +7,11 @@ node_modules/
 !.dev.vars.example
 .env*
 !.env.example
+
+# Android-Bau und Schlüssel nie einchecken
+*.jks
+*.keystore
+android/app/
+android/build/
+android/*.aab
+android/*.apk

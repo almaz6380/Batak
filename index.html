@@ -5266,7 +5266,7 @@ function zeichneRueckblick() {
   }
   const fl = fehlerStiche.length ? `<div class="fehlerListe">${t("schwaechere")} ${fehlerStiche.map(n => `<button data-k="${n}">${t("stichNr", { n })}</button>`).join("")}</div>` : `<div class="unter">${t("keineFehler")}</div>`;
   setHTML($("rueckPanel"), `<h2>${t("rueckTitel", { n: v.nr + 1 })}</h2>${fl}
-    <div class="rkNav"><button data-k="${Math.max(0, k - 1)}"><img class="ik" src="bilder/ui/zurueck.webp" alt="◀"></button><div class="mittel" dir="auto">${k === 0 ? t("blaetter") : t("stichVon", { k })}</div><button data-k="${Math.min(13, k + 1)}"><img class="ik" src="bilder/ui/weiter.webp" alt="▶"></button></div>
+    <div class="rkNav"><button data-k="${Math.max(0, k - 1)}"><img class="ik" src="bilder/ui/zurueck.webp" alt=""></button><div class="mittel" dir="auto">${k === 0 ? t("blaetter") : t("stichVon", { k })}</div><button data-k="${Math.min(13, k + 1)}"><img class="ik" src="bilder/ui/weiter.webp" alt=""></button></div>
     ${inhalt}<button class="gross" data-a="zu">${t("schliessen")}</button>`);
 }
 

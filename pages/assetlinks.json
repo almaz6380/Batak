@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.kahvehanebatak.app",
+    "sha256_cert_fingerprints": [
+      "48:9F:F7:31:25:2A:D9:D8:E2:17:1A:F5:0B:7C:93:4A:64:79:19:34:59:E2:B3:87:92:98:3E:9C:35:9F:D5:26"
+    ]
+  }
+}]

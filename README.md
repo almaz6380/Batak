@@ -44,17 +44,20 @@ geprüft**.
 ## Spielen
 - Lokal: Ordner mit `python3 -m http.server` ausliefern und `http://localhost:8000/` öffnen
   (direkt als Datei geht auch, dann ohne Installation und Offline-Betrieb).
-- Online: **https://almaz6380.github.io/Batak/** (GitHub Pages aus `main`). Online-Spiel und Installation
-  brauchen HTTPS.
+- Online: **https://kahvehane-batak.pages.dev** oder **https://almaz6380.github.io/Batak/**. Online-Spiel und
+  Installation brauchen HTTPS.
 - Als App: Android/Chrome *⋮ → App installieren*, iPhone/Safari *Teilen → Zum Home-Bildschirm*.
 
 ## Technik
 - Bilder: Startbild, Figuren, Symbole und Tisch sind mit Gemini gemalt (vom Entwickler erstellt).
 - Karten: klassisches Pokerblatt mit großen Ecken. Bube, Dame und König stammen aus dem gemeinfreien Kartenbild von
   Adrian Kennard (https://www.me.uk/cards/, CC0), alles andere ist selbst gezeichnet.
-- Alles in `index.html`. Einzige fremde Bibliothek: `peerjs@1.5.5`, nur für das Spiel mit Freunden nachgeladen.
+- Alles in `index.html`, ohne fremde Bibliotheken.
+- Online (Mit Freunden, Schnelles Spiel, Freundesliste): eigener Cloudflare-Worker in `server/` (Durable Objects).
+  Profile ohne Anmeldung, nur Spielername und Freundescode. Datenschutz: `datenschutz.html`.
 - Computer-Spieler: spielen jeden möglichen Zug mit vielen erratenen Kartenverteilungen durch, die zu allem passen,
   was bisher auf dem Tisch lag (wer welche Farbe nicht mehr hat, wer nicht höher gehen konnte).
 - Wiederholbar: gleicher Seed ⇒ gleiche Partie (Grundlage für das Tages-Blatt).
 - Tests: `tests/sim.test.js` (Regeln, Bots), `tests/sprachen.test.js` (alle Texte aller Sprachen), `tests/ui.test.js`
-  (simuliertes iPhone, auch jede Sprache), `tests/online.test.js` (drei Fenster, ein Gast auf Türkisch).
+  (simuliertes iPhone, auch jede Sprache), `tests/online.test.js` (drei Fenster, ein Gast auf Türkisch), `tests/freunde.test.js` (Freunde, Einladung,
+  Schnelles Spiel), `server/test.js` (Server).
