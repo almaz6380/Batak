@@ -1,0 +1,82 @@
+# CLAUDE.md – „Kahvehane Batak“ (Repo `almaz6380/Batak`)
+
+Veröffentlicht über GitHub Pages aus `main`, Ordner `/`: **https://almaz6380.github.io/Batak/**.
+Herkunft: Repo `almaz6380/brainstorm`, Ordner `batak/`. Hier im Repo-Root weiterbauen, nicht neu schreiben.
+
+**Lies zu Beginn einer neuen Sitzung zuerst [`UEBERGABE.md`](UEBERGABE.md):** Stand, Entscheidungen, nächste Schritte.
+
+Der User ist kein Programmierer, schreibt kurz auf Deutsch und arbeitet **am Handy**. Antworten auf Deutsch, ohne
+Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf echten Handys.
+
+## Feste Regeln
+- **Eine Datei:** Das ganze Spiel bleibt in `index.html`. Kein Build-Tool, keine Frameworks. Einzige fremde
+  Bibliothek: `peerjs@1.5.5`, fest gepinnt, nur für „Mit Freunden“ nachgeladen.
+- **Keine Kosten, keine Schlüssel, kein eigener Server, keine Werbung, kein Echtgeld.**
+- **Wiederholbar:** Zwischen `/* SIM-START` und `/* SIM-END */` kein `Math.random()`, kein `Date`, kein DOM.
+  Nur `mulberry32`. `tests/sim.test.js` liest genau diesen Block und prüft das. Marker stehen lassen.
+- **Ehrlich verdeckt:** Bots und Gäste bekommen nur `sicht(runde, platz)` – nie fremde Karten. Ein Gast bekommt
+  die ganze Runde (`rueck`) erst, wenn sie vorbei ist. `online.test.js` prüft das.
+- **Eigenes Spiel:** Figuren, Sprüche, Kartengrafik und Symbol sind eigene Zeichnungen. Nichts aus anderen
+  Batak-Apps übernehmen. Batak selbst ist ein traditionelles Spiel.
+- Deutsch für Texte, Kommentare, Commits; türkische Spielbegriffe (İhale, Koz, Pas, batar) bleiben.
+- Handy zuerst, Hochformat. `localStorage` (Präfix `bt_`) immer in try/catch. Netz-Präfix `kahvebatak-v1-`
+  (bei unverträglichen Änderungen am Online-Protokoll hochzählen).
+
+## Dateien
+| Datei | Inhalt |
+| --- | --- |
+| `index.html` | Das ganze Spiel |
+| `manifest.webmanifest`, `sw.js`, `icons/` | Installierbare Web-App, offline gegen den Computer |
+| `werkzeug/baue-icons.js` | Zeichnet das App-Symbol neu |
+| `tests/sim.test.js` | Regeln, Wertung, Bieten, Wiederholbarkeit, Bot-Wissen, Bot-Stufen (Argument `schnell` = weniger Partien) |
+| `tests/ui.test.js` | Simuliertes iPhone: Menü, Bieten, Koz, Antippen, Trainer, Rückblick, alle Spielarten, Tages-Blatt, Offline |
+| `tests/online.test.js` | Gastgeber + 2 Gäste + 1 Computer; `local` (ohne Internet) oder `peer` (echter Dienst) |
+| `tests/screenshots/` | Bilder aus den Tests – nach Änderungen an der Oberfläche ansehen |
+
+## Aufbau von `index.html`
+| Baustein | Aufgabe |
+| --- | --- |
+| `erlaubt`, `stichSieger`, `wertung`, `geboteMoeglich` | Regeln (SIM-Block). Karte = 0…51, Farbe = c/13 (♠♥♦♣), Wert = c%13 |
+| `Runde` | Geben (Seed), `bieten`, `kozWaehlen`, `spielen`; Phasen `bieten → koz → spiel → ende` |
+| `Partie` | Mehrere Runden, Geber wandert, `abschliessen`, `weiter`, `sieger` |
+| `sicht(R, s)` | Was Platz s wissen darf |
+| `faustregel`, `ausspielen` | Schnelle Spielregeln für das Durchspielen |
+| `wissen`, `verteilen`, `bewerten`, `schaetzen` | Bot-Denken: Schlüsse aus Zügen, erratene Verteilungen, Züge bewerten, Stiche schätzen |
+| `botZug(v, stufe, charakter, seed)` | Entscheidung für Bieten, Koz und Karte |
+| `CHARAKTERE`, `gesicht` | Figuren (Bietfreude `mut`, `sprung`), Sprüche, SVG-Gesichter |
+| `neuesSpiel`, `schritt`, `handle`, `aktion` | Ablauf lokal und beim Gastgeber; `aktion` = Eingabe des eigenen Spielers |
+| `ansicht(platz)` | Sicht + Namen, Punkte, Sprüche; wird angezeigt und an Gäste geschickt |
+| `render`, `zeichne…` | Anzeige (DOM): Tisch, Hand, Stich, Blasen, Bieten, Koz, Rundenende, Tafel, Rückblick |
+| `tippErklaeren`, `merkeBewertung`, `trainerRechnen` | Trainer und Bewertung für den Rückblick |
+| `starteTag`, `teileTag` | Tages-Blatt (Seed aus Datum, nur erster Versuch zählt, Speicher `bt_tag_JJJJ-MM-TT`) |
+| `verbindung`, `host…`, `gast…` | Online: Gastgeber rechnet, Nachrichten `hallo`, `aktion`, `lobby`, `stand`, `weiter`, `bye` |
+| `window.BT` | Für Tests: `info()`, `app`, `spiel`, `Partie`, `Runde`, `botZug`, … |
+
+Schalter: `?start`, `?auto` (Computer spielt für dich), `?tempo=8`, `?modus=ihaleli|esli|kozmaca`, `?stufe=1…5`,
+`?runden=`, `?seed=`, `?tag` bzw. `?tag=JJJJ-MM-TT`, `?join=CODE`, `?net=local`.
+
+## Bot-Stufen (`STUFEN`)
+| Stufe | Menü | Durchgespielte Verteilungen je Zug | Zufallszüge | Unschärfe beim Bieten |
+| --- | --- | --- | --- | --- |
+| 1 | Neuling | 0 (nur Faustregeln) | 35 % | ±1,6 Stiche |
+| 2 | Locker | 0 | 8 % | ±1,0 |
+| 3 | Normal | 10 | – | ±0,6 |
+| 4 | Stark | 24 | – | ±0,3 |
+| 5 | Meister | 48 | – | – |
+Trainer: 50 Verteilungen. **Gemessen** (`sim.test.js`, 200 Runden İhaleli, Platz 0 gegen drei Bots der Stufe 2,
+Vorteil = Punkte je Runde minus Gegner-Schnitt): Stufe 1 −0,32, Stufe 3 +0,55, Stufe 5 +0,82. Gebote erfüllt
+rund 80 %. Eşli, Team Stufe 5 gegen Team Stufe 2: +1,8. **Ob die Stufen für Menschen passen, ist ungeprüft.**
+
+## Arbeitsweise
+- Vor jedem Commit im Repo-Root:
+  ```bash
+  node tests/sim.test.js
+  python3 -m http.server 8766 &
+  node tests/ui.test.js
+  node tests/online.test.js local
+  ```
+  Nach Änderungen am Netz-Code zusätzlich `node tests/online.test.js peer`.
+- Bei Änderungen an `sw.js` oder an den gespeicherten Dateien `VERSION` in `sw.js` hochzählen.
+- Wer an `STUFEN`, `faustregel` oder `botZug` dreht: Messwerte vorher/nachher vergleichen und hier eintragen.
+- Nach grünen Tests auf `main` pushen; Pages liefert `main` aus. Danach prüfen, dass der Link antwortet.
+- Nach jeder größeren Änderung `UEBERGABE.md` nachführen.

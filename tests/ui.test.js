@@ -1,0 +1,148 @@
+// Spielt im simulierten iPhone: Menü, Bieten, Koz, Karten antippen, Trainer, Rückblick, alle Spielarten, Tages-Blatt.
+// Aufruf: im Ordner batak  python3 -m http.server 8766 &   dann  node tests/ui.test.js
+"use strict";
+const { chromium, devices } = require("playwright");
+const path = require("path");
+const URL = "http://localhost:8766/";
+const BILDER = path.join(__dirname, "screenshots");
+require("fs").mkdirSync(BILDER, { recursive: true });
+
+let failed = 0;
+const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (!ok) failed++; };
+
+(async () => {
+  const browser = await chromium.launch();
+  const neueSeite = async () => {
+    const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+    const page = await ctx.newPage();
+    page.fehler = [];
+    page.on("pageerror", e => page.fehler.push(e.message));
+    page.on("console", m => { if (m.type() === "error") page.fehler.push(m.text()); });
+    return page;
+  };
+  const info = p => p.evaluate(() => BT.info());
+
+  // 1) Menü
+  let p = await neueSeite();
+  await p.goto(URL);
+  check(await p.isVisible("#menuPanel"), "Menü erscheint");
+  check((await p.$$("#gegnerWahl .gegner")).length === 3, "Drei Gegner mit Gesicht am Tisch");
+  await p.screenshot({ path: `${BILDER}/1-menue.png` });
+  await p.click("#regelKnopf");
+  check(await p.isVisible("#regelPanel"), "Regeln öffnen");
+  await p.click("#regelZurueck");
+
+  // 2) Eine Runde selbst spielen: Trainer an, mit Antippen
+  await p.goto(URL + "?runden=1&modus=ihaleli&stufe=2&tempo=3&seed=12345");
+  await p.click("#spielenKnopf");
+  let gesehenBieten = false, gesehenTipp = false, gesehenHinweis = false, bildSpiel = false;
+  const gespielt = new Set();
+  const t0 = Date.now();
+  while (Date.now() - t0 < 90000) {
+    const i = await info(p);
+    if (i.rundePanel) break;
+    const v = await p.evaluate(() => { const v = BT.app.v; return { phase: v.phase, am: v.am, s: v.s, stich: v.stich.length, legal: v.phase === "spiel" && v.am === v.s ? BT.erlaubt(v.hand, v.stich, v.koz, v.gebrochen) : [], hand: v.hand }; });
+    if (v.am === v.s && v.phase === "bieten" && await p.isVisible("#bietPanel")) {
+      await p.waitForSelector("#bietPanel .trainerZeile", { timeout: 3000 }).catch(() => {});
+      await p.waitForFunction(() => !document.querySelector("#bietPanel .trainerZeile").textContent.includes("rechnet"), null, { timeout: 4000 }).catch(() => {});
+      if (!gesehenBieten) { await p.screenshot({ path: `${BILDER}/2-bieten.png` }); gesehenBieten = (await p.textContent("#bietPanel")).includes("Stiche"); }
+      const rat = await p.$("#bietPanel button.rat");
+      await (rat || await p.$("#bietPanel button[data-g='0']")).click();
+    } else if (v.am === v.s && v.phase === "koz" && await p.isVisible("#kozPanel")) {
+      await p.screenshot({ path: `${BILDER}/3-koz.png` });
+      await p.click("#kozPanel button.rat, #kozPanel button[data-f='1']");
+    } else if (v.am === v.s && v.phase === "spiel") {
+      await p.waitForSelector("#hand .karte.tipp", { timeout: 4000 }).catch(() => {});
+      if (await p.isVisible("#tipp")) gesehenTipp = true;
+      const verboten = v.hand.find(c => !v.legal.includes(c));
+      if (verboten !== undefined && !gesehenHinweis && v.stich > 0) {
+        await p.click(`#hand .karte[data-c='${verboten}']`, { force: true });
+        await p.waitForTimeout(150);
+        const h = await p.textContent("#hinweis");
+        gesehenHinweis = /musst|nicht erlaubt|gebrochen/.test(h);
+        if (gesehenHinweis) console.log(`     Hinweis: „${h}“`);
+      }
+      if (!bildSpiel && v.hand.length <= 10) { await p.screenshot({ path: `${BILDER}/4-spiel.png` }); bildSpiel = true; }
+      const tipp = await p.$("#hand .karte.tipp");
+      const c = tipp ? +(await tipp.getAttribute("data-c")) : v.legal[0];
+      await p.click(`#hand .karte[data-c='${c}']`, { force: true });
+      await p.click(`#hand .karte[data-c='${c}']`, { force: true });
+      gespielt.add(c);
+      await p.waitForTimeout(120);
+    }
+    await p.waitForTimeout(80);
+  }
+  check(gesehenBieten, "Bieten mit Trainer-Schätzung");
+  check(gesehenTipp, "Trainer zeigt beim Ausspielen eine Karte und den Grund");
+  check(gesehenHinweis, "Unerlaubte Karte ⇒ Erklärung, welche Pflicht gilt");
+  check(gespielt.size === 13 && (await info(p)).hand === 0, `13 Karten selbst gespielt (${gespielt.size})`);
+  await p.waitForSelector("#rundePanel:not(.hidden)", { timeout: 5000 }).catch(() => {});
+  check(await p.isVisible("#rundePanel"), "Rundenende mit Punktetafel");
+  await p.screenshot({ path: `${BILDER}/5-rundenende.png` });
+  await p.click("#rundePanel button[data-a=rueck]");
+  check(await p.isVisible("#rueckPanel"), "Rückblick öffnet");
+  await p.screenshot({ path: `${BILDER}/6-rueckblick-gebote.png` });
+  for (let k = 0; k < 3; k++) await p.click("#rueckPanel .rkNav button:last-child");
+  const rk = await p.textContent("#rueckPanel");
+  check(rk.includes("Stich 3 von 13") && /Starker Zug|Gut\.|Besser wäre/.test(rk), "Rückblick zeigt Stich 3 mit Bewertung deines Zugs");
+  await p.screenshot({ path: `${BILDER}/7-rueckblick-stich.png` });
+  await p.click("#rueckPanel button[data-a=zu]");
+  check(!(await p.isVisible("#rueckPanel")), "Rückblick schließt");
+  check(p.fehler.length === 0, `Keine Fehler in der Konsole ${p.fehler.join(" | ")}`);
+
+  // 3) Alle Spielarten ganz durchspielen lassen
+  for (const modus of ["ihaleli", "esli", "kozmaca"]) {
+    const q = await neueSeite();
+    await q.goto(`${URL}?runden=2&modus=${modus}&stufe=3&auto&tempo=10&start`);
+    const t1 = Date.now();
+    let fertig = false;
+    while (Date.now() - t1 < 90000) {
+      const i = await info(q);
+      if (i.rundePanel) {
+        if (i.vorbei) { fertig = true; break; }
+        await q.click("#rundePanel button[data-a=weiter]");
+      }
+      await q.waitForTimeout(120);
+    }
+    const i = await info(q);
+    check(fertig, `${modus}: Partie über 2 Runden zu Ende gespielt (Punkte ${i.summe})`);
+    if (modus === "esli") await q.screenshot({ path: `${BILDER}/8-esli-ende.png` });
+    check(q.fehler.length === 0, `${modus}: keine Fehler ${q.fehler.join(" | ")}`);
+    await q.context().close();
+  }
+
+  // 4) Tages-Blatt: gleicher Tag ⇒ gleiche Karten; Ergebnis wird gespeichert
+  const hand1 = await (async () => { const q = await neueSeite(); await q.goto(URL + "?tag=2026-12-07"); await q.waitForTimeout(300); const h = await q.evaluate(() => BT.app.v.hand); await q.context().close(); return h; })();
+  const q = await neueSeite();
+  await q.goto(URL + "?tag=2026-12-07&auto&tempo=10");
+  await q.waitForTimeout(300);
+  const hand2 = await q.evaluate(() => BT.app.v.hand);
+  check(JSON.stringify(hand1) === JSON.stringify(hand2), "Tages-Blatt: auf zwei Handys dieselben Karten");
+  await q.waitForSelector("#rundePanel:not(.hidden)", { timeout: 60000 }).catch(() => {});
+  const gespeichert = await q.evaluate(() => localStorage.getItem("bt_tag_2026-12-07"));
+  check(!!gespeichert && (await q.isVisible("#rundePanel button[data-a=teilen]")), `Tages-Ergebnis gespeichert und teilbar (${gespeichert})`);
+  await q.screenshot({ path: `${BILDER}/9-tagesblatt.png` });
+  check(q.fehler.length === 0, `Tages-Blatt: keine Fehler ${q.fehler.join(" | ")}`);
+
+  // 5) Web-App: installierbar und offline gegen den Computer spielbar
+  {
+    const ctx = await browser.newContext({ ...devices["Pixel 7"] });
+    const w = await ctx.newPage();
+    await w.goto(URL);
+    await w.evaluate(() => navigator.serviceWorker.ready);
+    await w.reload();
+    check(await w.evaluate(() => !!navigator.serviceWorker.controller), "Service-Worker steuert die Seite");
+    const cdp = await ctx.newCDPSession(w);
+    const inst = await cdp.send("Page.getInstallabilityErrors");
+    check(inst.installabilityErrors.length === 0, `Installierbar laut Chrome ${JSON.stringify(inst.installabilityErrors)}`);
+    await ctx.setOffline(true);
+    await w.goto(URL + "?auto&tempo=10&runden=1&start");
+    await w.waitForFunction(() => BT.info().rundePanel, null, { timeout: 60000 }).catch(() => {});
+    check((await w.evaluate(() => BT.info())).vorbei, "Offline: ganze Runde gegen den Computer gespielt");
+    await ctx.close();
+  }
+
+  await browser.close();
+  console.log(failed ? `\n${failed} Fehler` : "\nAlle Prüfungen bestanden");
+  process.exit(failed ? 1 : 0);
+})();

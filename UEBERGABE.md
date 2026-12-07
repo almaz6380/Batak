@@ -1,0 +1,37 @@
+# Übergabe – Kahvehane Batak
+
+## Wunsch des Users (7.12.2026)
+„Kannst du eine Batak-App bauen und wie kannst du sie besonders machen?“ Gewählt hat der User:
+- **Alle drei Spielarten**, im Menü wählbar: İhaleli, Eşli, Koz Maça.
+- **Computer und gleich auch online** mit Freunden, freie Plätze füllt der Computer.
+- **Besonders:** Kaffeehaus-Gegner mit Charakter, Trainer-Modus, Tages-Blatt für alle, Rückblick nach jeder Runde.
+
+## Umzug (7.12.2026)
+Vom Repo `almaz6380/brainstorm` (Ordner `batak/`) in dieses Repo verschoben, damit GitHub Pages es unter
+https://almaz6380.github.io/Batak/ ausliefert. Weiter wird hier auf `main` gearbeitet.
+
+## Stand
+Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):
+- Regeln, Wertung, Bieten, Wiederholbarkeit, Bot-Wissen: `sim.test.js` grün.
+- Simuliertes iPhone: eine Runde selbst angetippt, alle drei Spielarten durchgespielt, Trainer, Rückblick,
+  Tages-Blatt, Installierbarkeit und Offline-Spiel: `ui.test.js` grün.
+- Online: Gastgeber + 2 Gäste + 1 Computer, Gast geht mitten in der Partie: `online.test.js local` und `peer` grün –
+  allerdings alles in drei Fenstern auf **einem** Rechner.
+
+**Noch nie geprüft:** echte Handys (Bedienung, Lesbarkeit, Tempo), Online zwischen zwei Handys in verschiedenen
+Netzen, ob die Spielstärken für Menschen passen.
+
+## Entscheidungen
+- Regel-Standard: Mindestgebot 5, alle passen ⇒ Geber spielt 4, wer 0 Stiche holt verliert das Gebot
+  (Koz Maça: − 5). Alles im Menü unter „Hausregeln“ änderbar.
+- Gespielt wird gegen den Uhrzeigersinn: Der nächste Spieler sitzt rechts.
+- Tages-Blatt ist immer İhaleli, eine Runde, Stufe „Stark“, du beginnst mit dem Bieten. Vergleich nur über Teilen
+  (keine Rangliste, die bräuchte einen Server).
+- Online: Der Gastgeber rechnet alles; theoretisch könnte er mit Entwickler-Werkzeugen schummeln. Für Spiele unter
+  Freunden in Ordnung.
+
+## Nächste Schritte (mit dem User klären)
+1. Auf dem Handy https://almaz6380.github.io/Batak/ öffnen und echte Rückmeldung holen: Kartengröße,
+   Antippen (zweimal tippen zum Legen), Tempo der Computer, Sprechblasen.
+2. Online mit zwei echten Handys testen (gleiches WLAN, dann WLAN gegen mobile Daten).
+3. Wünsche des Users, z. B. Türkisch als zweite Sprache, mehr Figuren, Statistiken, eigene Kartenrückseiten.
