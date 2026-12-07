@@ -24,7 +24,7 @@ const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (
 
   // 1) Menü
   let p = await neueSeite();
-  await p.goto(URL);
+  await p.goto(URL + "?sprache=de");
   check(await p.isVisible("#menuPanel"), "Menü erscheint");
   check((await p.$$("#gegnerWahl .gegner")).length === 3, "Drei Gegner mit Gesicht am Tisch");
   await p.screenshot({ path: `${BILDER}/1-menue.png` });
@@ -33,7 +33,7 @@ const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (
   await p.click("#regelZurueck");
 
   // 2) Eine Runde selbst spielen: Trainer an, mit Antippen
-  await p.goto(URL + "?runden=1&modus=ihaleli&stufe=2&tempo=3&seed=12345");
+  await p.goto(URL + "?sprache=de&runden=1&modus=ihaleli&stufe=2&tempo=3&seed=12345");
   await p.click("#spielenKnopf");
   let gesehenBieten = false, gesehenTipp = false, gesehenHinweis = false, bildSpiel = false;
   const gespielt = new Set();
@@ -93,7 +93,7 @@ const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (
   // 3) Alle Spielarten ganz durchspielen lassen
   for (const modus of ["ihaleli", "esli", "kozmaca"]) {
     const q = await neueSeite();
-    await q.goto(`${URL}?runden=2&modus=${modus}&stufe=3&auto&tempo=10&start`);
+    await q.goto(`${URL}?sprache=de&runden=2&modus=${modus}&stufe=3&auto&tempo=10&start`);
     const t1 = Date.now();
     let fertig = false;
     while (Date.now() - t1 < 90000) {
@@ -139,6 +139,56 @@ const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (
     await w.goto(URL + "?auto&tempo=10&runden=1&start");
     await w.waitForFunction(() => BT.info().rundePanel, null, { timeout: 60000 }).catch(() => {});
     check((await w.evaluate(() => BT.info())).vorbei, "Offline: ganze Runde gegen den Computer gespielt");
+    await ctx.close();
+  }
+
+  // 6) Sprachen: jede Sprache im Menü ohne fehlende Texte, nichts breiter als der Bildschirm, ar/fa von rechts nach links
+  const SPR = await (async () => { const q = await neueSeite(); await q.goto(URL); const l = await q.evaluate(() => BT.SPRACHEN.map(x => x.k)); await q.context().close(); return l; })();
+  check(SPR.length === 12, `12 Sprachen eingebaut (${SPR.join(" ")})`);
+  for (const l of SPR) {
+    const q = await neueSeite();
+    await q.goto(`${URL}?sprache=${l}`);
+    await q.click("#regelKnopf"); await q.click("#regelZurueck");
+    const r = await q.evaluate(() => {
+      const leer = [...document.querySelectorAll("[data-t],[data-th]")].filter(e => !e.textContent.trim()).map(e => e.dataset.t || e.dataset.th);
+      const breit = [...document.querySelectorAll("#menuPanel *")].filter(e => e.getBoundingClientRect().right > innerWidth + 1 || e.getBoundingClientRect().left < -1).map(e => e.id || e.className || e.tagName);
+      return { leer, breit, dir: document.documentElement.dir, lang: document.documentElement.lang, fehlt: [...BT.fehlendeTexte], sw: document.getElementById("menuPanel").scrollWidth, cw: document.getElementById("menuPanel").clientWidth };
+    });
+    const rtl = l === "ar" || l === "fa";
+    check(!r.leer.length && !r.fehlt.length && r.lang === l && (r.dir === "rtl") === rtl && !r.breit.length && r.sw <= r.cw + 1,
+      `${l}: Menü vollständig${rtl ? ", von rechts nach links" : ""}${r.leer.length ? " leer:" + r.leer : ""}${r.fehlt.length ? " fehlt:" + r.fehlt : ""}${r.breit.length ? " zu breit:" + r.breit.slice(0, 3) : ""}`);
+    if (["tr", "ar", "ru", "fa"].includes(l)) await q.screenshot({ path: `${BILDER}/s-menue-${l}.png` });
+    await q.context().close();
+  }
+  // Ganze Runde auf Türkisch, Arabisch und Russisch (längste Texte), mit Rückblick
+  for (const l of ["tr", "ar", "ru"]) {
+    const q = await neueSeite();
+    await q.goto(`${URL}?sprache=${l}&runden=1&modus=esli&stufe=3&auto&tempo=10&start`);
+    await q.waitForFunction(() => BT.info().rundePanel, null, { timeout: 60000 }).catch(() => {});
+    await q.screenshot({ path: `${BILDER}/s-ende-${l}.png` });
+    await q.click("#rundePanel button[data-a=rueck]");
+    await q.click("#rueckPanel .rkNav button:last-child");
+    await q.screenshot({ path: `${BILDER}/s-rueckblick-${l}.png` });
+    const r = await q.evaluate(() => ({ fehlt: [...BT.fehlendeTexte], breit: document.getElementById("rundePanel").scrollWidth > document.getElementById("rundePanel").clientWidth + 1, rk: document.getElementById("rueckPanel").textContent }));
+    check((await q.evaluate(() => BT.info())).vorbei && !r.fehlt.length && !r.breit && r.rk.includes("13"), `${l}: Eşli-Runde mit Rückblick, keine fehlenden Texte ${r.fehlt}`);
+    check(q.fehler.length === 0, `${l}: keine Fehler ${q.fehler.join(" | ")}`);
+    await q.context().close();
+  }
+  // Handy auf Türkisch ⇒ App startet auf Türkisch; Wahl im Menü wird gemerkt
+  {
+    const ctx = await browser.newContext({ ...devices["iPhone 13"], locale: "tr-TR" });
+    const q = await ctx.newPage();
+    await q.goto(URL);
+    check(await q.evaluate(() => BT.sprache === "tr" && document.getElementById("spielenKnopf").textContent.includes("Oyna")), `Handy-Sprache Türkisch ⇒ App auf Türkisch („${await q.textContent("#spielenKnopf")}“)`);
+    await q.click("#sprachKnopf"); await q.click("#sprachListe button[data-l=fa]");
+    await q.reload();
+    check(await q.evaluate(() => BT.sprache === "fa" && document.documentElement.dir === "rtl"), "Sprache im Menü gewählt (Persisch) und nach Neuladen gemerkt");
+    await ctx.close();
+  }
+  {
+    const ctx = await browser.newContext({ ...devices["iPhone 13"], locale: "ja-JP" });
+    const q = await ctx.newPage(); await q.goto(URL);
+    check(await q.evaluate(() => BT.sprache === "en"), "Unbekannte Handy-Sprache (Japanisch) ⇒ Englisch");
     await ctx.close();
   }
 

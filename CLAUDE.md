@@ -18,9 +18,17 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
   die ganze Runde (`rueck`) erst, wenn sie vorbei ist. `online.test.js` prüft das.
 - **Eigenes Spiel:** Figuren, Sprüche, Kartengrafik und Symbol sind eigene Zeichnungen. Nichts aus anderen
   Batak-Apps übernehmen. Batak selbst ist ein traditionelles Spiel.
-- Deutsch für Texte, Kommentare, Commits; türkische Spielbegriffe (İhale, Koz, Pas, batar) bleiben.
-- Handy zuerst, Hochformat. `localStorage` (Präfix `bt_`) immer in try/catch. Netz-Präfix `kahvebatak-v1-`
-  (bei unverträglichen Änderungen am Online-Protokoll hochzählen).
+- **Jeder sichtbare Text läuft über `t("schluessel", { platzhalter })`** – nie fest im Code oder HTML. Texte stehen
+  im Block `/* SPRACHEN-START */ … /* SPRACHEN-END */` (`SPRACHEN`, `TEXTE`). Deutsch (`TEXTE.de`) ist die Vorlage;
+  jeder neue Schlüssel kommt in **alle 12 Sprachen** (`tests/sprachen.test.js` prüft Schlüssel, Platzhalter, HTML).
+  Im HTML: `data-t` (Text), `data-th` (mit `<b>`), `data-tp` (Platzhalter), `data-ta` (aria-label);
+  `wendeSpracheAn()` füllt sie. Keine Mehrzahl-Formen mit Zahlen bauen (z. B. „Stiche: 3“ statt „3 Stiche“),
+  `{name}`-Sätze geschlechtsneutral. Zahlen über `zahl()`, Datum über `datumText()`, Karten im Text über `karteT()`.
+- Spielwörter Koz, İhale, Pas, batar und die Namen İhaleli, Eşli, Koz Maça bleiben in allen Sprachen.
+  Figuren-Namen bleiben türkisch; Titel und Sprüche stehen je Sprache in `TEXTE.xx.figuren`.
+- Deutsch für Kommentare und Commits.
+- Handy zuerst, Hochformat. `localStorage` (Präfix `bt_`) immer in try/catch. Netz-Präfix `kahvebatak-v2-`
+  (bei unverträglichen Änderungen am Online-Protokoll hochzählen; v2: Sprüche gehen als Verweis `{s, art, i, g}`).
 
 ## Dateien
 | Datei | Inhalt |
@@ -28,9 +36,10 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 | `index.html` | Das ganze Spiel |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Installierbare Web-App, offline gegen den Computer |
 | `werkzeug/baue-icons.js` | Zeichnet das App-Symbol neu |
+| `tests/sprachen.test.js` | Alle Sprachen vollständig, gleiche Platzhalter, jeder benutzte Schlüssel vorhanden, keine festen deutschen Texte |
 | `tests/sim.test.js` | Regeln, Wertung, Bieten, Wiederholbarkeit, Bot-Wissen, Bot-Stufen (Argument `schnell` = weniger Partien) |
-| `tests/ui.test.js` | Simuliertes iPhone: Menü, Bieten, Koz, Antippen, Trainer, Rückblick, alle Spielarten, Tages-Blatt, Offline |
-| `tests/online.test.js` | Gastgeber + 2 Gäste + 1 Computer; `local` (ohne Internet) oder `peer` (echter Dienst) |
+| `tests/ui.test.js` | Simuliertes iPhone: Menü, Bieten, Koz, Antippen, Trainer, Rückblick, alle Spielarten, Tages-Blatt, Offline, jede Sprache, Handy-Sprache |
+| `tests/online.test.js` | Gastgeber + 2 Gäste (einer auf Türkisch) + 1 Computer; `local` (ohne Internet) oder `peer` (echter Dienst) |
 | `tests/screenshots/` | Bilder aus den Tests – nach Änderungen an der Oberfläche ansehen |
 
 ## Aufbau von `index.html`
@@ -43,7 +52,8 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 | `faustregel`, `ausspielen` | Schnelle Spielregeln für das Durchspielen |
 | `wissen`, `verteilen`, `bewerten`, `schaetzen` | Bot-Denken: Schlüsse aus Zügen, erratene Verteilungen, Züge bewerten, Stiche schätzen |
 | `botZug(v, stufe, charakter, seed)` | Entscheidung für Bieten, Koz und Karte |
-| `CHARAKTERE`, `gesicht` | Figuren (Bietfreude `mut`, `sprung`), Sprüche, SVG-Gesichter |
+| `SPRACHEN`, `TEXTE`, `t`, `figurText` | Alle Texte in 12 Sprachen; `sprache` = gewählt, `?sprache=xx` oder Handy-Sprache |
+| `CHARAKTERE`, `gesicht` | Figuren (Bietfreude `mut`, `sprung`), SVG-Gesichter; `sage`/`spruchText` = Sprechblasen |
 | `neuesSpiel`, `schritt`, `handle`, `aktion` | Ablauf lokal und beim Gastgeber; `aktion` = Eingabe des eigenen Spielers |
 | `ansicht(platz)` | Sicht + Namen, Punkte, Sprüche; wird angezeigt und an Gäste geschickt |
 | `render`, `zeichne…` | Anzeige (DOM): Tisch, Hand, Stich, Blasen, Bieten, Koz, Rundenende, Tafel, Rückblick |
@@ -53,7 +63,7 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 | `window.BT` | Für Tests: `info()`, `app`, `spiel`, `Partie`, `Runde`, `botZug`, … |
 
 Schalter: `?start`, `?auto` (Computer spielt für dich), `?tempo=8`, `?modus=ihaleli|esli|kozmaca`, `?stufe=1…5`,
-`?runden=`, `?seed=`, `?tag` bzw. `?tag=JJJJ-MM-TT`, `?join=CODE`, `?net=local`.
+`?runden=`, `?seed=`, `?tag` bzw. `?tag=JJJJ-MM-TT`, `?join=CODE`, `?net=local`, `?sprache=de|tr|en|ar|fa|ku|fr|es|it|nl|pl|ru`.
 
 ## Bot-Stufen (`STUFEN`)
 | Stufe | Menü | Durchgespielte Verteilungen je Zug | Zufallszüge | Unschärfe beim Bieten |
@@ -71,6 +81,7 @@ rund 80 %. Eşli, Team Stufe 5 gegen Team Stufe 2: +1,8. **Ob die Stufen für Me
 - Vor jedem Commit im Repo-Root:
   ```bash
   node tests/sim.test.js
+  node tests/sprachen.test.js
   python3 -m http.server 8766 &
   node tests/ui.test.js
   node tests/online.test.js local
@@ -80,3 +91,5 @@ rund 80 %. Eşli, Team Stufe 5 gegen Team Stufe 2: +1,8. **Ob die Stufen für Me
 - Wer an `STUFEN`, `faustregel` oder `botZug` dreht: Messwerte vorher/nachher vergleichen und hier eintragen.
 - Nach grünen Tests auf `main` pushen; Pages liefert `main` aus. Danach prüfen, dass der Link antwortet.
 - Nach jeder größeren Änderung `UEBERGABE.md` nachführen.
+- **Neue Sprache:** Eintrag in `SPRACHEN` (Kürzel, Eigenname, ggf. `rtl: true`), `TEXTE.xx` mit allen Schlüsseln
+  von `TEXTE.de` samt `figuren`; in `sprachen.test.js` und `ui.test.js` die erwartete Anzahl (12) anpassen.

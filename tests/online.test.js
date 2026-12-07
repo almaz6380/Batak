@@ -12,13 +12,14 @@ const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ ...devices["Pixel 7"] });
-  const fenster = async () => {
+  const fenster = async (sprache) => {
     const p = await ctx.newPage(); p.fehler = [];
     p.on("pageerror", e => p.fehler.push(e.message));
     p.on("console", m => { if (m.type() === "error") p.fehler.push(m.text()); });
-    await p.goto(URL); return p;
+    await p.goto(URL + "&sprache=" + sprache); return p;
   };
-  const host = await fenster(), g1 = await fenster(), g2 = await fenster();
+  // Gastgeber und Gast 1 auf Deutsch, Gast 2 auf Türkisch
+  const host = await fenster("de"), g1 = await fenster("de"), g2 = await fenster("tr");
 
   await host.click("#onlineKnopf");
   await host.fill("#nameFeld", "Ayşe");
@@ -67,6 +68,17 @@ const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (
   check(JSON.stringify(gi.summe) === JSON.stringify(hi.summe) && gi.ich !== hi.ich, "Gast sieht dasselbe Ergebnis von seinem Platz aus");
   const sitze = await host.evaluate(() => BT.spiel.sitze.map(x => x.typ + ":" + x.name));
   check(sitze.filter(x => x.startsWith("gast")).length === 2 && sitze.filter(x => x.startsWith("bot")).length === 1, `Sitzordnung ${sitze.join(", ")}`);
+  // Sprüche gehen als Verweis übers Netz: jeder liest sie in seiner Sprache
+  await g2.waitForSelector("#rundePanel:not(.hidden)", { timeout: 8000 }).catch(() => {});
+  const spr = await g2.evaluate(() => {
+    const v = BT.app.letzteNachricht.v, alle = [];
+    for (const f of Object.values(BT.TEXTE.tr.figuren)) for (const [art, l] of Object.entries(f)) if (Array.isArray(l)) alle.push(...l);
+    const texte = v.sprueche.map(sp => BT.spruchText(v, sp));
+    return { texte, tuerkisch: texte.length > 0 && texte.every(x => alle.some(l => l.replace("{g}", "") === x.replace(/\d+/, ""))),
+      knopf: document.querySelector("#rundePanel button[data-a=rueck]").textContent };
+  });
+  check(spr.tuerkisch && spr.knopf === await g2.evaluate(() => BT.TEXTE.tr.rueckblickRunde), `Gast 2 sieht Sprüche und Knöpfe auf Türkisch („${spr.texte.slice(-1)}“, „${spr.knopf}“)`);
+  await g2.screenshot({ path: `${__dirname}/screenshots/online-gast-tr.png` });
   await g1.click("#rundePanel button[data-a=rueck]");
   check((await g1.textContent("#rueckPanel")).includes("Rückblick"), "Gast kann den Rückblick öffnen");
   await g1.screenshot({ path: `${__dirname}/screenshots/online-gast.png` });

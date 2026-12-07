@@ -24,6 +24,14 @@ ohne Werbung. Als Web-App installierbar und gegen den Computer auch offline spie
 - **👥 Mit Freunden:** Bis zu 4 Handys an einem Tisch, per 4-stelligem Code oder Einladungslink. Freie Plätze
   übernimmt der Computer, und geht jemand, springt eine Figur ein.
 
+## 12 Sprachen
+Deutsch, Türkçe, English, العربية, فارسی, Kurdî (Kurmancî), Français, Español, Italiano, Nederlands, Polski, Русский.
+Die App nimmt automatisch die Sprache des Handys (sonst Englisch); umschalten oben rechts im Menü (🌐). Arabisch und
+Persisch laufen von rechts nach links. Die Spielwörter **Koz, İhale, Pas, batar** bleiben in allen Sprachen türkisch
+und werden in den Regeln erklärt. Auch die Figuren reden in der gewählten Sprache – online sieht jeder Spieler die
+Sprüche in seiner eigenen Sprache. Die Übersetzungen sind maschinell erstellt und **nicht von Muttersprachlern
+geprüft**.
+
 ## Regeln in Kürze
 - 52 Karten, 4 Spieler, je 13. Gespielt wird gegen den Uhrzeigersinn.
 - Farbe bedienen; wenn möglich **höher** als die höchste Karte dieser Farbe im Stich.
@@ -45,4 +53,5 @@ ohne Werbung. Als Web-App installierbar und gegen den Computer auch offline spie
 - Computer-Spieler: spielen jeden möglichen Zug mit vielen erratenen Kartenverteilungen durch, die zu allem passen,
   was bisher auf dem Tisch lag (wer welche Farbe nicht mehr hat, wer nicht höher gehen konnte).
 - Wiederholbar: gleicher Seed ⇒ gleiche Partie (Grundlage für das Tages-Blatt).
-- Tests: `tests/sim.test.js` (Regeln, Bots), `tests/ui.test.js` (simuliertes iPhone), `tests/online.test.js` (drei Fenster).
+- Tests: `tests/sim.test.js` (Regeln, Bots), `tests/sprachen.test.js` (alle Texte aller Sprachen), `tests/ui.test.js`
+  (simuliertes iPhone, auch jede Sprache), `tests/online.test.js` (drei Fenster, ein Gast auf Türkisch).

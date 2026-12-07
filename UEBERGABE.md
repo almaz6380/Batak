@@ -10,6 +10,17 @@
 Vom Repo `almaz6380/brainstorm` (Ordner `batak/`) in dieses Repo verschoben, damit GitHub Pages es unter
 https://almaz6380.github.io/Batak/ ausliefert. Weiter wird hier auf `main` gearbeitet.
 
+## 12 Sprachen (7.12.2026)
+Wunsch: „in allen Sprachen“, gewählt: Türkisch, Englisch, Arabisch & Persisch, weitere europäische. Eingebaut:
+Deutsch, Türkisch, Englisch, Arabisch, Persisch, Kurdisch (Kurmancî), Französisch, Spanisch, Italienisch,
+Niederländisch, Polnisch, Russisch. Automatisch die Handy-Sprache (sonst Englisch), umschaltbar oben rechts im Menü,
+gemerkt in `bt_einst.sprache`. Arabisch/Persisch von rechts nach links (Tisch und Karten bleiben gleich).
+Deutsch und Englisch habe ich selbst geschrieben, die übrigen zehn haben Hilfs-Agenten übersetzt; Türkisch habe ich
+gegengelesen. **Kein Muttersprachler hat die Übersetzungen geprüft** – besonders Kurdisch, Persisch und Arabisch
+(Kartenwörter regional unterschiedlich) sollten echte Spieler ansehen. Online-Protokoll auf `kahvebatak-v2-`
+hochgezählt: alte und neue App können nicht zusammen spielen.
+Nebenbei behoben: Bei Eşli stand nach einem Team-Sieg „Unentschieden“.
+
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):
 - Regeln, Wertung, Bieten, Wiederholbarkeit, Bot-Wissen: `sim.test.js` grün.
@@ -34,4 +45,5 @@ Netzen, ob die Spielstärken für Menschen passen.
 1. Auf dem Handy https://almaz6380.github.io/Batak/ öffnen und echte Rückmeldung holen: Kartengröße,
    Antippen (zweimal tippen zum Legen), Tempo der Computer, Sprechblasen.
 2. Online mit zwei echten Handys testen (gleiches WLAN, dann WLAN gegen mobile Daten).
-3. Wünsche des Users, z. B. Türkisch als zweite Sprache, mehr Figuren, Statistiken, eigene Kartenrückseiten.
+3. Übersetzungen von Muttersprachlern ansehen lassen (Türkisch, Arabisch, Persisch, Kurdisch zuerst).
+4. Wünsche des Users, z. B. mehr Figuren, Statistiken, eigene Kartenrückseiten.
