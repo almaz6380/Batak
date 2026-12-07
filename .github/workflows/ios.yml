@@ -100,7 +100,7 @@ jobs:
           cd "$RUNNER_TEMP" && rm -rf prot && mkdir prot && cd prot
           {
             echo "Ergebnis: ${{ job.status }}"
-            for f in "$LOG"/*.txt; do echo; echo "===== $(basename "$f")"; grep -E "error:|Error|FEHLER|FEHLT|SUCCEEDED|FAILED|Secrets|Xcode|Bundle-ID|App in|Lauf|Upload|uploaded|Successfully" "$f" | head -80; echo "--- letzte Zeilen"; tail -40 "$f"; done
+            for f in "$LOG"/*.txt; do echo; echo "===== $(basename "$f")"; grep -E "^(Lauf|Xcode [0-9]|Secrets|Bundle-ID|App in|APP FEHLT|FEHLER)|error:|\*\* [A-Z ]+ (SUCCEEDED|FAILED) \*\*|Upload|[Ss]uccessfully|\[!\]" "$f" | head -60; echo "--- letzte Zeilen"; tail -12 "$f" | cut -c1-300; done
           } > protokoll.txt
           git init -q && git checkout -q -b ios-protokoll
           git -c user.name=github-actions -c user.email=actions@github.com add protokoll.txt
