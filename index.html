@@ -21,10 +21,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1a0e07; col
   font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; user-select: none; -webkit-user-select: none; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 #app { position: relative; margin: 0 auto; max-width: 520px; height: 100%; height: 100dvh; overflow: hidden;
-  background: radial-gradient(ellipse at 50% 0%, #6b3f22 0%, var(--holz) 55%, #170b05 100%); }
-/* Lampenschein und Holzmaserung */
-#app::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .18;
-  background: repeating-linear-gradient(95deg, transparent 0 22px, rgba(0,0,0,.35) 22px 24px, transparent 24px 61px); }
+  background: radial-gradient(ellipse at 50% 0%, rgba(255,190,110,.28) 0%, rgba(0,0,0,.25) 50%, rgba(0,0,0,.72) 100%), url(bilder/tisch/holz.webp) center / cover, var(--holz); }
 
 /* ---------- Tisch ---------- */
 #leiste { position: absolute; top: env(safe-area-inset-top, 0); left: 0; right: 0; height: 48px; display: flex; align-items: center;
@@ -37,11 +34,37 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 .kozAnzeige.rot { color: var(--rot); }
 
 .filz { position: absolute; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 96px); bottom: 200px;
-  border-radius: 48% / 34%; background: radial-gradient(ellipse at 50% 40%, #2a8a5a 0%, var(--filz) 45%, var(--filz2) 100%);
-  border: 10px solid #5b331b; box-shadow: inset 0 0 40px rgba(0,0,0,.55), 0 10px 30px rgba(0,0,0,.6); }
+  border-radius: 48% / 34%; border: 11px solid transparent;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255,240,180,.16) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.45) 100%) padding-box,
+    url(bilder/tisch/filz.webp) center / cover padding-box,
+    linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.4)) border-box, url(bilder/tisch/holz.webp) center / cover border-box #5b331b;
+  box-shadow: inset 0 0 40px rgba(0,0,0,.55), 0 10px 30px rgba(0,0,0,.6); }
 .filz::after { content: "KAHVEHANE"; position: absolute; left: 0; right: 0; top: 50%; text-align: center; transform: translateY(-50%);
   font-weight: 800; letter-spacing: 6px; font-size: 13px; color: rgba(255,255,255,.06); }
-.cay { position: absolute; right: 18px; bottom: 206px; width: 26px; height: 36px; pointer-events: none; opacity: .9; }
+.deko { position: absolute; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0,0,0,.55)); }
+.deko.cay { right: 16px; bottom: 210px; width: 46px; }
+.deko.seker { right: 64px; bottom: 212px; width: 22px; }
+.deko.tesbih { left: 18px; bottom: 208px; width: 40px; transform: rotate(-18deg); }
+/* Porträts der Figuren: Foto über der gezeichneten Figur (die bleibt, falls das Bild nicht lädt) */
+.bild, .meinBild { position: relative; }
+.foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Symbole statt Emojis */
+.ik { width: 1.25em; height: 1.25em; vertical-align: -.28em; display: inline-block; }
+.knopfRund { padding: 0; background: none; }
+.knopfRund img { width: 40px; height: 40px; border-radius: 11px; box-shadow: 0 2px 6px rgba(0,0,0,.5); display: block; }
+.knopfRund.an img { box-shadow: 0 0 0 3px var(--gold), 0 0 14px rgba(232,176,74,.8); }
+/* Startbild */
+#startPanel { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; cursor: pointer;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 6vh); text-align: center;
+  background: linear-gradient(180deg, rgba(20,10,4,.55) 0%, rgba(20,10,4,0) 38%, rgba(20,10,4,0) 70%, rgba(20,10,4,.75) 100%), url(bilder/start.webp) center / cover, #1a0e07;
+  transition: opacity .45s; }
+#startPanel.weg { opacity: 0; pointer-events: none; }
+#startPanel img { width: 42%; max-width: 190px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.7)); animation: blase .6s ease-out; }
+#startPanel h1 { font-size: 38px; margin-top: 10px; text-shadow: 0 2px 0 #000, 0 0 18px rgba(0,0,0,.9); }
+#startPanel .antippen { margin-top: auto; margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 7vh); padding: 10px 22px; border-radius: 20px;
+  background: rgba(20,10,4,.7); border: 1px solid var(--gold); font-weight: 700; animation: pulsen 1.6s ease-in-out infinite; }
+@keyframes pulsen { 50% { opacity: .55; } }
+.titelBild { width: 64px; height: 64px; display: block; margin: 0 auto -4px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.6)); }
 
 .sitz { position: absolute; width: 96px; text-align: center; z-index: 3; transition: transform .2s; }
 .sitz .bild { width: 58px; height: 58px; margin: 0 auto; border-radius: 50%; border: 3px solid rgba(0,0,0,.4); overflow: hidden; background: #333;
@@ -98,7 +121,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 #hand .karte { position: absolute; bottom: 0; transition: transform .15s, filter .15s; }
 #hand .karte.hoch { transform: translateY(-22px); box-shadow: 0 6px 14px rgba(0,0,0,.6); }
 #hand .karte.aus { filter: brightness(.55) saturate(.6); }
-#hand .karte.tipp::after { content: "💡"; position: absolute; right: 2px; top: 1px; font-size: 13px; }
+#hand .karte.tipp::after { content: ""; position: absolute; right: 2px; top: 2px; width: 15px; height: 15px; background: url(bilder/ui/trainer.webp) center / contain; }
 #hand .karte.tipp { box-shadow: 0 0 0 3px #ffe27a, 0 0 14px rgba(255,226,122,.9); }
 #tipp { position: absolute; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 198px); z-index: 7;
   background: rgba(255,246,228,.96); color: #2a170d; border-radius: 12px; padding: 7px 10px; font-size: 13px; line-height: 1.3;
@@ -109,10 +132,12 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
   opacity: 0; transition: opacity .25s; pointer-events: none; }
 
 /* ---------- Tafeln ---------- */
-.panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; background: linear-gradient(180deg, #3d2213, #24130a);
+.panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: linear-gradient(180deg, rgba(61,34,19,.88), rgba(36,19,10,.95)), url(bilder/tisch/holz.webp) center / cover, #2e190d;
   border-top: 2px solid var(--gold); border-radius: 20px 20px 0 0; padding: 14px 14px calc(env(safe-area-inset-bottom, 0px) + 16px);
   box-shadow: 0 -10px 30px rgba(0,0,0,.6); max-height: 86%; overflow-y: auto; }
-.voll { position: absolute; inset: 0; z-index: 25; background: radial-gradient(ellipse at 50% 0%, #5b331b, #1c0f07 70%);
+.voll { position: absolute; inset: 0; z-index: 25;
+  background: radial-gradient(ellipse at 50% 0%, rgba(91,51,27,.82), rgba(28,15,7,.95) 70%), url(bilder/tisch/holz.webp) center / cover, #1c0f07;
   overflow-y: auto; padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px); }
 .hidden { display: none !important; }
 h1 { margin: 6px 0 0; font-size: 30px; text-align: center; color: var(--gold); letter-spacing: 1px; text-shadow: 0 2px 0 #000; }
@@ -124,7 +149,8 @@ h3 { margin: 14px 0 6px; font-size: 14px; color: var(--gold); text-transform: up
 .wahl small { display: block; font-size: 11px; opacity: .75; margin-top: 2px; }
 .wahl.an { border-color: var(--gold); background: rgba(232,176,74,.2); }
 .gross { display: block; width: 100%; margin-top: 10px; padding: 14px; border-radius: 14px; font-size: 17px; font-weight: 800;
-  background: linear-gradient(180deg, #f3c160, #d4962d); color: #2a170d; box-shadow: 0 4px 0 #8a5a14; }
+  background: linear-gradient(180deg, rgba(255,236,180,.45), rgba(150,90,20,.25)), url(bilder/tisch/messing.webp) center / cover, #e0a845;
+  color: #2a170d; box-shadow: 0 4px 0 #8a5a14, inset 0 1px 0 rgba(255,255,255,.5); text-shadow: 0 1px 0 rgba(255,240,200,.6); }
 .gross:active { transform: translateY(2px); box-shadow: 0 2px 0 #8a5a14; }
 .zweit { display: block; width: 100%; margin-top: 8px; padding: 12px; border-radius: 14px; font-size: 15px; font-weight: 700;
   background: rgba(255,255,255,.1); }
@@ -179,7 +205,8 @@ input[type=text] { width: 100%; padding: 12px; border-radius: 12px; border: 2px 
 .stat { text-align: center; font-size: 12px; opacity: .7; margin-top: 12px; }
 .sieger { font-size: 40px; text-align: center; }
 /* Sprachwahl */
-#menuPanel { padding-top: calc(env(safe-area-inset-top, 0px) + 50px); }
+#menuPanel { padding-top: calc(env(safe-area-inset-top, 0px) + 50px);
+  background: linear-gradient(180deg, rgba(28,15,7,.55) 0%, rgba(28,15,7,.9) 32%, rgba(28,15,7,.96) 100%), url(bilder/start.webp) center top / cover, #1c0f07; }
 .sprachKnopf { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); inset-inline-end: 12px; padding: 7px 12px; border-radius: 12px;
   background: rgba(0,0,0,.35); font-size: 14px; font-weight: 700; }
 .sprachListe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 6px; }
@@ -201,13 +228,13 @@ table.tafel td.n { text-align: start; }
 </svg>
 <div id="app">
   <div class="filz"></div>
-  <svg class="cay" viewBox="0 0 26 36" aria-hidden="true"><path d="M5 2 h16 l-2 6 q-3 4 0 8 l2 14 q0 4 -4 4 h-8 q-4 0 -4 -4 l2 -14 q3 -4 0 -8z" fill="rgba(255,255,255,.35)"/><path d="M7 16 h12 l1.6 12 q0 3 -3 3 h-9 q-3 0 -3 -3z" fill="#b3341c"/><ellipse cx="13" cy="35" rx="11" ry="1.6" fill="#d9b25c"/></svg>
+  <img class="deko tesbih" src="bilder/tisch/tesbih.webp" alt=""><img class="deko seker" src="bilder/tisch/seker.webp" alt=""><img class="deko cay" src="bilder/tisch/cay.webp" alt="">
 
   <div id="leiste">
-    <button class="knopfRund" id="menuKnopf" data-ta="aria_menu" aria-label="Menü">☰</button>
+    <button class="knopfRund" id="menuKnopf" data-ta="aria_menu" aria-label="Menü"><img src="bilder/ui/menu.webp" alt=""></button>
     <div id="leisteMitte"></div>
-    <button class="knopfRund" id="tafelKnopf" data-ta="aria_tafel" aria-label="Punktetafel">📋</button>
-    <button class="knopfRund" id="trainerKnopf" data-ta="aria_trainer" aria-label="Trainer">💡</button>
+    <button class="knopfRund" id="tafelKnopf" data-ta="aria_tafel" aria-label="Punktetafel"><img src="bilder/ui/tafel.webp" alt=""></button>
+    <button class="knopfRund" id="trainerKnopf" data-ta="aria_trainer" aria-label="Trainer"><img src="bilder/ui/trainer.webp" alt=""></button>
   </div>
   <div class="sitz" id="s1"></div><div class="sitz" id="s2"></div><div class="sitz" id="s3"></div>
   <div id="mitte"></div>
@@ -224,11 +251,14 @@ table.tafel td.n { text-align: start; }
   <div class="panel hidden" id="tafelPanel"></div>
   <div class="voll hidden" id="rueckPanel"></div>
 
+  <!-- Startbild: beim Öffnen der App, Antippen oder kurz warten führt ins Menü -->
+  <div id="startPanel" class="hidden"><img src="bilder/ui/emblem.webp" alt=""><h1>Kahvehane Batak</h1><div class="antippen" data-t="antippen"></div></div>
+
   <!-- Menü -->
   <div class="voll" id="menuPanel">
-    <button class="sprachKnopf" id="sprachKnopf" aria-haspopup="true">🌐 <span id="sprachName"></span></button>
+    <button class="sprachKnopf" id="sprachKnopf" aria-haspopup="true"><img class="ik" src="bilder/ui/sprache.webp" alt=""> <span id="sprachName"></span></button>
     <div class="sprachListe hidden" id="sprachListe"></div>
-    <h1>☕ Kahvehane Batak</h1>
+    <h1><img class="titelBild" src="bilder/ui/emblem.webp" alt="">Kahvehane Batak</h1>
     <div class="unter" data-t="untertitel"></div>
     <h3 data-t="spielart"></h3>
     <div class="gruppe" id="modusWahl">
@@ -783,6 +813,7 @@ de: {
   codePlatzhalter: "Code (4 Ziffern)",
   beitreten: "Beitreten",
   zurueck: "← Zurück",
+  antippen: "Antippen zum Starten",
   regelTitel: "📖 So geht Batak",
   regelIntro: "Vier Spieler, 52 Karten, jeder bekommt 13. Gespielt wird reihum gegen den Uhrzeigersinn: Wer nach dir dran ist, sitzt rechts. Wer die höchste Karte legt, holt den <b>Stich</b>. Ass ist am höchsten, dann K, Q, J, 10 … 2.",
   regelWoerter: "Die Spielwörter bleiben türkisch: <b>Koz</b> = Trumpf, <b>İhale</b> = Gebot, <b>Pas</b> = passen, <b>batar</b> = Gebot nicht geschafft.",
@@ -1057,6 +1088,7 @@ tr: {
   codePlatzhalter: "Kod (4 hane)",
   beitreten: "Katıl",
   zurueck: "← Geri",
+  antippen: "Başlamak için dokun",
   regelTitel: "📖 Batak nasıl oynanır",
   regelIntro: "Dört oyuncu, 52 kağıt, herkese 13. Sıra saatin tersi yönünde döner: senden sonra oynayan sağında oturur. En büyük kağıdı atan <b>eli</b> alır. As en büyüktür, sonra Papaz (K), Kız (Q), Vale (J), 10 … 2.",
   regelWoerter: "Kahvehanede nasıl konuşuluyorsa öyle: <b>Koz</b> = o turun en güçlü rengi, <b>İhale</b> = kaç el alacağını söylemek, <b>Pas</b> = ihaleye girmemek, <b>batar</b> = ihaleyi tutturamamak.",
@@ -1331,6 +1363,7 @@ en: {
   codePlatzhalter: "Code (4 digits)",
   beitreten: "Join",
   zurueck: "← Back",
+  antippen: "Tap to start",
   regelTitel: "📖 How Batak works",
   regelIntro: "Four players, 52 cards, 13 each. Play goes around counter-clockwise: whoever plays after you sits on your right. The highest card wins the <b>trick</b>. Ace is highest, then K, Q, J, 10 … 2.",
   regelWoerter: "The game words stay Turkish: <b>Koz</b> = trump, <b>İhale</b> = bid, <b>Pas</b> = pass, <b>batar</b> = bid not made.",
@@ -1605,6 +1638,7 @@ ar: {
   codePlatzhalter: "الرمز (4 أرقام)",
   beitreten: "انضم",
   zurueck: "← رجوع",
+  antippen: "اضغط للبدء",
   regelTitel: "📖 كيف تُلعب باتاك",
   regelIntro: "أربعة لاعبين، 52 ورقة، لكل واحد 13. يدور اللعب عكس عقارب الساعة: من يلعب بعدك يجلس على يمينك. أعلى ورقة تأخذ <b>الأكلة</b>. الآس هو الأعلى، ثم K وQ وJ و10 … 2.",
   regelWoerter: "كلمات اللعبة تبقى تركية: <b>Koz</b> = الطرنيب (النوع الأقوى)، <b>İhale</b> = الطلب، <b>Pas</b> = باس (لا أطلب)، <b>batar</b> = لم يتحقق الطلب.",
@@ -1879,6 +1913,7 @@ fa: {
   codePlatzhalter: "کد (۴ رقم)",
   beitreten: "پیوستن",
   zurueck: "← برگشت",
+  antippen: "برای شروع لمس کن",
   regelTitel: "📖 باتاک چطور بازی می‌شود",
   regelIntro: "چهار بازیکن، ۵۲ کارت، به هر کس ۱۳ تا. بازی خلاف جهت عقربه‌های ساعت می‌چرخد: کسی که بعد از تو بازی می‌کند، سمت راستت نشسته. بالاترین کارت <b>دست</b> را می‌برد. آس از همه بالاتر است، بعد K، Q، J، 10 … 2.",
   regelWoerter: "کلمه‌های بازی ترکی می‌مانند: <b>Koz</b> = حکم، <b>İhale</b> = پیشنهاد، <b>Pas</b> = پاس، <b>batar</b> = پیشنهاد انجام نشد.",
@@ -2153,6 +2188,7 @@ ku: {
   codePlatzhalter: "Kod (4 hejmar)",
   beitreten: "Tevlî bibe",
   zurueck: "← Vegere",
+  antippen: "Ji bo destpêkê bitikîne",
   regelTitel: "📖 Batak çawa tê lîstin",
   regelIntro: "Çar lîstikvan, 52 kart, her yek 13. Lîstik berevajî aliyê saetê dizivire: yê piştî te dilîze li milê te yê rastê rûdine. Yê karta herî bilind bavêje <b>dest</b> digire. As a herî bilind e, paşê K, Q, J, 10 … 2.",
   regelWoerter: "Peyvên lîstikê tirkî dimînin: <b>Koz</b> = rengê serdest, <b>İhale</b> = pêşniyar (tu çend dest digirî), <b>Pas</b> = derbas bûn, <b>batar</b> = pêşniyar bi cih nehat.",
@@ -2427,6 +2463,7 @@ fr: {
   codePlatzhalter: "Code (4 chiffres)",
   beitreten: "Rejoindre",
   zurueck: "← Retour",
+  antippen: "Touchez pour commencer",
   regelTitel: "📖 Comment jouer au Batak",
   regelIntro: "Quatre joueurs, 52 cartes, 13 chacun. On joue dans le sens inverse des aiguilles d'une montre : la personne qui joue après toi est à ta droite. La plus haute carte remporte le <b>pli</b>. L'as est la plus forte, puis roi (K), dame (Q), valet (J), 10 … 2.",
   regelWoerter: "Les mots du jeu restent en turc : <b>Koz</b> = atout, <b>İhale</b> = enchère, <b>Pas</b> = passer, <b>batar</b> = enchère ratée.",
@@ -2701,6 +2738,7 @@ es: {
   codePlatzhalter: "Código (4 cifras)",
   beitreten: "Unirse",
   zurueck: "← Atrás",
+  antippen: "Toca para empezar",
   regelTitel: "📖 Cómo se juega al Batak",
   regelIntro: "Cuatro jugadores, 52 cartas, 13 para cada uno. Se juega en sentido antihorario: quien juega después de ti se sienta a tu derecha. La carta más alta gana la <b>baza</b>. El as es la más alta, luego rey (K), reina (Q), jota (J), 10 … 2.",
   regelWoerter: "Las palabras del juego se quedan en turco: <b>Koz</b> = triunfo, <b>İhale</b> = puja, <b>Pas</b> = paso, <b>batar</b> = puja no cumplida.",
@@ -2975,6 +3013,7 @@ it: {
   codePlatzhalter: "Codice (4 cifre)",
   beitreten: "Entra",
   zurueck: "← Indietro",
+  antippen: "Tocca per iniziare",
   regelTitel: "📖 Come si gioca a Batak",
   regelIntro: "Quattro giocatori, 52 carte, 13 a testa. Si gioca in senso antiorario: chi gioca dopo di te siede alla tua destra. La carta più alta vince la <b>presa</b>. L'asso è la più alta, poi re (K), donna (Q), fante (J), 10 … 2.",
   regelWoerter: "Le parole del gioco restano in turco: <b>Koz</b> = briscola (atout), <b>İhale</b> = offerta, <b>Pas</b> = passo, <b>batar</b> = offerta non rispettata.",
@@ -3249,6 +3288,7 @@ nl: {
   codePlatzhalter: "Code (4 cijfers)",
   beitreten: "Meedoen",
   zurueck: "← Terug",
+  antippen: "Tik om te beginnen",
   regelTitel: "📖 Zo werkt Batak",
   regelIntro: "Vier spelers, 52 kaarten, ieder krijgt er 13. Er wordt tegen de klok in gespeeld: wie na jou aan de beurt is, zit rechts van je. Wie de hoogste kaart legt, wint de <b>slag</b>. Aas is het hoogst, dan heer (K), vrouw (Q), boer (J), 10 … 2.",
   regelWoerter: "De spelwoorden blijven Turks: <b>Koz</b> = troef, <b>İhale</b> = bod, <b>Pas</b> = passen, <b>batar</b> = bod niet gehaald.",
@@ -3523,6 +3563,7 @@ pl: {
   codePlatzhalter: "Kod (4 cyfry)",
   beitreten: "Dołącz",
   zurueck: "← Wstecz",
+  antippen: "Dotknij, aby zacząć",
   regelTitel: "📖 Jak grać w Batak",
   regelIntro: "Czworo graczy, 52 karty, każdy dostaje 13. Gra toczy się przeciwnie do ruchu wskazówek zegara: kto gra po tobie, siedzi po twojej prawej. Najwyższa karta bierze <b>lewę</b>. As jest najwyższy, potem K, Q, J, 10 … 2.",
   regelWoerter: "Słowa z gry zostają po turecku: <b>Koz</b> = atut, <b>İhale</b> = deklaracja, <b>Pas</b> = pas, <b>batar</b> = deklaracja nieugrana.",
@@ -3797,6 +3838,7 @@ ru: {
   codePlatzhalter: "Код (4 цифры)",
   beitreten: "Войти",
   zurueck: "← Назад",
+  antippen: "Нажми, чтобы начать",
   regelTitel: "📖 Как играть в Batak",
   regelIntro: "Четыре игрока, 52 карты, каждому по 13. Ходят по кругу против часовой стрелки: кто ходит после тебя, сидит справа. Старшая карта забирает <b>взятку</b>. Туз старше всех, затем K, Q, J, 10 … 2.",
   regelWoerter: "Игровые слова остаются турецкими: <b>Koz</b> = козырь, <b>İhale</b> = заявка, <b>Pas</b> = пас, <b>batar</b> = заявка не выполнена.",
@@ -4035,23 +4077,24 @@ ru: {
    ================================================================ */
 const CHARAKTERE = [
   { id: "husnu", name: "Hüsnü Amca", mut: 1.15, sprung: true,
-    look: { bg: "#7a3b2e", haut: "#e0a77a", haar: "#d9d9d9", frisur: "seite", bart: "schnurr", hemd: "#2f4f7a" } },
+    look: { bild: "husnu", bg: "#7a3b2e", haut: "#e0a77a", haar: "#d9d9d9", frisur: "seite", bart: "schnurr", hemd: "#2f4f7a" } },
   { id: "nermin", name: "Nermin Hoca", mut: 0.88,
-    look: { bg: "#3e5f55", haut: "#f1c6a0", haar: "#5a3a22", frisur: "dutt", brille: true, hemd: "#8a3d5c" } },
+    look: { bild: "nermin", bg: "#3e5f55", haut: "#f1c6a0", haar: "#5a3a22", frisur: "dutt", brille: true, hemd: "#8a3d5c" } },
   { id: "riza", name: "Rıza Dede", mut: 1.0,
-    look: { bg: "#5b4a2a", haut: "#d49a6a", haar: "#f4f4f4", frisur: "kasket", bart: "voll", hemd: "#4b5b2f" } },
+    look: { bild: "riza", bg: "#5b4a2a", haut: "#d49a6a", haar: "#f4f4f4", frisur: "kasket", bart: "voll", hemd: "#4b5b2f" } },
   { id: "emre", name: "Emre", mut: 1.25, sprung: true,
-    look: { bg: "#7a2f5a", haut: "#c98b5e", haar: "#1b1b1b", frisur: "stachel", hemd: "#d4562d" } },
+    look: { bild: "emre", bg: "#7a2f5a", haut: "#c98b5e", haar: "#1b1b1b", frisur: "stachel", hemd: "#d4562d" } },
   { id: "selin", name: "Selin", mut: 1.0,
-    look: { bg: "#2e4a7a", haut: "#eab38c", haar: "#7b2b1a", frisur: "lang", hemd: "#2c2c2c" } },
+    look: { bild: "selin", bg: "#2e4a7a", haut: "#eab38c", haar: "#7b2b1a", frisur: "lang", hemd: "#2c2c2c" } },
   { id: "kemal", name: "Kemal Usta", mut: 0.95,
-    look: { bg: "#6b4a1e", haut: "#b97a50", haar: "#2b2b2b", frisur: "glatze", bart: "schnurr", hemd: "#f0e6d0" } },
+    look: { bild: "kemal", bg: "#6b4a1e", haut: "#b97a50", haar: "#2b2b2b", frisur: "glatze", bart: "schnurr", hemd: "#f0e6d0" } },
 ];
 const CHAR = {}; for (const c of CHARAKTERE) CHAR[c.id] = c;
-const ICH_LOOK = { bg: "#8a6a2a", haut: "#e2ad85", haar: "#3a2516", frisur: "kurz", hemd: "#1d6b45" };
+const ICH_LOOK = { bild: "ich", bg: "#8a6a2a", haut: "#e2ad85", haar: "#3a2516", frisur: "kurz", hemd: "#1d6b45" };
 
-// Gesicht als SVG, ganz eigene Zeichnung
-function gesicht(look) {
+// Gesicht: gemaltes Porträt (bilder/figuren), darunter die eigene SVG-Zeichnung als Rückfall
+const gesicht = look => gezeichnet(look) + ((look || ICH_LOOK).bild ? `<img class="foto" src="bilder/figuren/${(look || ICH_LOOK).bild}.webp" alt="" onerror="this.remove()">` : "");
+function gezeichnet(look) {
   const L = look || ICH_LOOK;
   let s = `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="${L.bg}"/>`;
   if (L.frisur === "lang") s += `<path d="M13 36 Q12 10 32 10 Q52 10 51 36 L54 62 L10 62Z" fill="${L.haar}"/>`;
@@ -4161,7 +4204,12 @@ function hinweis(text, ms = 2200) {
   const h = $("hinweis"); h.textContent = text; h.style.opacity = 1;
   clearTimeout(hinweisTimer); hinweisTimer = setTimeout(() => (h.style.opacity = 0), ms);
 }
-function setHTML(el, html) { if (el._html !== html) { el._html = html; el.innerHTML = html; } }
+// Emojis in Texten werden zu den gemalten Symbolen (bilder/ui). Geteilte Texte bleiben Emojis.
+const IKONEN = { "☰": "menu", "📋": "tafel", "💡": "trainer", "📖": "regeln", "📅": "tag", "👥": "freunde", "▶": "spielen", "🔍": "rueckblick",
+  "📤": "teilen", "🌐": "sprache", "←": "zurueck", "◀": "zurueck" };
+const IKON_RE = new RegExp(Object.keys(IKONEN).join("|") + "(?:\uFE0F)?", "g");
+const ikonen = html => String(html).replace(IKON_RE, e => `<img class="ik" src="bilder/ui/${IKONEN[e.replace("\uFE0F", "")]}.webp" alt="">`);
+function setHTML(el, html) { if (el._html !== html) { el._html = html; el.innerHTML = ikonen(html); } }
 function zeige(id, an) { $(id).classList.toggle("hidden", !an); }
 
 // Klassisches Pokerblatt im Bildfeld 100 × 140: große Ecke oben links und gedreht unten rechts, Symbole wie gewohnt angeordnet
@@ -4698,7 +4746,7 @@ function zeichneRueckblick() {
   }
   const fl = fehlerStiche.length ? `<div class="fehlerListe">${t("schwaechere")} ${fehlerStiche.map(n => `<button data-k="${n}">${t("stichNr", { n })}</button>`).join("")}</div>` : `<div class="unter">${t("keineFehler")}</div>`;
   setHTML($("rueckPanel"), `<h2>${t("rueckTitel", { n: v.nr + 1 })}</h2>${fl}
-    <div class="rkNav"><button data-k="${Math.max(0, k - 1)}">◀</button><div class="mittel" dir="auto">${k === 0 ? t("blaetter") : t("stichVon", { k })}</div><button data-k="${Math.min(13, k + 1)}">▶</button></div>
+    <div class="rkNav"><button data-k="${Math.max(0, k - 1)}"><img class="ik" src="bilder/ui/zurueck.webp" alt="◀"></button><div class="mittel" dir="auto">${k === 0 ? t("blaetter") : t("stichVon", { k })}</div><button data-k="${Math.min(13, k + 1)}"><img class="ik" src="bilder/ui/weiter.webp" alt="▶"></button></div>
     ${inhalt}<button class="gross" data-a="zu">${t("schliessen")}</button>`);
 }
 
@@ -4767,7 +4815,7 @@ function zeichneMenu() {
   const st = speicher.get("stats", { partien: 0, siege: 0 });
   $("statZeile").textContent = st.partien ? t("statZeile", { p: st.partien, s: st.siege }) : "";
   const heute = speicher.get("tag_" + tagesDatum(), null);
-  $("tagKnopf").textContent = t("tagesBlatt") + (heute ? " ✅" : "");
+  $("tagKnopf").innerHTML = ikonen(esc(t("tagesBlatt"))) + (heute ? " ✅" : "");
   zeige("fortsetzenKnopf", !!(spiel || app.modus === "gast") && app.modus !== "menu");
 }
 const menuWahl = (id, fn) => $(id).addEventListener("click", e => { const b = e.target.closest(".wahl"); if (b) { fn(b.dataset); merkeEinst(); zeichneMenu(); } });
@@ -5045,8 +5093,8 @@ function wendeSpracheAn() {
   const sp = SPRACHEN.find(x => x.k === sprache) || SPRACHEN[0];
   document.documentElement.lang = sp.k;
   document.documentElement.dir = sp.rtl ? "rtl" : "ltr";
-  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
-  for (const el of document.querySelectorAll("[data-th]")) el.innerHTML = t(el.dataset.th);
+  for (const el of document.querySelectorAll("[data-t]")) el.innerHTML = ikonen(esc(t(el.dataset.t)));
+  for (const el of document.querySelectorAll("[data-th]")) el.innerHTML = ikonen(t(el.dataset.th));
   for (const el of document.querySelectorAll("[data-tp]")) el.placeholder = t(el.dataset.tp);
   for (const el of document.querySelectorAll("[data-ta]")) el.setAttribute("aria-label", t(el.dataset.ta));
   $("sprachName").textContent = sp.name;
@@ -5065,6 +5113,11 @@ $("sprachListe").addEventListener("click", e => {
 groesse();
 wendeSpracheAn();
 zeichneMenu();
+if (!location.search) {
+  const sp = $("startPanel"); zeige("startPanel", true);
+  const weg = () => { sp.classList.add("weg"); setTimeout(() => zeige("startPanel", false), 500); };
+  sp.onclick = weg; setTimeout(weg, 2600);
+}
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 window.BT = {

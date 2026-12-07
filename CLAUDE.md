@@ -19,8 +19,11 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 - **Eigenes Spiel:** Figuren, Sprüche und Symbol sind eigene Zeichnungen. Nichts aus anderen Batak-Apps übernehmen.
   Batak selbst ist ein traditionelles Spiel. **Karten = klassisches Pokerblatt** (Wunsch des Users): Zahlen, Asse,
   Ecken, Rückseite selbst gezeichnet (`kartenSvg`, Symbole `#f0`–`#f3`); Bube/Dame/König aus dem gemeinfreien
-  Blatt von Adrian Kennard (CC0, `bilder/karten/`, Herkunft in `LIZENZ.txt`). Weitere Bilder erstellt der User
-  mit Gemini nach den Aufträgen auf https://claude.ai/artifact/1ib8eCE72tAzR2CFWzRX7M und lädt sie ins Repo.
+  Blatt von Adrian Kennard (CC0, `bilder/karten/`, Herkunft in `LIZENZ.txt`). Die gemalten Bilder (Startbild,
+  Emblem/App-Symbol, Symbole, Holz/Filz/Messing, Deko, 7 Porträts) hat der User mit Gemini erstellt (Aufträge:
+  https://claude.ai/artifact/1ib8eCE72tAzR2CFWzRX7M); aufbereitet mit `werkzeug/bilder-aufbereiten.py`.
+  Porträts liegen über der SVG-Zeichnung `gezeichnet()` (Rückfall, wenn ein Bild fehlt). Emojis in Texten werden
+  beim Anzeigen durch `ikonen()` zu Symbolen (`IKONEN`); geteilte Texte behalten die Emojis.
 - **Jeder sichtbare Text läuft über `t("schluessel", { platzhalter })`** – nie fest im Code oder HTML. Texte stehen
   im Block `/* SPRACHEN-START */ … /* SPRACHEN-END */` (`SPRACHEN`, `TEXTE`). Deutsch (`TEXTE.de`) ist die Vorlage;
   jeder neue Schlüssel kommt in **alle 12 Sprachen** (`tests/sprachen.test.js` prüft Schlüssel, Platzhalter, HTML).
@@ -39,7 +42,8 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 | `index.html` | Das ganze Spiel |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Installierbare Web-App, offline gegen den Computer |
 | `bilder/karten/` | Bube, Dame, König (SVG, gemeinfrei) – im Service-Worker vorgemerkt |
-| `werkzeug/baue-icons.js` | Zeichnet das App-Symbol neu |
+| `bilder/start.webp`, `bilder/ui/`, `bilder/tisch/`, `bilder/figuren/` | Gemalte Bilder (Gemini, vom User) – alle im Service-Worker |
+| `werkzeug/bilder-aufbereiten.py` | Macht aus den Gemini-Rohbildern WebP-Dateien und App-Symbole (`python3 -I … <rohordner> .`) |
 | `tests/sprachen.test.js` | Alle Sprachen vollständig, gleiche Platzhalter, jeder benutzte Schlüssel vorhanden, keine festen deutschen Texte |
 | `tests/sim.test.js` | Regeln, Wertung, Bieten, Wiederholbarkeit, Bot-Wissen, Bot-Stufen (Argument `schnell` = weniger Partien) |
 | `tests/ui.test.js` | Simuliertes iPhone: Menü, Bieten, Koz, Antippen, Trainer, Rückblick, alle Spielarten, Tages-Blatt, Offline, jede Sprache, Handy-Sprache |

@@ -49,6 +49,7 @@ geprüft**.
 - Als App: Android/Chrome *⋮ → App installieren*, iPhone/Safari *Teilen → Zum Home-Bildschirm*.
 
 ## Technik
+- Bilder: Startbild, Figuren, Symbole und Tisch sind mit Gemini gemalt (vom Entwickler erstellt).
 - Karten: klassisches Pokerblatt mit großen Ecken. Bube, Dame und König stammen aus dem gemeinfreien Kartenbild von
   Adrian Kennard (https://www.me.uk/cards/, CC0), alles andere ist selbst gezeichnet.
 - Alles in `index.html`. Einzige fremde Bibliothek: `peerjs@1.5.5`, nur für das Spiel mit Freunden nachgeladen.

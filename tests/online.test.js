@@ -77,7 +77,7 @@ const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (
     return { texte, tuerkisch: texte.length > 0 && texte.every(x => alle.some(l => l.replace("{g}", "") === x.replace(/\d+/, ""))),
       knopf: document.querySelector("#rundePanel button[data-a=rueck]").textContent };
   });
-  check(spr.tuerkisch && spr.knopf === await g2.evaluate(() => BT.TEXTE.tr.rueckblickRunde), `Gast 2 sieht Sprüche und Knöpfe auf Türkisch („${spr.texte.slice(-1)}“, „${spr.knopf}“)`);
+  check(spr.tuerkisch && spr.knopf.trim() === await g2.evaluate(() => BT.TEXTE.tr.rueckblickRunde.replace("🔍", "").trim()), `Gast 2 sieht Sprüche und Knöpfe auf Türkisch („${spr.texte.slice(-1)}“, „${spr.knopf}“)`);
   await g2.screenshot({ path: `${__dirname}/screenshots/online-gast-tr.png` });
   await g1.click("#rundePanel button[data-a=rueck]");
   check((await g1.textContent("#rueckPanel")).includes("Rückblick"), "Gast kann den Rückblick öffnen");

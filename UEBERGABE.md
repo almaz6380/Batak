@@ -29,6 +29,10 @@ Dateinamen egal. Danach: zuschneiden, grünen Grund freistellen, Gemini-Zeichen 
 nach `bilder/`, einbauen (Plan: Startbildschirm, App-Symbol, Symbole statt Emojis, Filz/Holz/Messing, Porträts
 statt SVG-Gesichter mit Rückfall), Rohbilder wieder entfernen.
 **Erledigt:** Karten sind jetzt ein klassisches Pokerblatt („ganz normale Pokerkarten“) mit großen Ecken.
+**Erledigt:** Die 14 Gemini-Bilder hat der User direkt im Chat geschickt (nicht über GitHub); eingebaut: Startbild
+(nur beim Öffnen ohne Parameter, Antippen oder 2,6 s), Emblem im Menü und als App-Symbol (auch „maskable“),
+12 Symbole statt Emojis, Holz/Filz/Messing, Teeglas/Zucker/Gebetskette am Tisch, 7 Porträts. Neuer Text `antippen`
+in allen 12 Sprachen. Rohbilder sind nicht im Repo. Offen/freiwillig: Gesichtsausdrücke (freut sich/ärgert sich).
 
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):

@@ -40,6 +40,17 @@ const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (
     return { falsch, bilder: bilder.length, geladen: ok.filter(Boolean).length };
   });
   check(!blatt.falsch.length && blatt.bilder === 12 && blatt.geladen === 12, `Pokerblatt: 52 Karten richtig beschriftet, 12 Bildkarten mit Figur geladen (${blatt.geladen}) ${blatt.falsch}`);
+  // Gemalte Bilder: Porträts, Symbole, Tisch, Startbild – alle laden, Gesichter zeigen das Foto
+  const grafik = await p.evaluate(async () => {
+    const urls = [...new Set([...document.querySelectorAll("img")].map(i => i.getAttribute("src")).filter(Boolean)
+      .concat(["start", "tisch/holz", "tisch/filz", "tisch/messing"].map(n => `bilder/${n}.webp`)))];
+    const ok = await Promise.all(urls.map(u => fetch(u).then(r => r.ok).catch(() => false)));
+    await new Promise(r => setTimeout(r, 300));
+    const fotos = [...document.querySelectorAll("#gegnerWahl .foto")].filter(i => i.complete && i.naturalWidth > 0).length;
+    return { urls: urls.length, kaputt: urls.filter((u, i) => !ok[i]), fotos, ikonen: document.querySelectorAll("#menuPanel img.ik").length };
+  });
+  check(grafik.urls >= 15 && !grafik.kaputt.length && grafik.fotos === 3 && grafik.ikonen >= 4,
+    `Bilder: ${grafik.urls} Dateien laden, 3 Porträts, ${grafik.ikonen} Symbole im Menü ${grafik.kaputt}`);
   await p.click("#regelKnopf");
   check(await p.isVisible("#regelPanel"), "Regeln öffnen");
   await p.click("#regelZurueck");
@@ -144,6 +155,9 @@ const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (
     await w.evaluate(() => navigator.serviceWorker.ready);
     await w.reload();
     check(await w.evaluate(() => !!navigator.serviceWorker.controller), "Service-Worker steuert die Seite");
+    check(await w.isVisible("#startPanel"), "Startbild erscheint beim Öffnen der App");
+    await w.click("#startPanel"); await w.waitForTimeout(700);
+    check(!(await w.isVisible("#startPanel")) && await w.isVisible("#menuPanel"), "Antippen führt vom Startbild ins Menü");
     const cdp = await ctx.newCDPSession(w);
     const inst = await cdp.send("Page.getInstallabilityErrors");
     check(inst.installabilityErrors.length === 0, `Installierbar laut Chrome ${JSON.stringify(inst.installabilityErrors)}`);
@@ -152,6 +166,8 @@ const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (
     await w.waitForFunction(() => BT.info().rundePanel, null, { timeout: 60000 }).catch(() => {});
     check((await w.evaluate(() => BT.info())).vorbei, "Offline: ganze Runde gegen den Computer gespielt");
     check(await w.evaluate(() => fetch("bilder/karten/KS.svg").then(r => r.ok).catch(() => false)), "Offline: Bildkarten-Figuren kommen aus dem Speicher");
+    check(await w.evaluate(() => Promise.all(["bilder/start.webp", "bilder/figuren/husnu.webp", "bilder/ui/trainer.webp", "bilder/tisch/filz.webp"]
+      .map(u => fetch(u).then(r => r.ok).catch(() => false))).then(l => l.every(Boolean))), "Offline: gemalte Bilder kommen aus dem Speicher");
     await ctx.close();
   }
 
