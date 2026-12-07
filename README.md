@@ -49,6 +49,8 @@ geprüft**.
 - Als App: Android/Chrome *⋮ → App installieren*, iPhone/Safari *Teilen → Zum Home-Bildschirm*.
 
 ## Technik
+- Karten: klassisches Pokerblatt mit großen Ecken. Bube, Dame und König stammen aus dem gemeinfreien Kartenbild von
+  Adrian Kennard (https://www.me.uk/cards/, CC0), alles andere ist selbst gezeichnet.
 - Alles in `index.html`. Einzige fremde Bibliothek: `peerjs@1.5.5`, nur für das Spiel mit Freunden nachgeladen.
 - Computer-Spieler: spielen jeden möglichen Zug mit vielen erratenen Kartenverteilungen durch, die zu allem passen,
   was bisher auf dem Tisch lag (wer welche Farbe nicht mehr hat, wer nicht höher gehen konnte).

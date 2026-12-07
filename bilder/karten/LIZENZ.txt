@@ -1,0 +1,3 @@
+Bube, Dame und König: klassisches englisches Kartenbild von Adrian Kennard (https://www.me.uk/cards/),
+gemeinfrei (CC0 1.0 Universal), übernommen über das npm-Paket @letele/playing-cards 0.1.0 (ebenfalls CC0 1.0).
+Zuschnitt auf das Figurenfeld; Zahlenkarten, Asse, Ecken und Rückseite sind eigene Zeichnungen in index.html.

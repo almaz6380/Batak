@@ -21,6 +21,15 @@ gegengelesen. **Kein Muttersprachler hat die Übersetzungen geprüft** – beson
 hochgezählt: alte und neue App können nicht zusammen spielen.
 Nebenbei behoben: Bei Eşli stand nach einem Team-Sieg „Unentschieden“.
 
+## Grafik (7.12.2026)
+Wunsch: bessere Grafik für Startbildschirm, Karten, Knöpfe, Tisch und Figuren. Der User erstellt Bilder selbst mit
+Gemini; die Aufträge (14 + 2 freiwillige, Stil „warm gemalt, Kaffeehaus am Abend“) stehen auf der privaten Seite
+https://claude.ai/artifact/1ib8eCE72tAzR2CFWzRX7M. Er lädt sie über github.com („Add file → Upload files“) ins Repo,
+Dateinamen egal. Danach: zuschneiden, grünen Grund freistellen, Gemini-Zeichen unten rechts wegschneiden, als WebP
+nach `bilder/`, einbauen (Plan: Startbildschirm, App-Symbol, Symbole statt Emojis, Filz/Holz/Messing, Porträts
+statt SVG-Gesichter mit Rückfall), Rohbilder wieder entfernen.
+**Erledigt:** Karten sind jetzt ein klassisches Pokerblatt („ganz normale Pokerkarten“) mit großen Ecken.
+
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):
 - Regeln, Wertung, Bieten, Wiederholbarkeit, Bot-Wissen: `sim.test.js` grün.

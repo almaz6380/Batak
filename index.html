@@ -78,17 +78,16 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 #mitte .karte.siegt { box-shadow: 0 0 0 3px var(--gold), 0 0 16px rgba(232,176,74,.9); }
 
 /* ---------- Karten (eigene Zeichnung) ---------- */
-.karte { width: var(--kw); height: var(--kh); border-radius: 7px; background: linear-gradient(160deg, #fffdf7, #f3e9d4); color: var(--schwarz);
-  box-shadow: 0 2px 6px rgba(0,0,0,.45); border: 1px solid #cdbb97; position: relative; overflow: hidden; }
-.karte.f1, .karte.f2 { color: var(--rot); }
-.karte .ecke { position: absolute; left: 4px; top: 2px; font-weight: 800; font-size: calc(var(--kw) * .29); line-height: .95; text-align: center; }
-.karte .ecke i { display: block; font-style: normal; font-size: calc(var(--kw) * .25); }
-.karte .mitte { position: absolute; right: 4px; bottom: 1px; font-size: calc(var(--kw) * .56); line-height: 1; }
-.karte .bildK { position: absolute; right: 4px; bottom: 4px; width: 54%; height: 52%; border-radius: 5px; border: 1.5px solid currentColor;
-  display: grid; place-items: center; font-weight: 900; font-size: calc(var(--kw) * .32); background: rgba(232,176,74,.18); }
-.karte .bildK small { display: block; font-size: calc(var(--kw) * .22); line-height: .8; }
-.ruecken { width: 22px; height: 30px; border-radius: 4px; display: inline-block; vertical-align: middle;
-  background: repeating-linear-gradient(45deg, #8c1f2b 0 4px, #a8323e 4px 8px); border: 2px solid #f1dfb8; }
+/* Klassisches Pokerblatt mit großen Ecken (Jumbo-Index): Zahlen und Asse selbst gezeichnet, Bildkarten siehe bilder/karten */
+.karte { width: var(--kw); height: var(--kh); border-radius: calc(var(--kw) * .09); background: #fff; color: var(--schwarz);
+  box-shadow: 0 2px 6px rgba(0,0,0,.45); border: 1px solid #b9b4a8; position: relative; overflow: hidden; }
+.karte.f1, .karte.f2 { color: #d0142c; }
+.karte svg { display: block; width: 100%; height: 100%; }
+.karte .r { font: 700 27px -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: currentColor; }
+.karte .bl { font: 700 44px Georgia, "Times New Roman", serif; fill: currentColor; opacity: .18; }
+.ruecken { width: 22px; height: 30px; border-radius: 4px; display: inline-block; vertical-align: middle; border: 2px solid #fff;
+  background: repeating-linear-gradient(45deg, transparent 0 3px, rgba(255,255,255,.35) 3px 4px), repeating-linear-gradient(-45deg, #b3122a 0 3px, rgba(255,255,255,.35) 3px 4px);
+  box-shadow: 0 0 0 1px #8a0d20; }
 
 #ichInfo { position: absolute; left: 0; right: 0; bottom: 150px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px;
   font-size: 14px; z-index: 5; text-shadow: 0 1px 2px #000; padding: 0 8px; }
@@ -193,6 +192,13 @@ table.tafel td.n { text-align: start; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Farbsymbole fürs Kartenbild: ♠ ♥ ♦ ♣ (eigene Zeichnung, gleich auf allen Handys) -->
+  <symbol id="f0" viewBox="0 0 100 100"><path fill="currentColor" d="M50 2C42 18 2 40 2 64c0 15 11 24 24 24 9 0 16-4 21-11-1 9-6 17-14 21h34c-8-4-13-12-14-21 5 7 12 11 21 11 13 0 24-9 24-24C98 40 58 18 50 2z"/></symbol>
+  <symbol id="f1" viewBox="0 0 100 100"><path fill="currentColor" d="M50 95C32 78 2 58 2 30 2 15 13 4 27 4c10 0 18 6 23 15C55 10 63 4 73 4c14 0 25 11 25 26 0 28-30 48-48 65z"/></symbol>
+  <symbol id="f2" viewBox="0 0 100 100"><path fill="currentColor" d="M50 1c11 17 25 33 40 49C75 66 61 82 50 99 39 82 25 66 10 50 25 34 39 17 50 1z"/></symbol>
+  <symbol id="f3" viewBox="0 0 100 100"><path fill="currentColor" d="M50 3a22 22 0 0 0-19 33 22 22 0 1 0 15 34c-1 11-5 20-13 27h34c-8-7-12-16-13-27a22 22 0 1 0 15-34A22 22 0 0 0 50 3z"/></symbol>
+</svg>
 <div id="app">
   <div class="filz"></div>
   <svg class="cay" viewBox="0 0 26 36" aria-hidden="true"><path d="M5 2 h16 l-2 6 q-3 4 0 8 l2 14 q0 4 -4 4 h-8 q-4 0 -4 -4 l2 -14 q3 -4 0 -8z" fill="rgba(255,255,255,.35)"/><path d="M7 16 h12 l1.6 12 q0 3 -3 3 h-9 q-3 0 -3 -3z" fill="#b3341c"/><ellipse cx="13" cy="35" rx="11" ry="1.6" fill="#d9b25c"/></svg>
@@ -4158,10 +4164,37 @@ function hinweis(text, ms = 2200) {
 function setHTML(el, html) { if (el._html !== html) { el._html = html; el.innerHTML = html; } }
 function zeige(id, an) { $(id).classList.toggle("hidden", !an); }
 
-function karteHTML(c, extra = "") {
+// Klassisches Pokerblatt im Bildfeld 100 × 140: große Ecke oben links und gedreht unten rechts, Symbole wie gewohnt angeordnet
+const PIP_L = 33, PIP_R = 67, PIP_M = 50;
+const PIPS = (() => {
+  const seiten = ys => ys.flatMap(y => [[PIP_L, y], [PIP_R, y]]);
+  return {
+    2: [[PIP_M, 26], [PIP_M, 114]], 3: [[PIP_M, 26], [PIP_M, 70], [PIP_M, 114]],
+    4: seiten([26, 114]), 5: [...seiten([26, 114]), [PIP_M, 70]], 6: seiten([26, 70, 114]),
+    7: [...seiten([26, 70, 114]), [PIP_M, 48]], 8: [...seiten([26, 70, 114]), [PIP_M, 48], [PIP_M, 92]],
+    9: [...seiten([26, 55.3, 84.7, 114]), [PIP_M, 70]], 10: [...seiten([26, 55.3, 84.7, 114]), [PIP_M, 40.7], [PIP_M, 99.3]],
+  };
+})();
+const pip = (f, x, y, g) => `<use href="#f${f}" x="${x - g / 2}" y="${y - g / 2}" width="${g}" height="${g}"${y > 70 ? ` transform="rotate(180 ${x} ${y})"` : ""}/>`;
+const kartenSvgCache = {};
+function kartenSvg(c) {
+  if (kartenSvgCache[c]) return kartenSvgCache[c];
   const f = FARBE(c), w = WERT(c);
-  const bild = w >= 9 ? `<span class="bildK">${["J", "Q", "K", "A"][w - 9]}<small>${SYM[f]}</small></span>` : `<span class="mitte">${SYM[f]}</span>`;
-  return `<div class="karte f${f} ${extra}" data-c="${c}"><span class="ecke">${WERTE[w]}<i>${SYM[f]}</i></span>${bild}</div>`;
+  const ecke = `<text class="r" x="3.5" y="27"${w === 8 ? ` textLength="25" lengthAdjust="spacingAndGlyphs"` : ""}>${WERTE[w]}</text><use href="#f${f}" x="4.5" y="31" width="15" height="15"/>`;
+  let mitte;
+  if (w <= 8) mitte = PIPS[w + 2].map(([x, y]) => pip(f, x, y, 17)).join("");
+  else if (w === 12) mitte = f === 0
+    ? `<circle cx="50" cy="70" r="31" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="50" cy="70" r="27.5" fill="none" stroke="currentColor" stroke-width=".6"/>${pip(0, 50, 70, 40)}`
+    : pip(f, 50, 70, 36);
+  else {
+    const b = "JQK"[w - 9];
+    // Bildkarten: klassische Figur (gemeinfrei, siehe bilder/karten/LIZENZ.txt); der Buchstabe dahinter, falls das Bild fehlt
+    mitte = `<text class="bl" x="50" y="85" text-anchor="middle">${b}</text><image href="bilder/karten/${b}${"SHDC"[f]}.svg" x="22" y="25.7" width="56" height="88.6"/>`;
+  }
+  return (kartenSvgCache[c] = `<svg viewBox="0 0 100 140" aria-hidden="true">${ecke}<g transform="rotate(180 50 70)">${ecke}</g>${mitte}</svg>`);
+}
+function karteHTML(c, extra = "") {
+  return `<div class="karte f${FARBE(c)} ${extra}" data-c="${c}">${kartenSvg(c)}</div>`;
 }
 const chip = (c, extra = "") => `<span class="chip f${FARBE(c)} ${extra}">${SYM[FARBE(c)]}${WERTE[WERT(c)]}</span>`;
 // Anzeige-Reihenfolge der Hand: ♠ ♥ ♣ ♦ (Farben abwechselnd), innerhalb hoch → niedrig

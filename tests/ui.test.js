@@ -28,6 +28,18 @@ const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (
   check(await p.isVisible("#menuPanel"), "Menü erscheint");
   check((await p.$$("#gegnerWahl .gegner")).length === 3, "Drei Gegner mit Gesicht am Tisch");
   await p.screenshot({ path: `${BILDER}/1-menue.png` });
+  // Kartenbild: alle 52 Karten mit richtiger Ecke, Bildkarten mit Figur, alle Figuren ladbar
+  const blatt = await p.evaluate(async () => {
+    const W = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"], falsch = [], bilder = [];
+    for (let c = 0; c < 52; c++) {
+      const d = document.createElement("div"); d.innerHTML = karteHTML(c); const k = d.firstChild;
+      if (+k.dataset.c !== c || k.querySelector("text.r").textContent !== W[c % 13] || k.querySelector("use").getAttribute("href") !== "#f" + Math.floor(c / 13)) falsch.push(c);
+      const img = k.querySelector("image"); if (img) bilder.push(img.getAttribute("href"));
+    }
+    const ok = await Promise.all(bilder.map(u => fetch(u).then(r => r.ok && r.headers.get("content-type").includes("svg")).catch(() => false)));
+    return { falsch, bilder: bilder.length, geladen: ok.filter(Boolean).length };
+  });
+  check(!blatt.falsch.length && blatt.bilder === 12 && blatt.geladen === 12, `Pokerblatt: 52 Karten richtig beschriftet, 12 Bildkarten mit Figur geladen (${blatt.geladen}) ${blatt.falsch}`);
   await p.click("#regelKnopf");
   check(await p.isVisible("#regelPanel"), "Regeln öffnen");
   await p.click("#regelZurueck");
@@ -139,6 +151,7 @@ const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (
     await w.goto(URL + "?auto&tempo=10&runden=1&start");
     await w.waitForFunction(() => BT.info().rundePanel, null, { timeout: 60000 }).catch(() => {});
     check((await w.evaluate(() => BT.info())).vorbei, "Offline: ganze Runde gegen den Computer gespielt");
+    check(await w.evaluate(() => fetch("bilder/karten/KS.svg").then(r => r.ok).catch(() => false)), "Offline: Bildkarten-Figuren kommen aus dem Speicher");
     await ctx.close();
   }
 
