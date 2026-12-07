@@ -58,6 +58,8 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 | `pages/` | Cloudflare-Pages-Projekt `kahvehane-batak`: `_worker.js` reicht alles an den Worker weiter; `assetlinks.json` für die Android-App |
 | `werkzeug/pages-deploy.sh` | Worker + Pages veröffentlichen (Uploads von Dateien scheitern am Proxy, darum steckt die App im Worker) |
 | `werkzeug/store-fotos.js` | Store-Bildschirmfotos (Play, iPhone 6,9″/6,5″; de/en/tr) |
+| `ios/`, `.github/workflows/ios.yml` | iPhone-App (Capacitor 8, Spieldateien im Paket), Bau und Upload auf GitHub-Mac; Protokoll im Zweig `ios-protokoll` |
+| `werkzeug/ios-bilder.py` | App-Symbol 1024 und Startbild für das iPhone |
 | `android/twa-manifest.json` | Android-App (Trusted Web Activity, Bubblewrap), Paket `com.kahvehanebatak.app` |
 | `tests/screenshots/` | Bilder aus den Tests – nach Änderungen an der Oberfläche ansehen |
 

@@ -50,7 +50,15 @@ Entwicklerkonten, bei Google keine Testphase nötig.
   die App oben eine Adressleiste.
 - **Store-Unterlagen:** Texte, Antworten (Datensicherheit, Altersfreigabe, App-Datenschutz), Bildschirmfotos und
   Werbebild auf einer privaten Anleitungsseite (claude.ai-Artefakt, Link in der Sitzung). Fotos: `werkzeug/store-fotos.js`.
-- **iPhone:** Capacitor-Hülle + GitHub-Actions-Bau (siehe `ios/`, sobald vorhanden).
+- **iPhone:** Capacitor-Hülle in `ios/` (Spieldateien im Paket, `ios/www-kopieren.js`), Xcode-Projekt in
+  `ios/native/App`. Gebaut wird von `.github/workflows/ios.yml` auf einem Mac von GitHub (Push auf `main` mit
+  Änderung unter `ios/` oder „Run workflow“). Protokoll im Zweig `ios-protokoll` (`git fetch` – die Actions-API ist
+  aus der Sitzung gesperrt). Ohne Secrets nur Probebau. Mit Secrets (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`,
+  `APPLE_TEAM_ID`): `ios/asc.js` legt die Bundle-ID an, dann Archiv, Upload und `fastlane deliver` (Texte/Bilder aus
+  `ios/fastlane/`). App-Datenschutz, Altersfreigabe, Preis und Prüfungs-Kontakt füllt der User selbst aus.
+  Die iPhone-App enthält eine Kopie der Spieldateien: Nach Änderungen an `index.html` neu bauen (Build-Nummer = Laufnummer).
+- **Handkarten in zwei Reihen** (Wunsch „ganze Karten anzeigen“): ab 8 Karten oben die erste Hälfte, jede Karte ganz sichtbar.
+- Zweig `test-workflow` war ein Test, ob Workflows gepusht werden können – kann gelöscht werden (aus der Sitzung nicht möglich).
 - Geprüft: alle Tests grün, Freunde/Einladung/Schnelles Spiel/Löschen auch gegen den echten Server (Chromium).
   **Nicht geprüft:** echte Handys, die fertige Android-App auf einem Gerät.
 
