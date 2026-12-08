@@ -73,11 +73,10 @@ Auf Nachfrage („Was ist mit Werbung?“) gewählt: jetzt mit Werbung, vor dem 
   Die Browser-Version zeigt keine Werbung. Test: `tests/werbung.test.js`.
 - **Android ist jetzt ebenfalls Capacitor** (`mobil/android`, ersetzt die TWA in `android/`; der Fingerabdruck für
   `assetlinks.json` ist nicht mehr nötig). `ios/` wurde zu `mobil/` (Xcode-Projekt jetzt `mobil/ios/App`).
-- **Offen:** Der User legt AdMob an (2 Apps, je Anzeigenblock „App-Start“ und „Prämie“, DSGVO-Mitteilung +
-  IDFA-Erklärung) und schickt die 6 IDs. Android-App-ID schon bekannt: `ca-app-pub-8860791993288062~2192940991`
-  (Plattform laut Screenshot nicht sicher – beim Eintragen prüfen). Dann: `mobil/werbung.json` (`test: false`, IDs, Publisher-ID), `app-ads.txt` im Repo-Root
-  (`google.com, pub-…, DIRECT, f08c47fec0942fa0`) in `werkzeug/app-in-worker.js` aufnehmen und deployen, Android-`.aab`
-  neu bauen/signieren, iPhone-Bau anstoßen. **Bis dahin sind Googles Test-IDs drin – so nicht einreichen.**
+- **AdMob eingerichtet (8.12.):** echte IDs in `mobil/werbung.json` (`test: false`, Publisher `pub-8860791993288062`),
+  `app-ads.txt` im Repo-Root, ausgeliefert über den Worker (`https://kahvehane-batak.pages.dev/app-ads.txt`).
+  Android-`.aab` mit echten IDs gebaut (versionCode 3, signiert mit dem Upload-Schlüssel) und dem User geschickt.
+  Ob der User die DSGVO-Mitteilung und die IDFA-Erklärung in AdMob veröffentlicht hat, ist nicht bestätigt.
 - Datenschutzerklärung, Store-Texte, fastlane-Texte und Anleitungsseite sind auf Werbung umgestellt.
 - Geprüft: iPhone-Probebau mit AdMob auf GitHub grün; Android-`.aab` baut und ist signiert. Echte Werbung auf
   echten Handys ist **nicht** geprüft.

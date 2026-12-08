@@ -1,7 +1,15 @@
 {
-  "hinweis": "AdMob-IDs. test=true: Googles Test-Werbung. Echte IDs vom User eintragen und test auf false setzen. appStart = Anzeigenblock App-Start, praemie = Anzeigenblock Prämie (Belohnung).",
-  "test": true,
-  "publisher": "",
-  "android": { "app": "ca-app-pub-3940256099942544~3347511713", "appStart": "ca-app-pub-3940256099942544/9257395921", "praemie": "ca-app-pub-3940256099942544/5224354917" },
-  "ios": { "app": "ca-app-pub-3940256099942544~1458002511", "appStart": "ca-app-pub-3940256099942544/5575463023", "praemie": "ca-app-pub-3940256099942544/1712485313" }
+  "hinweis": "AdMob-IDs des Users (8.12.2026). test=true würde Googles Test-Werbung anfordern. appStart = Anzeigenblock App-Start, praemie = Anzeigenblock Prämie (Trainer).",
+  "test": false,
+  "publisher": "pub-8860791993288062",
+  "android": {
+    "app": "ca-app-pub-8860791993288062~2192940991",
+    "appStart": "ca-app-pub-8860791993288062/2921046807",
+    "praemie": "ca-app-pub-8860791993288062/2817105020"
+  },
+  "ios": {
+    "app": "ca-app-pub-8860791993288062~1044471316",
+    "appStart": "ca-app-pub-8860791993288062/4676981608",
+    "praemie": "ca-app-pub-8860791993288062/3363899936"
+  }
 }
