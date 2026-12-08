@@ -64,14 +64,18 @@ Entwicklerkonten, bei Google keine Testphase nötig.
 
 ## Werbung in den Store-Apps (8.12.2026)
 Auf Nachfrage („Was ist mit Werbung?“) gewählt: jetzt mit Werbung, vor dem Einreichen.
-- Google AdMob, nur **Vollbild-Werbung nach einer beendeten Partie** („Neue Partie“/„Menü“), nie im Spiel, online
-  nur beim Gang ins Menü, nicht nach der ersten Partie, höchstens alle 3 Minuten, kein Banner. Start: Einwilligung
-  (Google UMP) → iPhone: Tracking-Frage (ATT) → Start → Vorladen. Menü-Link „Werbe-Einstellungen“ (12 Sprachen).
+- Google AdMob. Zuerst war Vollbild-Werbung nach der Partie gebaut; der User wollte dann stattdessen (8.12.):
+  **App-Start-Werbung** (nur wenn man nach ≥ 4 Std. zurückkommt; nie beim ersten Start, nie direkt nach Einwilligung/
+  Tracking-Frage, nie während eines Online-Spiels, höchstens alle 4 Std.) und **Belohnung**: 3 Trainer-Tipps je Partie
+  gratis, danach „Kurzes Video ansehen“ → Trainer bis Partie-Ende (kein Video verfügbar → geschenkt; online ohne
+  Grenze; Bieten-Tipps und Rückblick bleiben frei). Keine Werbung nach der Partie, kein Banner. Start: Einwilligung
+  (Google UMP) → iPhone: Tracking-Frage (ATT) → Start → Video vorladen. Menü-Link „Werbe-Einstellungen“ (12 Sprachen).
   Die Browser-Version zeigt keine Werbung. Test: `tests/werbung.test.js`.
 - **Android ist jetzt ebenfalls Capacitor** (`mobil/android`, ersetzt die TWA in `android/`; der Fingerabdruck für
   `assetlinks.json` ist nicht mehr nötig). `ios/` wurde zu `mobil/` (Xcode-Projekt jetzt `mobil/ios/App`).
-- **Offen:** Der User legt AdMob an (2 Apps, je ein Interstitial, DSGVO-Mitteilung + IDFA-Erklärung) und schickt die
-  4 IDs. Dann: `mobil/werbung.json` (`test: false`, IDs, Publisher-ID), `app-ads.txt` im Repo-Root
+- **Offen:** Der User legt AdMob an (2 Apps, je Anzeigenblock „App-Start“ und „Prämie“, DSGVO-Mitteilung +
+  IDFA-Erklärung) und schickt die 6 IDs. Android-App-ID schon bekannt: `ca-app-pub-8860791993288062~2192940991`
+  (Plattform laut Screenshot nicht sicher – beim Eintragen prüfen). Dann: `mobil/werbung.json` (`test: false`, IDs, Publisher-ID), `app-ads.txt` im Repo-Root
   (`google.com, pub-…, DIRECT, f08c47fec0942fa0`) in `werkzeug/app-in-worker.js` aufnehmen und deployen, Android-`.aab`
   neu bauen/signieren, iPhone-Bau anstoßen. **Bis dahin sind Googles Test-IDs drin – so nicht einreichen.**
 - Datenschutzerklärung, Store-Texte, fastlane-Texte und Anleitungsseite sind auf Werbung umgestellt.

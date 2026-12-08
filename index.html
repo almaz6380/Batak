@@ -127,6 +127,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
   background: rgba(255,246,228,.96); color: #2a170d; border-radius: 12px; padding: 7px 10px; font-size: 13px; line-height: 1.3;
   box-shadow: 0 4px 16px rgba(0,0,0,.5); display: none; }
 #tipp.zeigen { display: block; }
+#trainerVideo { margin-top: 6px; padding: 7px 12px; border-radius: 10px; background: var(--gold); color: #2a170d; font-weight: 700; font-size: 13px; }
 #hinweis { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 30; background: rgba(20,10,4,.92);
   border: 1px solid var(--gold); border-radius: 12px; padding: 10px 14px; max-width: 86%; font-size: 14px; text-align: center;
   opacity: 0; transition: opacity .25s; pointer-events: none; }
@@ -960,6 +961,10 @@ de: {
   nochmalAntippen: "Nochmal antippen zum Legen",
   trainerAn: "💡 Trainer an",
   trainerAus: "Trainer aus",
+  trainerAufgebraucht: "Deine {n} Gratis-Tipps für diese Partie sind verbraucht.",
+  trainerVideo: "🎬 Kurzes Video ansehen – Trainer bis Partie-Ende",
+  trainerFrei: "💡 Trainer bis Partie-Ende frei!",
+  trainerGeschenkt: "💡 Gerade kein Video da – Trainer geschenkt!",
   tagHinweis: "📅 Heute bekommen alle dieselben Karten. Nur dein erster Versuch zählt!",
   tagUebung: "Übungsrunde: Dein Ergebnis von heute steht schon fest.",
   tagTeilenKopf: "☕ Kahvehane Batak · Tages-Blatt {datum}",
@@ -1277,6 +1282,10 @@ tr: {
   nochmalAntippen: "Atmak için tekrar dokun",
   trainerAn: "💡 Koç açık",
   trainerAus: "Koç kapalı",
+  trainerAufgebraucht: "Bu oyun için {n} ücretsiz ipucun bitti.",
+  trainerVideo: "🎬 Kısa video izle – oyun sonuna kadar koç",
+  trainerFrei: "💡 Koç oyun sonuna kadar açık!",
+  trainerGeschenkt: "💡 Şu an video yok – koç hediye!",
   tagHinweis: "📅 Bugün herkese aynı kağıtlar geliyor. Sadece ilk denemen sayılır!",
   tagUebung: "Antrenman turu: bugünkü sonucun zaten belli.",
   tagTeilenKopf: "☕ Kahvehane Batak · Günün Eli {datum}",
@@ -1594,6 +1603,10 @@ en: {
   nochmalAntippen: "Tap again to play",
   trainerAn: "💡 Coach on",
   trainerAus: "Coach off",
+  trainerAufgebraucht: "Your {n} free tips for this game are used up.",
+  trainerVideo: "🎬 Watch a short video – coach until the game ends",
+  trainerFrei: "💡 Coach unlocked until the game ends!",
+  trainerGeschenkt: "💡 No video right now – coach is on us!",
   tagHinweis: "📅 Today everyone gets the same cards. Only your first try counts!",
   tagUebung: "Practice round: your result for today is already set.",
   tagTeilenKopf: "☕ Kahvehane Batak · Daily Deal {datum}",
@@ -1911,6 +1924,10 @@ ar: {
   nochmalAntippen: "المس مرة أخرى للعب",
   trainerAn: "💡 المدرب يعمل",
   trainerAus: "المدرب متوقف",
+  trainerAufgebraucht: "نفدت نصائحك المجانية ({n}) لهذه المباراة.",
+  trainerVideo: "🎬 شاهد فيديو قصيرًا – المدرب حتى نهاية المباراة",
+  trainerFrei: "💡 المدرب مفتوح حتى نهاية المباراة!",
+  trainerGeschenkt: "💡 لا يوجد فيديو الآن – المدرب هدية!",
   tagHinweis: "📅 اليوم يحصل الجميع على نفس الأوراق. محاولتك الأولى فقط تُحسب!",
   tagUebung: "جولة تدريب: نتيجتك لليوم محسوبة مسبقًا.",
   tagTeilenKopf: "☕ Kahvehane Batak · ورق اليوم {datum}",
@@ -2228,6 +2245,10 @@ fa: {
   nochmalAntippen: "برای بازی دوباره لمس کن",
   trainerAn: "💡 مربی روشن",
   trainerAus: "مربی خاموش",
+  trainerAufgebraucht: "{n} راهنمای رایگانِ این بازی تمام شد.",
+  trainerVideo: "🎬 یک ویدیوی کوتاه ببین – مربی تا پایان بازی",
+  trainerFrei: "💡 مربی تا پایان بازی باز شد!",
+  trainerGeschenkt: "💡 الان ویدیویی نیست – مربی هدیه!",
   tagHinweis: "📅 امروز همه کارت‌های یکسان دارند. فقط اولین تلاشت حساب می‌شود!",
   tagUebung: "دور تمرینی: نتیجهٔ امروزت قبلاً ثبت شده.",
   tagTeilenKopf: "☕ Kahvehane Batak · کارت‌های روز {datum}",
@@ -2545,6 +2566,10 @@ ku: {
   nochmalAntippen: "Ji bo avêtinê dîsa bitikîne",
   trainerAn: "💡 Rahêner vekirî",
   trainerAus: "Rahêner girtî",
+  trainerAufgebraucht: "{n} şîretên te yên belaş ji bo vê lîstikê qediyan.",
+  trainerVideo: "🎬 Vîdyoyeke kurt temaşe bike – rahêner heta dawiya lîstikê",
+  trainerFrei: "💡 Rahêner heta dawiya lîstikê vekirî ye!",
+  trainerGeschenkt: "💡 Niha vîdyo tune – rahêner diyarî ye!",
   tagHinweis: "📅 Îro her kes heman kartan digire. Tenê ceribandina te ya yekem tê hejmartin!",
   tagUebung: "Gera perwerdeyê: encama te ya îro jixwe diyar e.",
   tagTeilenKopf: "☕ Kahvehane Batak · Kartên Rojê {datum}",
@@ -2862,6 +2887,10 @@ fr: {
   nochmalAntippen: "Touche encore pour jouer",
   trainerAn: "💡 Coach activé",
   trainerAus: "Coach désactivé",
+  trainerAufgebraucht: "Tes {n} conseils gratuits pour cette partie sont épuisés.",
+  trainerVideo: "🎬 Regarder une courte vidéo – coach jusqu'à la fin de la partie",
+  trainerFrei: "💡 Coach débloqué jusqu'à la fin de la partie !",
+  trainerGeschenkt: "💡 Pas de vidéo pour l'instant – coach offert !",
   tagHinweis: "📅 Aujourd'hui, tout le monde a les mêmes cartes. Seul ton premier essai compte !",
   tagUebung: "Partie d'entraînement : ton résultat du jour est déjà enregistré.",
   tagTeilenKopf: "☕ Kahvehane Batak · Donne du jour {datum}",
@@ -3179,6 +3208,10 @@ es: {
   nochmalAntippen: "Toca otra vez para jugar",
   trainerAn: "💡 Coach activado",
   trainerAus: "Coach desactivado",
+  trainerAufgebraucht: "Se acabaron tus {n} consejos gratis de esta partida.",
+  trainerVideo: "🎬 Ver un vídeo corto – coach hasta el final de la partida",
+  trainerFrei: "💡 ¡Coach desbloqueado hasta el final de la partida!",
+  trainerGeschenkt: "💡 Ahora no hay vídeo – ¡coach de regalo!",
   tagHinweis: "📅 Hoy todos reciben las mismas cartas. ¡Solo cuenta tu primer intento!",
   tagUebung: "Ronda de práctica: tu resultado de hoy ya está guardado.",
   tagTeilenKopf: "☕ Kahvehane Batak · Mano del día {datum}",
@@ -3496,6 +3529,10 @@ it: {
   nochmalAntippen: "Tocca di nuovo per giocare",
   trainerAn: "💡 Coach attivo",
   trainerAus: "Coach spento",
+  trainerAufgebraucht: "I tuoi {n} consigli gratuiti per questa partita sono finiti.",
+  trainerVideo: "🎬 Guarda un breve video – coach fino a fine partita",
+  trainerFrei: "💡 Coach sbloccato fino a fine partita!",
+  trainerGeschenkt: "💡 Nessun video ora – coach in regalo!",
   tagHinweis: "📅 Oggi tutti ricevono le stesse carte. Conta solo il primo tentativo!",
   tagUebung: "Partita di prova: il tuo risultato di oggi è già fissato.",
   tagTeilenKopf: "☕ Kahvehane Batak · Smazzata del giorno {datum}",
@@ -3813,6 +3850,10 @@ nl: {
   nochmalAntippen: "Tik nog eens om te spelen",
   trainerAn: "💡 Coach aan",
   trainerAus: "Coach uit",
+  trainerAufgebraucht: "Je {n} gratis tips voor dit potje zijn op.",
+  trainerVideo: "🎬 Bekijk een korte video – coach tot het einde van het potje",
+  trainerFrei: "💡 Coach vrij tot het einde van het potje!",
+  trainerGeschenkt: "💡 Nu geen video – coach cadeau!",
   tagHinweis: "📅 Vandaag krijgt iedereen dezelfde kaarten. Alleen je eerste poging telt!",
   tagUebung: "Oefenronde: je resultaat voor vandaag staat al vast.",
   tagTeilenKopf: "☕ Kahvehane Batak · Spel van de dag {datum}",
@@ -4130,6 +4171,10 @@ pl: {
   nochmalAntippen: "Dotknij jeszcze raz, by zagrać",
   trainerAn: "💡 Trener wł.",
   trainerAus: "Trener wył.",
+  trainerAufgebraucht: "Twoje {n} darmowe podpowiedzi w tej partii się skończyły.",
+  trainerVideo: "🎬 Obejrzyj krótki film – trener do końca partii",
+  trainerFrei: "💡 Trener odblokowany do końca partii!",
+  trainerGeschenkt: "💡 Teraz brak filmu – trener w prezencie!",
   tagHinweis: "📅 Dziś wszyscy dostają te same karty. Liczy się tylko pierwsza próba!",
   tagUebung: "Runda treningowa: twój wynik na dziś jest już zapisany.",
   tagTeilenKopf: "☕ Kahvehane Batak · Rozdanie dnia {datum}",
@@ -4447,6 +4492,10 @@ ru: {
   nochmalAntippen: "Нажми ещё раз, чтобы сыграть",
   trainerAn: "💡 Тренер вкл.",
   trainerAus: "Тренер выкл.",
+  trainerAufgebraucht: "Твои {n} бесплатные подсказки на эту партию закончились.",
+  trainerVideo: "🎬 Посмотреть короткое видео – тренер до конца партии",
+  trainerFrei: "💡 Тренер открыт до конца партии!",
+  trainerGeschenkt: "💡 Сейчас нет видео – тренер в подарок!",
   tagHinweis: "📅 Сегодня у всех одинаковые карты. Засчитывается только первая попытка!",
   tagUebung: "Тренировка: результат за сегодня уже засчитан.",
   tagTeilenKopf: "☕ Kahvehane Batak · Расклад дня {datum}",
@@ -4985,6 +5034,8 @@ function trainerRechnen() {
   if (!v || !einst.trainer || v.am !== v.s || app.modus === "menu") return;
   const key = zugKey(v);
   if (v.phase === "spiel" && (!app.tipp || app.tipp.key !== key)) {
+    if (trainerGesperrt()) return render();
+    if (trainerZaehlt()) W.tipps++;
     const res = bewerten(v, mulberry32(v.zuege.length * 31 + 7), 50);
     app.tipp = Object.assign({ key, res }, tippErklaeren(v, res));
     render();
@@ -5055,6 +5106,10 @@ function render() {
   // Trainer-Tipp beim Ausspielen
   const tipp = $("tipp");
   if (einst.trainer && meinZug && v.phase === "spiel" && app.tipp && app.tipp.key === zugKey(v)) { setHTML(tipp, "💡 " + tippText(v, app.tipp)); tipp.classList.add("zeigen"); }
+  else if (einst.trainer && meinZug && v.phase === "spiel" && trainerGesperrt()) {
+    setHTML(tipp, `💡 ${t("trainerAufgebraucht", { n: W.gratis })}<br><button class="knopf klein" id="trainerVideo">${t("trainerVideo")}</button>`);
+    tipp.classList.add("zeigen");
+  }
   else tipp.classList.remove("zeigen");
 
   // Tafeln
@@ -5066,7 +5121,7 @@ function render() {
   if (!$("tafelPanel").classList.contains("hidden")) zeichneTafel(v);
   if (app.rk) zeichneRueckblick();
 
-  if (meinZug && einst.trainer && (!app.tipp || app.tipp.key !== zugKey(v)) && v.phase === "spiel") setTimeout(trainerRechnen, 30);
+  if (meinZug && einst.trainer && (!app.tipp || app.tipp.key !== zugKey(v)) && v.phase === "spiel" && !trainerGesperrt()) setTimeout(trainerRechnen, 30);
   if (meinZug && einst.trainer && (v.phase === "bieten" || v.phase === "koz") && (!app.bietTipp || app.bietTipp.key !== zugKey(v))) setTimeout(trainerRechnen, 30);
   if (app.modus === "gast" && AUTO && meinZug) gastAuto(v);
 }
@@ -5321,8 +5376,8 @@ $("rundePanel").addEventListener("click", e => {
   const a = b.dataset.a;
   if (a === "weiter") { if (app.modus === "host") sendeAnAlle({ k: "weiter" }); weiterRunde(); }
   else if (a === "rueck") oeffneRueckblick();
-  else if (a === "menu") { if (app.v && app.v.vorbei) werbungNachPartie(); zumMenu(); }
-  else if (a === "nochmal") { if (!app.net) werbungNachPartie(); nochmal(); }
+  else if (a === "menu") zumMenu();
+  else if (a === "nochmal") nochmal();
   else if (a === "teilen") teileTag();
 });
 $("rueckPanel").addEventListener("click", e => {
@@ -5888,54 +5943,117 @@ $("sprachListe").addEventListener("click", e => {
 });
 
 /* ---------- Werbung: nur in den Apps (Capacitor + AdMob), nie im Browser ----------
-   Vollbild-Werbung höchstens nach einer beendeten Partie (nicht nach der ersten seit dem Start),
-   frühestens 3 Minuten nach der letzten, nie mitten im Spiel. IDs kommen aus werbung.js (mobil/werbung.json). */
-const W = { an: false, plugin: null, ids: null, test: false, bereit: false, zuletzt: 0, partien: 0, abstand: 180000 };
+   1) App-Start-Werbung: nur wenn man nach mindestens 4 Stunden zurückkommt (nie beim allerersten Start,
+      nie direkt nach dem Einwilligungs-Fenster, nie während eines Online-Spiels).
+   2) Belohnung: pro Partie 3 Trainer-Tipps gratis, danach freiwillig ein Video → Trainer bis Partie-Ende.
+      Ohne verfügbares Video (offline, keine Werbung) gibt es den Trainer geschenkt. Online-Spiele: Trainer frei.
+   IDs kommen aus werbung.js (mobil/werbung.json). */
+const W = { an: false, plugin: null, app: null, ids: null, test: false, pause: 4 * 3600000, gratis: 3,
+  appStart: { bereit: false, zuletzt: 0 }, praemie: { bereit: false, laedt: false, belohnt: false, offen: false },
+  partie: null, tipps: 0, frei: false, einwilligungGezeigt: false };
+const W_AKTIV = "batakAktiv", W_APPSTART = "batakAppStart";
+const wLies = k => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } };
+const wMerk = (k, x) => { try { localStorage.setItem(k, String(x)); } catch (e) {} };
 function werbungStart() {
   let cap;
   try {
     cap = window.Capacitor;
     if (!cap || !cap.isNativePlatform || !cap.isNativePlatform() || !cap.registerPlugin) return;
+    W.app = cap.registerPlugin("App");
     zurueckTaste(cap);
     const plattform = cap.getPlatform();
     if (!window.WERBUNG || !window.WERBUNG[plattform]) return;
     W.ids = window.WERBUNG[plattform]; W.test = !!window.WERBUNG.test;
-    W.plugin = cap.registerPlugin("AdMob"); W.an = true; W.zuletzt = Date.now();
+    W.plugin = cap.registerPlugin("AdMob"); W.an = true;
   } catch (e) { return; }
+  const vorher = wLies(W_AKTIV);
+  wMerk(W_AKTIV, Date.now());
+  try {
+    W.app.addListener("appStateChange", st => {
+      if (!st || !st.isActive) return wMerk(W_AKTIV, Date.now());
+      const weg = wLies(W_AKTIV); wMerk(W_AKTIV, Date.now());
+      werbungBeimOeffnen(weg);
+    });
+  } catch (e) {}
   (async () => {
     try {
       let info = await W.plugin.requestConsentInfo();
-      if (info.isConsentFormAvailable && info.status === "REQUIRED") info = await W.plugin.showConsentForm();
+      if (info.isConsentFormAvailable && info.status === "REQUIRED") { W.einwilligungGezeigt = true; info = await W.plugin.showConsentForm(); }
       zeige("werbeLinks", info.privacyOptionsRequirementStatus === "REQUIRED");
       if (cap.getPlatform() === "ios") {
         const st = await W.plugin.trackingAuthorizationStatus();
-        if (st.status === "notDetermined") await W.plugin.requestTrackingAuthorization();
+        if (st.status === "notDetermined") { W.einwilligungGezeigt = true; await W.plugin.requestTrackingAuthorization(); }
       }
       if (info.canRequestAds === false) { W.an = false; return; }
       await W.plugin.initialize({ initializeForTesting: W.test, maxAdContentRating: "Teen" });
-      const neu = () => { W.bereit = false; werbungLaden(); };
-      W.plugin.addListener("interstitialAdDismissed", neu);
-      W.plugin.addListener("interstitialAdFailedToShow", neu);
-      werbungLaden();
+      const p = W.praemie;
+      W.plugin.addListener("onRewardedVideoAdReward", () => { p.belohnt = true; });
+      W.plugin.addListener("onRewardedVideoAdDismissed", () => { praemieEnde(p.belohnt); });
+      W.plugin.addListener("onRewardedVideoAdFailedToShow", () => { praemieEnde(true); });
+      W.plugin.addListener("appOpenAdClosed", () => { W.appStart.bereit = false; });
+      W.plugin.addListener("appOpenAdFailedToShow", () => { W.appStart.bereit = false; });
+      praemieLaden();
+      if (!W.einwilligungGezeigt) werbungBeimOeffnen(vorher);
     } catch (e) { W.an = false; }
   })();
 }
-function werbungLaden() {
-  if (!W.an) return;
-  try { W.plugin.prepareInterstitial({ adId: W.ids.interstitial, isTesting: W.test }).then(() => { W.bereit = true; }, () => { W.bereit = false; }); } catch (e) {}
+// App-Start-Werbung: weg = Zeitpunkt, an dem die App zuletzt aktiv war (0 = noch nie)
+async function werbungBeimOeffnen(weg) {
+  const jetzt = Date.now(), a = W.appStart;
+  if (!W.an || !W.ids.appStart || !weg || jetzt - weg < W.pause || jetzt - wLies(W_APPSTART) < W.pause || app.net || W.praemie.offen) return false;
+  try {
+    if (!a.bereit) {
+      const geladen = await Promise.race([W.plugin.loadAppOpen({ adId: W.ids.appStart }).then(() => true, () => false),
+        new Promise(r => setTimeout(() => r(false), 4000))]);
+      if (!geladen || app.net) return false;
+      a.bereit = true;
+    }
+    wMerk(W_APPSTART, Date.now()); a.bereit = false;
+    await W.plugin.showAppOpen();
+    return true;
+  } catch (e) { a.bereit = false; return false; }
 }
-function werbungNachPartie() {
-  W.partien++;
-  if (!W.an || !W.bereit || W.partien < 2 || Date.now() - W.zuletzt < W.abstand) return false;
-  W.zuletzt = Date.now(); W.bereit = false;
-  try { W.plugin.showInterstitial().catch(werbungLaden); } catch (e) { werbungLaden(); }
-  return true;
+function praemieLaden() {
+  const p = W.praemie;
+  if (!W.an || !W.ids.praemie || p.bereit || p.laedt) return;
+  p.laedt = true;
+  try {
+    W.plugin.prepareRewardVideoAd({ adId: W.ids.praemie, isTesting: W.test })
+      .then(() => { p.bereit = true; }, () => { p.bereit = false; }).finally(() => { p.laedt = false; });
+  } catch (e) { p.laedt = false; }
 }
+// Trainer-Tipps zählen nur in Partien gegen den Computer in der App
+function trainerZaehlt() {
+  if (!W.an || !W.ids || !W.ids.praemie || app.net || !spiel) return false;
+  if (W.partie !== spiel) { W.partie = spiel; W.tipps = 0; W.frei = false; }
+  return !W.frei;
+}
+const trainerGesperrt = () => trainerZaehlt() && W.tipps >= W.gratis;
+function trainerFreischalten(geschenkt) {
+  W.frei = true; W.partie = spiel;
+  hinweis(t(geschenkt ? "trainerGeschenkt" : "trainerFrei"), 2200);
+  render();
+}
+function praemieEnde(belohnt) {
+  const p = W.praemie;
+  if (!p.offen) return;
+  p.offen = false; p.bereit = false;
+  if (belohnt) trainerFreischalten(false);
+  praemieLaden();
+}
+function trainerVideo() {
+  const p = W.praemie;
+  if (p.offen) return;
+  if (!p.bereit) { trainerFreischalten(true); praemieLaden(); return; }
+  p.offen = true; p.belohnt = false;
+  try { W.plugin.showRewardVideoAd().catch(() => praemieEnde(true)); } catch (e) { praemieEnde(true); }
+}
+$("tipp").addEventListener("click", e => { if (e.target.closest("#trainerVideo")) trainerVideo(); });
 $("werbeEinst").onclick = () => { try { W.plugin.showPrivacyOptionsForm().catch(() => {}); } catch (e) {} };
 // Android: Zurück-Taste schließt zuerst Fenster, im Spiel öffnet sie das Menü, im Menü beendet sie die App
 function zurueckTaste(cap) {
   if (cap.getPlatform() !== "android") return;
-  const App = cap.registerPlugin("App"), offen = id => !$(id).classList.contains("hidden");
+  const App = W.app, offen = id => !$(id).classList.contains("hidden");
   App.addListener("backButton", () => {
     if (offen("sprachListe")) return zeige("sprachListe", false);
     for (const id of ["regelPanel", "rueckPanel", "tafelPanel"]) if (offen(id)) { if (id === "rueckPanel") app.rk = null; return zeige(id, false); }
@@ -5958,7 +6076,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 
 window.BT = {
   app, einst, get spiel() { return spiel; }, Partie, Runde, sicht, botZug, erlaubt, bewerten, schaetzen, wertung, CHARAKTERE,
-  starteLokal, starteTag, weiterRunde, zumMenu, aktion, t, TEXTE, SPRACHEN, fehlendeTexte, spruchText, get sprache() { return sprache; }, Z, W,
+  starteLokal, starteTag, weiterRunde, zumMenu, aktion, t, TEXTE, SPRACHEN, fehlendeTexte, spruchText, get sprache() { return sprache; }, Z, W, trainerGesperrt, werbungBeimOeffnen,
   info() {
     const v = app.v;
     return { modus: app.modus, phase: v && v.phase, nr: v && v.nr, vorbei: v && v.vorbei, am: v && v.am, ich: v && v.s,

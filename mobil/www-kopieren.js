@@ -8,7 +8,7 @@ fs.rmSync(ZIEL, { recursive: true, force: true });
 for (const d of ["index.html", "manifest.webmanifest", "datenschutz.html", "icons", "bilder"])
   fs.cpSync(path.join(ROOT, d), path.join(ZIEL, d), { recursive: true });
 fs.copyFileSync(require.resolve("@capacitor/core/dist/capacitor.js"), path.join(ZIEL, "capacitor.js"));
-fs.writeFileSync(path.join(ZIEL, "werbung.js"), "window.WERBUNG = " + JSON.stringify({ test: !!W.test, android: { interstitial: W.android.interstitial }, ios: { interstitial: W.ios.interstitial } }) + ";\n");
+fs.writeFileSync(path.join(ZIEL, "werbung.js"), "window.WERBUNG = " + JSON.stringify({ test: !!W.test, android: { appStart: W.android.appStart, praemie: W.android.praemie }, ios: { appStart: W.ios.appStart, praemie: W.ios.praemie } }) + ";\n");
 const html = path.join(ZIEL, "index.html"), h = fs.readFileSync(html, "utf8");
 if (!h.includes("</head>")) throw new Error("index.html ohne </head>");
 // Android: Capacitor meldet die Ränder (Statusleiste, Gestenleiste) als --safe-area-inset-*; iOS nutzt weiter env()

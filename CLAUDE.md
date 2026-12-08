@@ -11,8 +11,10 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 
 ## Feste Regeln
 - **Eine Datei:** Das ganze Spiel bleibt in `index.html`. Kein Build-Tool, keine Frameworks, keine fremde Bibliothek.
-- **Keine Kosten, kein Echtgeld. Werbung nur in den Store-Apps** (AdMob-Vollbild nur nach einer beendeten Partie,
-  nie im Spiel, höchstens alle 3 Min., nicht nach der ersten Partie; kein Banner). Die Web-Version bleibt werbefrei.
+- **Keine Kosten, kein Echtgeld. Werbung nur in den Store-Apps** (AdMob): App-Start-Werbung nur nach ≥ 4 Std. Pause
+  (nie beim ersten Start, nie nach dem Einwilligungs-Fenster, nie online, höchstens alle 4 Std.) und freiwilliges
+  Belohnungs-Video: 3 Trainer-Tipps je Partie gratis, danach Video → Trainer bis Partie-Ende (ohne Video geschenkt,
+  online ohne Grenze). Keine Werbung nach der Partie, kein Banner. Die Web-Version bleibt werbefrei.
   Einziger Server: eigener Cloudflare-Worker `kahvebatak`
   (`server/`, Gratisstufe). Fremde Cloudflare-Projekte des Users (Worker `plattform-production`, vorhandene D1/KV)
   **nicht anfassen**. Schlüssel (Android-Upload-Key) nie ins Repo und nie in Cloudflare.
@@ -60,10 +62,10 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 | `pages/` | Cloudflare-Pages-Projekt `kahvehane-batak`: `_worker.js` reicht alles an den Worker weiter (`assetlinks.json` stammt von der alten TWA-App, ungenutzt) |
 | `werkzeug/pages-deploy.sh` | Worker + Pages veröffentlichen (Uploads von Dateien scheitern am Proxy, darum steckt die App im Worker) |
 | `werkzeug/store-fotos.js` | Store-Bildschirmfotos (Play, iPhone 6,9″/6,5″; de/en/tr) |
-| `mobil/` | Store-Apps iPhone + Android (Capacitor 8.6.2, Spieldateien im Paket, AdMob 8.4.2, `@capacitor/app` für die Zurück-Taste). `mobil/werbung.json` = AdMob-IDs (`test: true` = Googles Test-IDs); `www-kopieren.js` kopiert die Spieldateien nach `www/`, legt `capacitor.js` + `werbung.js` dazu und schreibt die App-ID ins Android-Manifest und die iOS-Info.plist |
+| `mobil/` | Store-Apps iPhone + Android (Capacitor 8.6.2, Spieldateien im Paket, AdMob 8.4.2, `@capacitor/app` für die Zurück-Taste). `mobil/werbung.json` = AdMob-IDs je Plattform: `app`, `appStart`, `praemie` (`test: true` = Googles Test-IDs); `www-kopieren.js` kopiert die Spieldateien nach `www/`, legt `capacitor.js` + `werbung.js` dazu und schreibt die App-ID ins Android-Manifest und die iOS-Info.plist |
 | `.github/workflows/ios.yml` | iPhone-Bau und Upload auf GitHub-Mac (bei Push unter `mobil/`); Protokoll im Zweig `ios-protokoll` |
 | `werkzeug/app-bilder.py` | App-Symbole und Startbilder für iPhone und Android (`python3 -I werkzeug/app-bilder.py <roh> mobil`) |
-| `tests/werbung.test.js` | Nachgebautes Capacitor/AdMob: Einwilligung → (iPhone: Tracking-Frage) → Start → Vorladen, Werbe-Abstände, Werbe-Einstellungen, Zurück-Taste, Browser ohne Werbung |
+| `tests/werbung.test.js` | Nachgebautes Capacitor/AdMob: Einwilligung → (iPhone: Tracking-Frage) → Start → Video vorladen, App-Start-Werbung (4-Std.-Regeln), Trainer-Grenze + Belohnung, Werbe-Einstellungen, Zurück-Taste, Browser ohne Werbung |
 | `android/` | Alte TWA-App (Bubblewrap) – ersetzt durch `mobil/android`, ungenutzt |
 | `tests/screenshots/` | Bilder aus den Tests – nach Änderungen an der Oberfläche ansehen |
 
