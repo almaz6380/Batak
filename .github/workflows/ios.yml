@@ -1,5 +1,5 @@
 # Baut die iPhone-App (Capacitor) auf einem Mac von GitHub und lädt sie zu App Store Connect hoch.
-# Start: Push auf main mit Änderung unter ios/ – oder in GitHub unter Actions → „iPhone-App“ → Run workflow.
+# Start: Push auf main mit Änderung unter mobil/ – oder in GitHub unter Actions → „iPhone-App“ → Run workflow.
 # Ohne Secrets wird nur zur Probe für den Simulator gebaut.
 # Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (Inhalt der .p8-Datei), APPLE_TEAM_ID.
 # Das Protokoll landet im Zweig ios-protokoll (Datei protokoll.txt).
@@ -7,7 +7,7 @@ name: iPhone-App
 on:
   push:
     branches: [main]
-    paths: ["ios/**", ".github/workflows/ios.yml"]
+    paths: ["mobil/**", ".github/workflows/ios.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -43,7 +43,7 @@ jobs:
       - name: Spieldateien einpacken
         run: |
           set -o pipefail
-          cd ios && (npm ci --no-audit --no-fund && npm run sync) 2>&1 | tee "$LOG/1-sync.txt"
+          cd mobil && (npm ci --no-audit --no-fund && node www-kopieren.js && npx cap sync ios) 2>&1 | tee "$LOG/1-sync.txt"
       - name: Schlüssel und App Store Connect
         id: asc
         if: env.SIGNIEREN == 'ja'
@@ -52,19 +52,19 @@ jobs:
           KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
           printf '%s\n' "$ASC_KEY_P8" > "$KEY"
           echo "KEY=$KEY" >> "$GITHUB_ENV"
-          node ios/asc.js "$KEY" "$ASC_KEY_ID" "$ASC_ISSUER_ID" 2>&1 | tee "$LOG/2-asc.txt"
+          node mobil/asc.js "$KEY" "$ASC_KEY_ID" "$ASC_ISSUER_ID" 2>&1 | tee "$LOG/2-asc.txt"
       - name: Probebau (Simulator, ohne Signatur)
         if: env.SIGNIEREN != 'ja'
         run: |
           set -o pipefail
-          xcodebuild -project ios/native/App/App.xcodeproj -scheme App -configuration Release \
+          xcodebuild -project mobil/ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$LOG/3-bau.txt" | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" "$LOG/3-bau.txt"
       - name: Archiv bauen und signieren
         if: env.SIGNIEREN == 'ja'
         run: |
           set -o pipefail
-          xcodebuild -project ios/native/App/App.xcodeproj -scheme App -configuration Release \
+          xcodebuild -project mobil/ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
             -allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=${{ github.run_number }} 2>&1 | tee "$LOG/3-bau.txt" | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
@@ -73,7 +73,7 @@ jobs:
         if: env.SIGNIEREN == 'ja' && steps.asc.outputs.app == 'ja'
         run: |
           set -o pipefail
-          sed "s/TEAM_ID/$APPLE_TEAM_ID/" ios/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
+          sed "s/TEAM_ID/$APPLE_TEAM_ID/" mobil/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates \
             -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee "$LOG/4-upload.txt" | grep -E "error|Upload|EXPORT (SUCCEEDED|FAILED)" || true
@@ -90,7 +90,7 @@ jobs:
           cat > "$RUNNER_TEMP/asc.json" <<JSON
           {"key_id":"$ASC_KEY_ID","issuer_id":"$ASC_ISSUER_ID","key_filepath":"$KEY","in_house":false}
           JSON
-          cd ios && fastlane deliver --api_key_path "$RUNNER_TEMP/asc.json" --app_identifier com.kahvehanebatak.app \
+          cd mobil && fastlane deliver --api_key_path "$RUNNER_TEMP/asc.json" --app_identifier com.kahvehanebatak.app \
             --app_version 1.0.0 --skip_binary_upload true --force true --submit_for_review false \
             --metadata_path fastlane/metadata --screenshots_path fastlane/screenshots --overwrite_screenshots true \
             --run_precheck_before_submit false --ignore_language_directory_validation true 2>&1 | tee "$LOG/5-texte.txt"

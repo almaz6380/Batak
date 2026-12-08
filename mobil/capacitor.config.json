@@ -1,0 +1,28 @@
+{
+  "appId": "com.kahvehanebatak.app",
+  "appName": "Batak",
+  "webDir": "www",
+  "backgroundColor": "#1A0E07",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1A0E07",
+    "scrollEnabled": false,
+    "limitsNavigationsToAppBoundDomains": false,
+    "path": "ios"
+  },
+  "android": {
+    "path": "android",
+    "backgroundColor": "#1A0E07",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "backgroundColor": "#1A0E07"
+    },
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "css"
+    }
+  }
+}

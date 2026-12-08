@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Batak</string>
+    <string name="title_activity_main">Batak</string>
+    <string name="package_name">com.kahvehanebatak.app</string>
+    <string name="custom_url_scheme">com.kahvehanebatak.app</string>
+</resources>

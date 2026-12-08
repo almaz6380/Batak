@@ -1,6 +1,6 @@
 // Kahvehane Batak Service-Worker: macht das Spiel installierbar und (gegen den Computer) offline spielbar.
 // Online-Spiel läuft über den eigenen Server (server/), nicht über diesen Speicher.
-const VERSION = "kahvebatak-v6";
+const VERSION = "kahvebatak-v7";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/icon-maskable-512.png", "./bilder/start.webp",
   ...["J", "Q", "K"].flatMap(b => ["S", "H", "D", "C"].map(f => `./bilder/karten/${b}${f}.svg`)),

@@ -1,0 +1,7 @@
+{
+  "hinweis": "AdMob-IDs. test=true: Googles Test-Werbung. Echte IDs vom User eintragen und test auf false setzen.",
+  "test": true,
+  "publisher": "",
+  "android": { "app": "ca-app-pub-3940256099942544~3347511713", "interstitial": "ca-app-pub-3940256099942544/1033173712" },
+  "ios": { "app": "ca-app-pub-3940256099942544~1458002511", "interstitial": "ca-app-pub-3940256099942544/4411468910" }
+}
