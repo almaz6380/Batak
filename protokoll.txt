@@ -1,0 +1,15 @@
+Ergebnis: failure
+Lauf 1 · Tue Dec  8 22:19:11 UTC 2026 · Commit 7bb419b
+Auftrag:
+  # Aufträge für den Workflow „Store“ – Datei ändern und auf main pushen startet ihn.
+  # Befehle und Bedeutung: werkzeug/store-auftrag.sh. „trocken“ = nur anzeigen.
+  ios status
+  play status
+
+════ ios status
+FEHLER: Secrets ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8_BASE64 fehlen.
+→ FEHLGESCHLAGEN (1)
+
+════ play status
+FEHLER: Secret PLAY_SERVICE_ACCOUNT_JSON fehlt (anigosha-Workflow „Schluessel nach Batak“ starten).
+→ FEHLGESCHLAGEN (1)
