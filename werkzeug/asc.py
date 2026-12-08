@@ -373,7 +373,7 @@ ALTER_STUFEN = [
 ]
 ALTER_NEIN = [
     'gambling', 'unrestrictedWebAccess', 'lootBox', 'messagingAndChat', 'parentalControls',
-    'ageAssurance', 'userGeneratedContent', 'healthOrWellnessTopics',
+    'ageAssurance', 'healthOrWellnessTopics',
     'socialMedia', 'socialMediaAgeRestricted',
 ]
 
@@ -390,6 +390,9 @@ def alter_setzen(tok):
     # ⚠ Batak zeigt Werbung (AdMob, App-Start und Belohnungsvideo): diese Frage ist ein Ja.
     if 'advertising' in attr and attr['advertising'] is None:
         setzen['advertising'] = True
+    # Spielernamen sind fuer andere sichtbar (online) → nutzergenerierte Inhalte: ja.
+    if 'userGeneratedContent' in attr and attr['userGeneratedContent'] is None:
+        setzen['userGeneratedContent'] = True
     unbekannt = [k for k, w in attr.items() if w is None and k not in setzen]
     for k, w in setzen.items():
         print(f'    {k}: None -> {w!r}')
