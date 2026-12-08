@@ -46,8 +46,8 @@ Entwicklerkonten, bei Google keine Testphase nötig.
   `/.well-known/assetlinks.json`. GitHub Pages bleibt parallel und nutzt denselben Server.
 - **Android:** `.aab` mit Bubblewrap gebaut (Paket `com.kahvehanebatak.app`, Version 1.0.0 / 1). Upload-Schlüssel
   und Passwort hat der User bekommen (nicht im Repo). **Offen:** Nach dem ersten Upload den SHA-256 des
-  „App-Signaturschlüssels“ aus der Play Console in `pages/assetlinks.json` ergänzen und neu deployen – sonst zeigt
-  die App oben eine Adressleiste.
+  „App-Signaturschlüssels“ aus der Play Console in `pages/assetlinks.json` ergänzen – **erledigt sich**, die TWA
+  ist durch die Capacitor-App ersetzt (siehe Werbung).
 - **Store-Unterlagen:** Texte, Antworten (Datensicherheit, Altersfreigabe, App-Datenschutz), Bildschirmfotos und
   Werbebild auf einer privaten Anleitungsseite (claude.ai-Artefakt, Link in der Sitzung). Fotos: `werkzeug/store-fotos.js`.
 - **iPhone:** Capacitor-Hülle in `ios/` (Spieldateien im Paket, `ios/www-kopieren.js`), Xcode-Projekt in
@@ -61,6 +61,22 @@ Entwicklerkonten, bei Google keine Testphase nötig.
 - Zweig `test-workflow` war ein Test, ob Workflows gepusht werden können – kann gelöscht werden (aus der Sitzung nicht möglich).
 - Geprüft: alle Tests grün, Freunde/Einladung/Schnelles Spiel/Löschen auch gegen den echten Server (Chromium).
   **Nicht geprüft:** echte Handys, die fertige Android-App auf einem Gerät.
+
+## Werbung in den Store-Apps (8.12.2026)
+Auf Nachfrage („Was ist mit Werbung?“) gewählt: jetzt mit Werbung, vor dem Einreichen.
+- Google AdMob, nur **Vollbild-Werbung nach einer beendeten Partie** („Neue Partie“/„Menü“), nie im Spiel, online
+  nur beim Gang ins Menü, nicht nach der ersten Partie, höchstens alle 3 Minuten, kein Banner. Start: Einwilligung
+  (Google UMP) → iPhone: Tracking-Frage (ATT) → Start → Vorladen. Menü-Link „Werbe-Einstellungen“ (12 Sprachen).
+  Die Browser-Version zeigt keine Werbung. Test: `tests/werbung.test.js`.
+- **Android ist jetzt ebenfalls Capacitor** (`mobil/android`, ersetzt die TWA in `android/`; der Fingerabdruck für
+  `assetlinks.json` ist nicht mehr nötig). `ios/` wurde zu `mobil/` (Xcode-Projekt jetzt `mobil/ios/App`).
+- **Offen:** Der User legt AdMob an (2 Apps, je ein Interstitial, DSGVO-Mitteilung + IDFA-Erklärung) und schickt die
+  4 IDs. Dann: `mobil/werbung.json` (`test: false`, IDs, Publisher-ID), `app-ads.txt` im Repo-Root
+  (`google.com, pub-…, DIRECT, f08c47fec0942fa0`) in `werkzeug/app-in-worker.js` aufnehmen und deployen, Android-`.aab`
+  neu bauen/signieren, iPhone-Bau anstoßen. **Bis dahin sind Googles Test-IDs drin – so nicht einreichen.**
+- Datenschutzerklärung, Store-Texte, fastlane-Texte und Anleitungsseite sind auf Werbung umgestellt.
+- Geprüft: iPhone-Probebau mit AdMob auf GitHub grün; Android-`.aab` baut und ist signiert. Echte Werbung auf
+  echten Handys ist **nicht** geprüft.
 
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):

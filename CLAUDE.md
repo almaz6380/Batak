@@ -11,7 +11,9 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 
 ## Feste Regeln
 - **Eine Datei:** Das ganze Spiel bleibt in `index.html`. Kein Build-Tool, keine Frameworks, keine fremde Bibliothek.
-- **Keine Kosten, keine Werbung, kein Echtgeld.** Einziger Server: eigener Cloudflare-Worker `kahvebatak`
+- **Keine Kosten, kein Echtgeld. Werbung nur in den Store-Apps** (AdMob-Vollbild nur nach einer beendeten Partie,
+  nie im Spiel, höchstens alle 3 Min., nicht nach der ersten Partie; kein Banner). Die Web-Version bleibt werbefrei.
+  Einziger Server: eigener Cloudflare-Worker `kahvebatak`
   (`server/`, Gratisstufe). Fremde Cloudflare-Projekte des Users (Worker `plattform-production`, vorhandene D1/KV)
   **nicht anfassen**. Schlüssel (Android-Upload-Key) nie ins Repo und nie in Cloudflare.
 - **Wiederholbar:** Zwischen `/* SIM-START` und `/* SIM-END */` kein `Math.random()`, kein `Date`, kein DOM.
@@ -55,12 +57,14 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 | `tests/freunde.test.js` | Freunde per Code, Einladen, „spielt gerade“, Schnelles Spiel mit Fremden, Blockieren/Melden, Namen-Filter, `?freund=`, Profil löschen (lokaler Worker) |
 | `datenschutz.html` | Datenschutzerklärung de + en (Link in App und Stores) |
 | `server/` | Cloudflare-Worker `kahvebatak`: Durable Objects `Tisch` (Vermittler Gastgeber ↔ Gäste) und `Zentrale` (Profile, Freunde, Einladungen, Schnelles Spiel, Blockieren, Melden, Löschen; SQLite). Liefert auch die App aus (`src/app.gen.js`, erzeugt von `werkzeug/app-in-worker.js`). Test: `server/test.js` |
-| `pages/` | Cloudflare-Pages-Projekt `kahvehane-batak`: `_worker.js` reicht alles an den Worker weiter; `assetlinks.json` für die Android-App |
+| `pages/` | Cloudflare-Pages-Projekt `kahvehane-batak`: `_worker.js` reicht alles an den Worker weiter (`assetlinks.json` stammt von der alten TWA-App, ungenutzt) |
 | `werkzeug/pages-deploy.sh` | Worker + Pages veröffentlichen (Uploads von Dateien scheitern am Proxy, darum steckt die App im Worker) |
 | `werkzeug/store-fotos.js` | Store-Bildschirmfotos (Play, iPhone 6,9″/6,5″; de/en/tr) |
-| `ios/`, `.github/workflows/ios.yml` | iPhone-App (Capacitor 8, Spieldateien im Paket), Bau und Upload auf GitHub-Mac; Protokoll im Zweig `ios-protokoll` |
-| `werkzeug/ios-bilder.py` | App-Symbol 1024 und Startbild für das iPhone |
-| `android/twa-manifest.json` | Android-App (Trusted Web Activity, Bubblewrap), Paket `com.kahvehanebatak.app` |
+| `mobil/` | Store-Apps iPhone + Android (Capacitor 8.6.2, Spieldateien im Paket, AdMob 8.4.2, `@capacitor/app` für die Zurück-Taste). `mobil/werbung.json` = AdMob-IDs (`test: true` = Googles Test-IDs); `www-kopieren.js` kopiert die Spieldateien nach `www/`, legt `capacitor.js` + `werbung.js` dazu und schreibt die App-ID ins Android-Manifest und die iOS-Info.plist |
+| `.github/workflows/ios.yml` | iPhone-Bau und Upload auf GitHub-Mac (bei Push unter `mobil/`); Protokoll im Zweig `ios-protokoll` |
+| `werkzeug/app-bilder.py` | App-Symbole und Startbilder für iPhone und Android (`python3 -I werkzeug/app-bilder.py <roh> mobil`) |
+| `tests/werbung.test.js` | Nachgebautes Capacitor/AdMob: Einwilligung → (iPhone: Tracking-Frage) → Start → Vorladen, Werbe-Abstände, Werbe-Einstellungen, Zurück-Taste, Browser ohne Werbung |
+| `android/` | Alte TWA-App (Bubblewrap) – ersetzt durch `mobil/android`, ungenutzt |
 | `tests/screenshots/` | Bilder aus den Tests – nach Änderungen an der Oberfläche ansehen |
 
 ## Aufbau von `index.html`
@@ -118,8 +122,10 @@ rund 80 %. Eşli, Team Stufe 5 gegen Team Stufe 2: +1,8. **Ob die Stufen für Me
   ```
 - Veröffentlichen auf Cloudflare: `werkzeug/pages-deploy.sh` (braucht `CLOUDFLARE_ACCOUNT_ID`; das Token setzt der
   Proxy ein, `CLOUDFLARE_API_TOKEN=dummy`). Nach jeder Änderung an der App beides: push auf `main` **und** deploy.
-- Android-Paket: Bubblewrap 1.28 + JDK 17 + Android-SDK (build-tools 35/36, platform 36) in `android/` bauen
-  (`bubblewrap build`); Upload-Schlüssel hat der User. `appVersionCode` bei jedem Upload hochzählen.
+- Android-Paket: `cd mobil && npm ci && node www-kopieren.js && npx cap sync android`, dann in `mobil/android`
+  `./gradlew bundleRelease` (JDK 21, Android-SDK platform 36). Signiert wird über `mobil/android/keystore.properties`
+  (nie ins Repo; Upload-Schlüssel hat der User). `versionCode` in `mobil/android/app/build.gradle` bei jedem Upload hochzählen.
+- Nach Änderungen an `index.html` auch die Store-Apps neu bauen (sie enthalten eine Kopie).
 - Bei Änderungen an `sw.js` oder an den gespeicherten Dateien `VERSION` in `sw.js` hochzählen.
 - Wer an `STUFEN`, `faustregel` oder `botZug` dreht: Messwerte vorher/nachher vergleichen und hier eintragen.
 - Nach grünen Tests auf `main` pushen; Pages liefert `main` aus. Danach prüfen, dass beide Links antworten.

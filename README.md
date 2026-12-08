@@ -3,7 +3,7 @@
 **Jetzt spielen:** https://almaz6380.github.io/Batak/
 
 Batak fürs Handy – am Tisch im türkischen Kaffeehaus. **Eine einzige HTML-Datei**, ohne Anmeldung, ohne Kosten,
-ohne Werbung. Als Web-App installierbar und gegen den Computer auch offline spielbar.
+im Browser ohne Werbung (die Store-Apps zeigen gelegentlich nach einer Partie eine Werbung). Als Web-App installierbar und gegen den Computer auch offline spielbar.
 
 ## Spielarten
 - **İhaleli Batak:** Bieten (İhale), Höchstbieter wählt den Koz. Jeder spielt für sich.
