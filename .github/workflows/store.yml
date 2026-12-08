@@ -1,0 +1,44 @@
+# Store-Einträge über die APIs pflegen (Google Play + App Store Connect), wie bei planeten.
+# Start: Push auf main mit Änderung an store/auftrag.txt (oder Actions → „Store“ → Run workflow).
+# Was getan wird, steht in store/auftrag.txt (Befehle: werkzeug/store-auftrag.sh).
+# Secrets (aus anigosha, Workflow „Schluessel nach Batak“):
+#   PLAY_SERVICE_ACCOUNT_JSON, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64
+# Das Protokoll landet im Zweig store-protokoll (protokoll.txt).
+name: Store
+on:
+  push:
+    branches: [main]
+    paths: ["store/auftrag.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: store
+  cancel-in-progress: false
+jobs:
+  auftrag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abhängigkeiten
+        run: pip3 install --quiet pyjwt cryptography
+      - name: Auftrag ausführen
+        env:
+          PLAY_KEY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          set -o pipefail
+          { echo "Lauf ${{ github.run_number }} · $(date -u) · Commit ${GITHUB_SHA::7}"; echo "Auftrag:"; sed 's/^/  /' store/auftrag.txt; } > "$RUNNER_TEMP/protokoll.txt"
+          bash werkzeug/store-auftrag.sh store/auftrag.txt 2>&1 | tee -a "$RUNNER_TEMP/protokoll.txt"
+      - name: Protokoll speichern
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP" && rm -rf prot && mkdir prot && cd prot
+          { echo "Ergebnis: ${{ job.status }}"; cat "$RUNNER_TEMP/protokoll.txt" 2>/dev/null; } > protokoll.txt
+          git init -q && git checkout -q -b store-protokoll
+          git -c user.name=github-actions -c user.email=actions@github.com add protokoll.txt
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Protokoll Lauf ${{ github.run_number }}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" store-protokoll

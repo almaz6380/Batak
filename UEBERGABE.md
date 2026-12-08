@@ -77,9 +77,32 @@ Auf Nachfrage („Was ist mit Werbung?“) gewählt: jetzt mit Werbung, vor dem 
   `app-ads.txt` im Repo-Root, ausgeliefert über den Worker (`https://kahvehane-batak.pages.dev/app-ads.txt`).
   Android-`.aab` mit echten IDs gebaut (versionCode 3, signiert mit dem Upload-Schlüssel) und dem User geschickt.
   Ob der User die DSGVO-Mitteilung und die IDFA-Erklärung in AdMob veröffentlicht hat, ist nicht bestätigt.
-- Datenschutzerklärung, Store-Texte, fastlane-Texte und Anleitungsseite sind auf Werbung umgestellt.
+- Datenschutzerklärung, Store-Texte und Anleitungsseite sind auf Werbung umgestellt.
 - Geprüft: iPhone-Probebau mit AdMob auf GitHub grün; Android-`.aab` baut und ist signiert. Echte Werbung auf
   echten Handys ist **nicht** geprüft.
+
+## Stores über die APIs, wie bei planeten (8.12.2026 abends)
+User: „Wieso richtest du sie nicht selbst ein wie bei meiner Planetenapp?“ – jetzt gleich aufgebaut:
+- **Schlüssel:** dieselben wie bei planeten (Google-Dienstkonto `play-upload@wellbooked-501311.iam.gserviceaccount.com`,
+  App-Store-Connect-API-Schlüssel, Distributionszertifikat, Team `JU8STVD4SJ`). In der Cloud-Umgebung dieser Sitzung
+  stehen `PLAY_SERVICE_ACCOUNT_JSON`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (base64) als Umgebungsvariablen –
+  die Skripte laufen also auch direkt aus der Sitzung. Für GitHub kopiert sie der Workflow **„Schluessel nach Batak“**
+  in `almaz6380/anigosha` (braucht dort das Secret `BATAK_TOKEN` = feingranulares Token nur für Batak,
+  „Secrets: Read and write“). Nicht kopiert: der Android-Keystore (Batak hat seinen eigenen Upload-Schlüssel).
+- **Skripte** (aus planeten, dort am echten Endpunkt erprobt): `werkzeug/play-upload.py` (Texte, Bilder, Symbol,
+  Vorstellungsgrafik, Kontakt, AAB, Produktion), `werkzeug/asc.py` (Texte, Bilder 6,9″, Build zuweisen – gleicht
+  „1.0“ an „1.0.0“ an –, Exportfrage, Inhaberrechte, Alter, Copyright, Kategorie, Prüf-Kontakt aus einer anderen
+  App des Kontos, Prüfnotiz, Preis, Länder, Einreichen), `werkzeug/profil-holen.py` (Profil „Batak AppStore“).
+- **Quelle der Store-Inhalte:** `store/texte/{de,en,tr}.json`, `store/play/<code>/`, `store/ios/<code>/`,
+  `store/play/feature.png`, `store/icon/icon-512.png`. `mobil/fastlane/` ist entfernt.
+- **Workflow „Store“** (`.github/workflows/store.yml`): startet bei Push von `store/auftrag.txt`, Befehle in
+  `werkzeug/store-auftrag.sh`, Protokoll im Zweig `store-protokoll`. **iPhone-Workflow** signiert jetzt wie planeten
+  (Zertifikat + Profil, manuelle Signatur in der Release-Konfiguration) und lädt mit `altool` hoch, sobald die App in
+  App Store Connect existiert. Ohne Secrets weiter nur Probebau.
+- Bundle-ID `com.kahvehanebatak.app` ist bei Apple registriert (8.12., über die API).
+- **Nicht über die API möglich (User):** App in App Store Connect anlegen; App-Datenschutz (Apple); App in der Play
+  Console anlegen und das **erste** AAB dort hochladen (vorher kennt Google das Paket nicht: 404); App-Inhalte (Play);
+  der erste Roll-out (Google nimmt für eine nie veröffentlichte App nur Entwürfe an).
 
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):

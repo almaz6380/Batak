@@ -1,0 +1,4 @@
+# Aufträge für den Workflow „Store“ – Datei ändern und auf main pushen startet ihn.
+# Befehle und Bedeutung: werkzeug/store-auftrag.sh. „trocken“ = nur anzeigen.
+ios status
+play status

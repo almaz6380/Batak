@@ -1,8 +1,11 @@
-# Baut die iPhone-App (Capacitor) auf einem Mac von GitHub und lädt sie zu App Store Connect hoch.
-# Start: Push auf main mit Änderung unter mobil/ – oder in GitHub unter Actions → „iPhone-App“ → Run workflow.
-# Ohne Secrets wird nur zur Probe für den Simulator gebaut.
-# Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (Inhalt der .p8-Datei), APPLE_TEAM_ID.
-# Das Protokoll landet im Zweig ios-protokoll (Datei protokoll.txt).
+# Baut die iPhone-App (Capacitor) auf einem Mac von GitHub, signiert sie und lädt sie zu App Store Connect hoch.
+# Start: Push auf main mit Änderung unter mobil/ (z. B. mobil/bau.txt) – oder in GitHub unter Actions → „iPhone-App“.
+# Signatur wie bei planeten: Distributionszertifikat (.p12) + App-Store-Profil „Batak AppStore“, das
+# werkzeug/profil-holen.py über die App-Store-Connect-API holt oder anlegt. Team JU8STVD4SJ.
+# Secrets (kopiert aus anigosha, Workflow „Schluessel nach Batak“):
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64, IOS_CERT_P12_BASE64, IOS_CERT_PASSWORD
+# Ohne Secrets wird nur zur Probe für den Simulator gebaut. Texte, Bilder, Build zuweisen usw. macht der
+# Workflow „Store“ (store/auftrag.txt). Das Protokoll landet im Zweig ios-protokoll (protokoll.txt).
 name: iPhone-App
 on:
   push:
@@ -16,13 +19,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   bauen:
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+      CERT_B64: ${{ secrets.IOS_CERT_P12_BASE64 }}
+      CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,21 +40,22 @@ jobs:
             XC=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
             sudo xcode-select -s "$XC"
             xcodebuild -version
-            sw_vers -productVersion
-            if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ] && [ -n "$APPLE_TEAM_ID" ]; then echo "Secrets: alle 4 da"; echo "SIGNIEREN=ja" >> "$GITHUB_ENV"; else
-              echo "Secrets fehlen:$( [ -z "$ASC_KEY_ID" ] && echo ' ASC_KEY_ID')$( [ -z "$ASC_ISSUER_ID" ] && echo ' ASC_ISSUER_ID')$( [ -z "$ASC_KEY_P8" ] && echo ' ASC_KEY_P8')$( [ -z "$APPLE_TEAM_ID" ] && echo ' APPLE_TEAM_ID') – nur Probebau"; echo "SIGNIEREN=nein" >> "$GITHUB_ENV"; fi
+            FEHLT=""
+            for n in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64 CERT_B64 CERT_PASSWORD; do [ -z "${!n}" ] && FEHLT="$FEHLT $n"; done
+            if [ -z "$FEHLT" ]; then echo "Secrets: alle da"; echo "SIGNIEREN=ja" >> "$GITHUB_ENV"
+            else echo "Secrets fehlen:$FEHLT – nur Probebau"; echo "SIGNIEREN=nein" >> "$GITHUB_ENV"; fi
           } 2>&1 | tee "$LOG/0-vorbereiten.txt"
       - name: Spieldateien einpacken
         run: |
           set -o pipefail
           cd mobil && (npm ci --no-audit --no-fund && node www-kopieren.js && npx cap sync ios) 2>&1 | tee "$LOG/1-sync.txt"
-      - name: Schlüssel und App Store Connect
+      - name: App Store Connect prüfen
         id: asc
         if: env.SIGNIEREN == 'ja'
         run: |
           set -o pipefail
           KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
-          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          printf '%s' "$ASC_KEY_P8_BASE64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$KEY"
           echo "KEY=$KEY" >> "$GITHUB_ENV"
           node mobil/asc.js "$KEY" "$ASC_KEY_ID" "$ASC_ISSUER_ID" 2>&1 | tee "$LOG/2-asc.txt"
       - name: Probebau (Simulator, ohne Signatur)
@@ -58,49 +63,72 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project mobil/ios/App/App.xcodeproj -scheme App -configuration Release \
-            -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$LOG/3-bau.txt" | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
+            -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$LOG/3-bau.txt" | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" "$LOG/3-bau.txt"
+      - name: Signatur einrichten (Zertifikat + Profil)
+        if: env.SIGNIEREN == 'ja'
+        run: |
+          set -euo pipefail
+          {
+            KEYCHAIN="$RUNNER_TEMP/build.keychain-db"; KEYCHAIN_PW="$(openssl rand -base64 24)"
+            security create-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN"
+            security set-keychain-settings -lut 21600 "$KEYCHAIN"
+            security unlock-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN"
+            printf '%s' "$CERT_B64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RUNNER_TEMP/cert.p12"
+            security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$CERT_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+            rm -f "$RUNNER_TEMP/cert.p12"
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PW" "$KEYCHAIN" >/dev/null
+            security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | sed s/\"//g)
+            # Das Profil muss genau das Zertifikat aus dem .p12 enthalten → Seriennummer mitgeben.
+            SERIE="$(security find-certificate -c "Distribution" -p "$KEYCHAIN" | openssl x509 -noout -serial | cut -d= -f2)"
+            python3 -m venv "$RUNNER_TEMP/venv"
+            "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography
+            ASC_KEY_P8="$(cat "$KEY")" "$RUNNER_TEMP/venv/bin/python" werkzeug/profil-holen.py "Batak AppStore" "$RUNNER_TEMP/profil.mobileprovision" "$SERIE"
+            PROFIL_NAME="$(cat "$RUNNER_TEMP/profil.mobileprovision.name")"
+            echo "PROFIL_NAME=$PROFIL_NAME" >> "$GITHUB_ENV"
+            sed -i '' "s/PROVISIONING_PROFILE_SPECIFIER = \"Batak AppStore\";/PROVISIONING_PROFILE_SPECIFIER = \"$PROFIL_NAME\";/" mobil/ios/App/App.xcodeproj/project.pbxproj
+            mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+            cp "$RUNNER_TEMP/profil.mobileprovision" ~/Library/MobileDevice/Provisioning\ Profiles/batak-ci.mobileprovision
+            rm -f "$RUNNER_TEMP/profil.mobileprovision"*
+          } 2>&1 | tee "$LOG/3-signatur.txt"
       - name: Archiv bauen und signieren
         if: env.SIGNIEREN == 'ja'
         run: |
           set -o pipefail
+          # Signatur steht in der Release-Konfiguration des Projekts (nicht hier: Kommandozeilen-Werte gälten
+          # auch für die Swift-Pakete). Nur die Build-Nummer kommt von hier.
           xcodebuild -project mobil/ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
-            -allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=${{ github.run_number }} 2>&1 | tee "$LOG/3-bau.txt" | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
-          grep -q "ARCHIVE SUCCEEDED" "$LOG/3-bau.txt"
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} 2>&1 | tee "$LOG/4-bau.txt" | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
+          grep -q "ARCHIVE SUCCEEDED" "$LOG/4-bau.txt"
+      - name: Exportieren (.ipa)
+        if: env.SIGNIEREN == 'ja'
+        run: |
+          set -o pipefail
+          sed "s/<string>PROFIL_NAME</<string>$PROFIL_NAME</" mobil/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" 2>&1 | tee "$LOG/5-export.txt" | grep -E "error|EXPORT (SUCCEEDED|FAILED)" || true
+          grep -q "EXPORT SUCCEEDED" "$LOG/5-export.txt"
       - name: Hochladen zu App Store Connect
         if: env.SIGNIEREN == 'ja' && steps.asc.outputs.app == 'ja'
         run: |
           set -o pipefail
-          sed "s/TEAM_ID/$APPLE_TEAM_ID/" mobil/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates \
-            -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee "$LOG/4-upload.txt" | grep -E "error|Upload|EXPORT (SUCCEEDED|FAILED)" || true
-          grep -q "EXPORT SUCCEEDED" "$LOG/4-upload.txt"
-      - uses: ruby/setup-ruby@v1
-        if: env.SIGNIEREN == 'ja' && steps.asc.outputs.app == 'ja'
-        with:
-          ruby-version: "3.3"
-      - name: Texte und Bilder in den App Store
-        if: env.SIGNIEREN == 'ja' && steps.asc.outputs.app == 'ja'
+          export API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/asc-keys"; mkdir -p "$API_PRIVATE_KEYS_DIR"; cp "$KEY" "$API_PRIVATE_KEYS_DIR/"
+          echo "Build-Nummer ${{ github.run_number }}" | tee "$LOG/6-upload.txt"
+          xcrun altool --upload-app -f "$RUNNER_TEMP/export/App.ipa" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee -a "$LOG/6-upload.txt"
+      - name: Aufräumen
+        if: always()
         run: |
-          set -o pipefail
-          gem install fastlane --no-document > /dev/null
-          cat > "$RUNNER_TEMP/asc.json" <<JSON
-          {"key_id":"$ASC_KEY_ID","issuer_id":"$ASC_ISSUER_ID","key_filepath":"$KEY","in_house":false}
-          JSON
-          cd mobil && fastlane deliver --api_key_path "$RUNNER_TEMP/asc.json" --app_identifier com.kahvehanebatak.app \
-            --app_version 1.0.0 --skip_binary_upload true --force true --submit_for_review false \
-            --metadata_path fastlane/metadata --screenshots_path fastlane/screenshots --overwrite_screenshots true \
-            --run_precheck_before_submit false --ignore_language_directory_validation true 2>&1 | tee "$LOG/5-texte.txt"
+          security delete-keychain "$RUNNER_TEMP/build.keychain-db" 2>/dev/null || true
+          rm -f ~/Library/MobileDevice/Provisioning\ Profiles/batak-ci.mobileprovision "$RUNNER_TEMP"/AuthKey_*.p8
+          rm -rf "$RUNNER_TEMP/asc-keys" "$RUNNER_TEMP/export" "$RUNNER_TEMP/App.xcarchive"
       - name: Protokoll speichern
         if: always()
         run: |
           cd "$RUNNER_TEMP" && rm -rf prot && mkdir prot && cd prot
           {
             echo "Ergebnis: ${{ job.status }}"
-            for f in "$LOG"/*.txt; do echo; echo "===== $(basename "$f")"; grep -E "^(Lauf|Xcode [0-9]|Secrets|Bundle-ID|App in|APP FEHLT|FEHLER)|error:|\*\* [A-Z ]+ (SUCCEEDED|FAILED) \*\*|Upload|[Ss]uccessfully|\[!\]" "$f" | head -60; echo "--- letzte Zeilen"; tail -12 "$f" | cut -c1-300; done
+            for f in "$LOG"/*.txt; do echo; echo "===== $(basename "$f")"; grep -E "^(Lauf|Xcode [0-9]|Secrets|Bundle-ID|App in|APP FEHLT|FEHLER|Profil|Build-Nummer)|  vorhanden|error:|ERROR|\*\* [A-Z ]+ (SUCCEEDED|FAILED) \*\*|UPLOAD|[Ss]uccessfully|No errors" "$f" | head -60; echo "--- letzte Zeilen"; tail -12 "$f" | cut -c1-300; done
           } > protokoll.txt
           git init -q && git checkout -q -b ios-protokoll
           git -c user.name=github-actions -c user.email=actions@github.com add protokoll.txt

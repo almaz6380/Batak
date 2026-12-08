@@ -1,0 +1,23 @@
+{
+  "storeCodes": {
+    "play": [
+      "tr-TR"
+    ],
+    "appstore": [
+      "tr"
+    ]
+  },
+  "play": {
+    "title": "Batak – Kahvehane",
+    "shortDescription": "İhaleli, Eşli, Koz Maça – arkadaşlarla, online ya da bilgisayara karşı Batak",
+    "fullDescription": "Batak – Kahvehane: kahvehane masasında Batak keyfi.\n\nİhaleli Batak, Eşli Batak (2'ye 2) veya Koz Maça oyna – karakterli bilgisayar rakiplerine karşı, arkadaşlarınla ya da online diğer oyunculara karşı.\n\nOYUN TÜRLERİ\n• İhaleli Batak: ihaleye gir, kozu seç, sözünü tut\n• Eşli Batak: 2'ye 2, eşin karşında oturur\n• Koz Maça: maça her zaman koz, ihale yok\n\nONLINE\n• Arkadaşlarla: aynı masada 4 telefona kadar, kodla ya da davetle\n• Arkadaş listesi: arkadaşını kodla ekle, kimin çevrimiçi olduğunu gör, hemen davet et\n• Hızlı Oyun: diğer oyunculara karşı, boş yerlere bilgisayar oturur\n• Oyuncu engelleme ve şikâyet, serbest sohbet yok\n\nKAHVEHANE KARAKTERLERİ\nHüsnü Amca, Nermin Hoca, Rıza Dede, Emre, Selin ve Kemal Usta – her biri kendi tarzında ihaleye girer ve oyunu yorumlar. Acemiden Usta'ya beş zorluk seviyesi.\n\nDAHA İYİ OYNA\n• Koç: ihalede kaç el alacağını tahmin eder, iyi kağıdı nedeniyle gösterir\n• Analiz: her turdan sonra bütün kağıtlar açık, el el, hamlelerinin değerlendirmesiyle\n• Günün Eli: her gün herkese aynı kağıtlar – sonucunu paylaş, karşılaştır\n\nAYRICA\n• Masa kuralları: oyun başına tur, en düşük ihale, hiç el alamayanın cezası\n• Bilgisayara karşı internetsiz de oynanır\n• 12 dil: Türkçe, Almanca, İngilizce, Arapça, Farsça, Kürtçe ve daha fazlası\n• Ücretsiz, satın alma yok, kayıt yok – az reklam: sadece uzun aradan sonra açılışta ve koç için isteğe bağlı videolar\n\nKumar değildir: para ya da ödül için oynanmaz."
+  },
+  "appstore": {
+    "name": "Batak – Kahvehane",
+    "subtitle": "Kahvehane masasında Batak",
+    "description": "Batak – Kahvehane: kahvehane masasında Batak keyfi.\n\nİhaleli Batak, Eşli Batak (2'ye 2) veya Koz Maça oyna – karakterli bilgisayar rakiplerine karşı, arkadaşlarınla ya da online diğer oyunculara karşı.\n\nOYUN TÜRLERİ\n• İhaleli Batak: ihaleye gir, kozu seç, sözünü tut\n• Eşli Batak: 2'ye 2, eşin karşında oturur\n• Koz Maça: maça her zaman koz, ihale yok\n\nONLINE\n• Arkadaşlarla: aynı masada 4 telefona kadar, kodla ya da davetle\n• Arkadaş listesi: arkadaşını kodla ekle, kimin çevrimiçi olduğunu gör, hemen davet et\n• Hızlı Oyun: diğer oyunculara karşı, boş yerlere bilgisayar oturur\n• Oyuncu engelleme ve şikâyet, serbest sohbet yok\n\nKAHVEHANE KARAKTERLERİ\nHüsnü Amca, Nermin Hoca, Rıza Dede, Emre, Selin ve Kemal Usta – her biri kendi tarzında ihaleye girer ve oyunu yorumlar. Acemiden Usta'ya beş zorluk seviyesi.\n\nDAHA İYİ OYNA\n• Koç: ihalede kaç el alacağını tahmin eder, iyi kağıdı nedeniyle gösterir\n• Analiz: her turdan sonra bütün kağıtlar açık, el el, hamlelerinin değerlendirmesiyle\n• Günün Eli: her gün herkese aynı kağıtlar – sonucunu paylaş, karşılaştır\n\nAYRICA\n• Masa kuralları: oyun başına tur, en düşük ihale, hiç el alamayanın cezası\n• Bilgisayara karşı internetsiz de oynanır\n• 12 dil: Türkçe, Almanca, İngilizce, Arapça, Farsça, Kürtçe ve daha fazlası\n• Ücretsiz, satın alma yok, kayıt yok – az reklam: sadece uzun aradan sonra açılışta ve koç için isteğe bağlı videolar\n\nKumar değildir: para ya da ödül için oynanmaz.",
+    "keywords": "batak,iskambil,kağıt oyunu,ihaleli,eşli,koz maça,kahvehane,koz,ihale,internetsiz,eşli batak",
+    "promotionalText": "Kahvehane masasında Batak: karakterli rakiplere karşı, arkadaşlarınla ya da hızlı online oyunda. Ücretsiz.",
+    "whatsNew": "İlk sürüm: İhaleli, Eşli ve Koz Maça – bilgisayara karşı, arkadaşlarla ya da hızlı online oyunda."
+  }
+}

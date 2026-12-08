@@ -1,0 +1,23 @@
+{
+  "storeCodes": {
+    "play": [
+      "en-US"
+    ],
+    "appstore": [
+      "en-US"
+    ]
+  },
+  "play": {
+    "title": "Batak – Kahvehane",
+    "shortDescription": "İhaleli, Eşli, Koz Maça – Batak with friends, online or against the computer",
+    "fullDescription": "Batak – Kahvehane: the Turkish trick-taking card game at the coffee house table.\n\nPlay İhaleli Batak, Eşli Batak (2 against 2) or Koz Maça – against computer opponents with character, with friends or online against other players.\n\nGAME TYPES\n• İhaleli Batak: bid, choose the Koz (trump), make your bid\n• Eşli Batak: 2 against 2, your partner sits opposite\n• Koz Maça: spades are always Koz, no bidding\n\nONLINE\n• With friends: up to 4 phones at one table, by code or invitation\n• Friends list: add friends by code, see who is online and invite them directly\n• Quick Match: play against other players, the computer takes any free seats\n• Block and report players, no free chat\n\nCOFFEE HOUSE CHARACTERS\nHüsnü Amca, Nermin Hoca, Rıza Dede, Emre, Selin and Kemal Usta – each bids in their own way and comments on the game. Five difficulty levels from Beginner to Master.\n\nGET BETTER\n• Coach: estimates your tricks when bidding and shows a good card with the reason\n• Review: after each round all hands face up, trick by trick, with a rating of your moves\n• Daily Deal: the same cards for everyone every day – share and compare your result\n\nALSO\n• House rules: rounds per game, minimum bid, penalty for taking no tricks\n• Play against the computer without internet\n• 12 languages, including English, Turkish, German, Arabic, Persian and Kurdish\n• Free, no purchases, no sign-up – few ads: at most when opening after a long break, plus optional videos for the coach\n\nNo gambling: you never play for money or prizes."
+  },
+  "appstore": {
+    "name": "Batak – Kahvehane",
+    "subtitle": "Turkish coffee house cards",
+    "description": "Batak – Kahvehane: the Turkish trick-taking card game at the coffee house table.\n\nPlay İhaleli Batak, Eşli Batak (2 against 2) or Koz Maça – against computer opponents with character, with friends or online against other players.\n\nGAME TYPES\n• İhaleli Batak: bid, choose the Koz (trump), make your bid\n• Eşli Batak: 2 against 2, your partner sits opposite\n• Koz Maça: spades are always Koz, no bidding\n\nONLINE\n• With friends: up to 4 phones at one table, by code or invitation\n• Friends list: add friends by code, see who is online and invite them directly\n• Quick Match: play against other players, the computer takes any free seats\n• Block and report players, no free chat\n\nCOFFEE HOUSE CHARACTERS\nHüsnü Amca, Nermin Hoca, Rıza Dede, Emre, Selin and Kemal Usta – each bids in their own way and comments on the game. Five difficulty levels from Beginner to Master.\n\nGET BETTER\n• Coach: estimates your tricks when bidding and shows a good card with the reason\n• Review: after each round all hands face up, trick by trick, with a rating of your moves\n• Daily Deal: the same cards for everyone every day – share and compare your result\n\nALSO\n• House rules: rounds per game, minimum bid, penalty for taking no tricks\n• Play against the computer without internet\n• 12 languages, including English, Turkish, German, Arabic, Persian and Kurdish\n• Free, no purchases, no sign-up – few ads: at most when opening after a long break, plus optional videos for the coach\n\nNo gambling: you never play for money or prizes.",
+    "keywords": "batak,card game,spades,tricks,trump,bidding,turkish,ihaleli,esli,koz maca,offline,partners",
+    "promotionalText": "Batak at the table in a Turkish coffee house: against opponents with character, with friends or in a quick online match. Free to play.",
+    "whatsNew": "First version: İhaleli, Eşli and Koz Maça – against the computer, with friends or in a quick online match."
+  }
+}
