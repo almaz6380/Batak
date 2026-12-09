@@ -15,6 +15,7 @@ Zugang ueber drei Umgebungsvariablen (in der CI aus den Repo-Secrets):
     python3 werkzeug/asc.py --exportfrage    # Verschluesselung: nur HTTPS → false
     python3 werkzeug/asc.py --inhaberrechte  # keine Inhalte Dritter
     python3 werkzeug/asc.py --alter-setzen   # Alterseinstufung: alles „keine“
+    python3 werkzeug/asc.py --ohne-china         # China abwaehlen (Pflichtformulare nur im Browser)
     python3 werkzeug/asc.py --vervollstaendigen  # Copyright, Kategorie, Pruef-Kontakt, Preis, Laender
     python3 werkzeug/asc.py --einreichen
     python3 werkzeug/asc.py --aufraeumen     # festhaengende Einreichung zurueckziehen
@@ -534,7 +535,7 @@ def setze_preis(tok, aid):
 
 
 def setze_verfuegbarkeit(tok, aid):
-    """In allen Laendern, auch in kuenftigen."""
+    """In allen Laendern ausser China (siehe ohne_china), auch in kuenftigen."""
     da = api(tok, f'apps/{aid}/appAvailabilityV2', fatal=False)
     if da.get('data'):
         print('  Verfuegbarkeit steht schon')
@@ -543,7 +544,7 @@ def setze_verfuegbarkeit(tok, aid):
     url = 'territories?limit=200'
     while url:
         res = api(tok, url)
-        laender += [t['id'] for t in res.get('data', [])]
+        laender += [t['id'] for t in res.get('data', []) if t['id'] != 'CHN']
         url = (res.get('links') or {}).get('next')
     print(f'  Verfuegbarkeit -> alle {len(laender)} Laender')
     if TROCKEN:
@@ -559,6 +560,34 @@ def setze_verfuegbarkeit(tok, aid):
                       'relationships': {'territory': {'data': {'type': 'territories', 'id': t}}}}
                      for t in laender]}, fatal=False)
     print(f'    FEHLER: {fehler_text(res)}' if res.get('_fehler') else '    ok')
+
+
+def ohne_china(tok):
+    """China (Festland) abwaehlen. Seit 11/2026 verlangt Apple fuer neue Apps in China zwei Formulare
+    (KI-Inhalte, Sicherheitspruefung), die es nur im Browser gibt; ohne sie scheitert --einreichen mit
+    NEW_APP_SUBMISSION_BLOCK. Batak braucht China nicht (dort waere auch eine ICP-Nummer Pflicht)."""
+    aid = app_id(tok)
+    da = api(tok, f'apps/{aid}/appAvailabilityV2')
+    url = f'{V2}/appAvailabilities/{da["data"]["id"]}/territoryAvailabilities?include=territory&limit=200'
+    while url:
+        res = api(tok, url)
+        for t in res.get('data', []):
+            land = t['relationships']['territory']['data']['id']
+            if land != 'CHN':
+                continue
+            if not t['attributes'].get('available'):
+                print('  China ist schon abgewaehlt')
+                return
+            print('  China -> nicht verfuegbar')
+            if TROCKEN:
+                return
+            r = api(tok, f'territoryAvailabilities/{t["id"]}', 'PATCH', {
+                'data': {'type': 'territoryAvailabilities', 'id': t['id'],
+                         'attributes': {'available': False}}}, fatal=False)
+            print(f'    FEHLER: {fehler_text(r)}' if r.get('_fehler') else '    ok')
+            return
+        url = (res.get('links') or {}).get('next')
+    print('  China nicht in der Liste gefunden')
 
 
 def vervollstaendigen(tok):
@@ -675,7 +704,7 @@ def main():
     global TROCKEN
     p = argparse.ArgumentParser()
     for name in ('status', 'texte', 'screenshots', 'exportfrage', 'inhaberrechte',
-                 'alter-setzen', 'vervollstaendigen', 'einreichen', 'aufraeumen'):
+                 'alter-setzen', 'vervollstaendigen', 'einreichen', 'aufraeumen', 'ohne-china'):
         p.add_argument(f'--{name}', action='store_true')
     p.add_argument('--build', metavar='NUMMER')
     p.add_argument('--version-anlegen', metavar='VERSION')
@@ -687,6 +716,8 @@ def main():
     tok = token()
     if a.status:
         zeige_status(tok)
+    if a.ohne_china:
+        ohne_china(tok)
     if a.version_anlegen:
         version_anlegen(tok, a.version_anlegen)
     if a.texte:

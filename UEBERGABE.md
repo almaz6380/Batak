@@ -139,7 +139,11 @@ User: „Mach du das! Bei meiner Planetenapp hast du das auch alles gemacht!!“
   kahvehanebatak). Per API gesetzt: Texte en-US/de-DE/tr, je 6 Bilder (6,9″), Altersfreigabe (inkl. neu
   `datingAndRelationships`/`sharedLocation` = False), Copyright, Kategorie Karten, Prüf-Kontakt, kostenlos, 175 Länder.
   iPhone-Bau über anigosha: Build 102 hochgeladen, VALID, der Version 1.0.0 zugewiesen; Exportfrage und
-  Inhaberrechte gesetzt. Offen beim User: App-Datenschutz; danach `asc.py --einreichen`.
+  Inhaberrechte gesetzt. User hat App-Datenschutz ausgefüllt.
+- **Eingereicht (9.12. abends):** Google: User hat App-Inhalte ausgefüllt und den Produktions-Entwurf (versionCode 3)
+  zur Überprüfung gesendet. Apple: erster `--einreichen` scheiterte an `NEW_APP_SUBMISSION_BLOCK` – seit 11/2026 zwei
+  Pflichtformulare für China (KI-Inhalte, Sicherheitsprüfung), nur im Browser. Lösung: `asc.py --ohne-china` (China
+  abgewählt; `setze_verfuegbarkeit` lässt CHN künftig weg), danach eingereicht → WAITING_FOR_REVIEW.
 - **Weitere Sprachen (9.12.):** Store-Texte und Fotos zusätzlich für ar, fa, fr, es, it, nl, pl, ru
   (`store/texte/<l>.json`, `store/play/<l>/`, `store/ios/<l>/`; Fotos mit `werkzeug/store-fotos.js <ziel> <sprachen>
   play,ios69`). Play: ar, fa, fr-FR, es-ES, it-IT, nl-NL, pl-PL, ru-RU. Apple: ar-SA, fr-FR, es-ES, it, nl-NL, pl, ru
