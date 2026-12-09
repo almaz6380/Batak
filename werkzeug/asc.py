@@ -387,6 +387,8 @@ def alter_setzen(tok):
     attr = ar['data']['attributes']
     setzen = {k: 'NONE' for k in ALTER_STUFEN if k in attr and attr[k] is None}
     setzen.update({k: False for k in ALTER_NEIN if k in attr and attr[k] is None})
+    # Neu 2026, Batak: keine Partnersuche, kein Standort-Teilen (am 9.12. per API als False angenommen).
+    setzen.update({k: False for k in ('datingAndRelationships', 'sharedLocation') if k in attr and attr[k] is None})
     # ⚠ Batak zeigt Werbung (AdMob, App-Start und Belohnungsvideo): diese Frage ist ein Ja.
     if 'advertising' in attr and attr['advertising'] is None:
         setzen['advertising'] = True

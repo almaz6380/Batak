@@ -135,6 +135,10 @@ User: „Mach du das! Bei meiner Planetenapp hast du das auch alles gemacht!!“
   (Hinweise in 3 Sprachen), Datensicherheit per `datensicherheit.py --setzen` (Google hat sie angenommen).
   Offen beim User: App-Inhalte (Anzeigen, Werbe-ID, Zielgruppe, Einstufung, Kategorie, Länder), dann senden.
   Achtung: `--dry-run` wirkte bei `--aab`/`--promote` nicht (behoben 9.12.); der Entwurf blieb dabei unverändert.
+- **Apple (9.12.):** User hat die App angelegt (id 6845198319, Name „Batak - The Game“, Primärsprache Englisch, SKU
+  kahvehanebatak). Per API gesetzt: Texte en-US/de-DE/tr, je 6 Bilder (6,9″), Altersfreigabe (inkl. neu
+  `datingAndRelationships`/`sharedLocation` = False), Copyright, Kategorie Karten, Prüf-Kontakt, kostenlos, 175 Länder.
+  iPhone-Bau mit Upload über anigosha angestoßen. Offen beim User: App-Datenschutz.
 
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):
