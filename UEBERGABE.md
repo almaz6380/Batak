@@ -138,7 +138,12 @@ User: „Mach du das! Bei meiner Planetenapp hast du das auch alles gemacht!!“
 - **Apple (9.12.):** User hat die App angelegt (id 6845198319, Name „Batak - The Game“, Primärsprache Englisch, SKU
   kahvehanebatak). Per API gesetzt: Texte en-US/de-DE/tr, je 6 Bilder (6,9″), Altersfreigabe (inkl. neu
   `datingAndRelationships`/`sharedLocation` = False), Copyright, Kategorie Karten, Prüf-Kontakt, kostenlos, 175 Länder.
-  iPhone-Bau mit Upload über anigosha angestoßen. Offen beim User: App-Datenschutz.
+  iPhone-Bau über anigosha: Build 102 hochgeladen, VALID, der Version 1.0.0 zugewiesen; Exportfrage und
+  Inhaberrechte gesetzt. Offen beim User: App-Datenschutz; danach `asc.py --einreichen`.
+- **Weitere Sprachen (9.12.):** Store-Texte und Fotos zusätzlich für ar, fa, fr, es, it, nl, pl, ru
+  (`store/texte/<l>.json`, `store/play/<l>/`, `store/ios/<l>/`; Fotos mit `werkzeug/store-fotos.js <ziel> <sprachen>
+  play,ios69`). Play: ar, fa, fr-FR, es-ES, it-IT, nl-NL, pl-PL, ru-RU. Apple: ar-SA, fr-FR, es-ES, it, nl-NL, pl, ru
+  (Apple hat kein Persisch). Kurdisch gibt es in keinem der beiden Stores als Eintragssprache.
 
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):
