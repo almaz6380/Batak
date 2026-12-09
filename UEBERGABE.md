@@ -108,6 +108,8 @@ User: „Wieso richtest du sie nicht selbst ein wie bei meiner Planetenapp?“ �
 Auf Wunsch des Users: **„Batak – Das Spiel“** (de), **„Batak – The Game“** (en), **„Batak – Kahvehane“** (tr).
 Im App Store geprüft: frei („Batak Royale“, „Batak: Kart Oyunu“, „Batak - Kartenspiel“ sind fremde Apps). Auf dem
 Handy-Bildschirm bleibt „Batak“, das Logo in App und Bildern bleibt „Kahvehane Batak“.
+- **Play-Standardsprache: Englisch (en-US)** (Wunsch des Users, wie bei planeten). `play-upload.py --details` setzt
+  `defaultLanguage` en-US; `--notes-texte` setzt die Versionshinweise in de-DE/en-US/tr-TR. Apple: Primärsprache Deutsch.
 
 ## Stores: alles selbst, ohne Token (9.12.2026)
 User: „Mach du das! Bei meiner Planetenapp hast du das auch alles gemacht!!“
