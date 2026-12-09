@@ -101,7 +101,7 @@ User: „Wieso richtest du sie nicht selbst ein wie bei meiner Planetenapp?“ �
   App Store Connect existiert. Ohne Secrets weiter nur Probebau.
 - Bundle-ID `com.kahvehanebatak.app` ist bei Apple registriert (8.12., über die API).
 - **Nicht über die API möglich (User):** App in App Store Connect anlegen; App-Datenschutz (Apple); App in der Play
-  Console anlegen und das **erste** AAB dort hochladen (vorher kennt Google das Paket nicht: 404); App-Inhalte (Play);
+  Console anlegen (vorher kennt Google das Paket nicht: 404); App-Inhalte (Play);
   der erste Roll-out (Google nimmt für eine nie veröffentlichte App nur Entwürfe an).
 
 ## Stores: alles selbst, ohne Token (9.12.2026)
@@ -117,8 +117,13 @@ User: „Mach du das! Bei meiner Planetenapp hast du das auch alles gemacht!!“
   (`store/play/datensicherheit-vorlage.csv`, aus dem Fastlane-Plugin google_data_safety 0.3.0) und schickt sie an
   `applications/{pkg}/dataSafety`. Noch nicht gegen Google gelaufen (Paket existiert noch nicht).
 - Geprüft: `POST /v1/apps` → 403 „does not allow CREATE“ – die App bei Apple legt der User an.
-- **Bleibt beim User:** Apple: App anlegen, App-Datenschutz. Google: App anlegen, erstes AAB hochladen + speichern,
-  ggf. Dienstkonto freischalten, App-Inhalte (Anzeigen, Werbe-ID, Zielgruppe, Einstufung), am Ende „Senden“.
+- **Bleibt beim User:** Apple: App anlegen, App-Datenschutz. Google: App anlegen, App-Inhalte (Anzeigen, Werbe-ID,
+  Zielgruppe, Einstufung, Kategorie, Länder), am Ende „Zur Überprüfung senden“.
+- **Google wie bei planeten (geprüft im planeten-Zweig `claude/app`):** Dort hat Claude das **erste** AAB per API als
+  Entwurf hochgeladen (`--entwurf`), Sprachen per PUT angelegt, Texte und Bilder gesetzt. Das Dienstkonto ist
+  **Kontoadministrator** – keine Freischaltung je App nötig. Darum lädt bei Batak ebenfalls Claude das AAB hoch
+  (`play-upload.py --aab … --track production --complete --entwurf`), sobald der User „Play angelegt“ meldet.
+  Stand 9.12.: Paket noch `NOT_FOUND`.
 
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):
