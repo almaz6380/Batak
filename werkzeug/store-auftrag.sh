@@ -6,6 +6,7 @@
 #   play details [trocken]      Kontakt-E-Mail, Website, Standardsprache
 #   play texte [trocken]        Titel, Kurz- und Langtext je Sprache (store/texte/*.json)
 #   play bilder [trocken]       Screenshots (store/play/<code>), Symbol, Vorstellungsgrafik
+#   play datensicherheit        Formular „Datensicherheit“ (werkzeug/datensicherheit.py)
 #   play aab [trocken]          app-release.aab aus dem Zweig play-aab als Entwurf in „Produktion“
 #   play produktion <VC>        versionCode <VC> an alle ausrollen (erst nach der 1. Veröffentlichung)
 #   ios status | profil
@@ -48,6 +49,7 @@ play() {
                python3 werkzeug/play-upload.py --icon store/icon/icon-512.png --lang "$LC" "${T[@]}" || return 1
                python3 werkzeug/play-upload.py --feature store/play/feature.png --lang "$LC" "${T[@]}" || return 1
              done < <(paare) ;;
+    datensicherheit) if [ ${#T[@]} -gt 0 ]; then python3 werkzeug/datensicherheit.py; else python3 werkzeug/datensicherheit.py --setzen; fi ;;
     aab)     git fetch -q --depth 1 origin play-aab || { echo "FEHLER: Zweig play-aab fehlt."; return 1; }
              git show FETCH_HEAD:app-release.aab > "$TMP/app-release.aab" || return 1
              git show FETCH_HEAD:info.txt 2>/dev/null || true

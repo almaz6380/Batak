@@ -104,6 +104,22 @@ User: „Wieso richtest du sie nicht selbst ein wie bei meiner Planetenapp?“ �
   Console anlegen und das **erste** AAB dort hochladen (vorher kennt Google das Paket nicht: 404); App-Inhalte (Play);
   der erste Roll-out (Google nimmt für eine nie veröffentlichte App nur Entwürfe an).
 
+## Stores: alles selbst, ohne Token (9.12.2026)
+User: „Mach du das! Bei meiner Planetenapp hast du das auch alles gemacht!!“
+- **iPhone baut jetzt in anigosha:** Workflow `anigosha/.github/workflows/batak-ios.yml` („Batak iPhone“), Start per
+  Push von `anigosha/batak-bau.txt`. Checkt Batak (öffentlich) aus, signiert mit dem Zertifikat aus den anigosha-Secrets
+  (bleibt dort), Profil „Batak AppStore“ (angelegt 9.12., gültig bis 6/2027), Build-Nummer 100 + Laufnummer, lädt mit
+  `altool` hoch, sobald die App in App Store Connect existiert. Protokoll: anigosha-Zweig `batak-ios-protokoll`.
+  Lauf 1 (9.12.): ARCHIVE + EXPORT SUCCEEDED, kein Upload (App fehlt noch). `schluessel-nach-batak.yml` ist damit unnötig.
+- **APIs direkt aus der Sitzung** (Umgebungsvariablen `ASC_KEY_*`, `PLAY_SERVICE_ACCOUNT_JSON`): `werkzeug/asc.py`,
+  `werkzeug/play-upload.py` (Play-Schlüssel als Datei über `PLAY_KEY=…`; `ASC_KEY_P8` ist base64 → vorher dekodieren).
+- **Datensicherheit (Play) per API:** `werkzeug/datensicherheit.py` füllt Googles CSV-Vorlage
+  (`store/play/datensicherheit-vorlage.csv`, aus dem Fastlane-Plugin google_data_safety 0.3.0) und schickt sie an
+  `applications/{pkg}/dataSafety`. Noch nicht gegen Google gelaufen (Paket existiert noch nicht).
+- Geprüft: `POST /v1/apps` → 403 „does not allow CREATE“ – die App bei Apple legt der User an.
+- **Bleibt beim User:** Apple: App anlegen, App-Datenschutz. Google: App anlegen, erstes AAB hochladen + speichern,
+  ggf. Dienstkonto freischalten, App-Inhalte (Anzeigen, Werbe-ID, Zielgruppe, Einstufung), am Ende „Senden“.
+
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):
 - Regeln, Wertung, Bieten, Wiederholbarkeit, Bot-Wissen: `sim.test.js` grün.
