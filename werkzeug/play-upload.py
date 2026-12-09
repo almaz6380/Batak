@@ -424,6 +424,13 @@ def main():
     if a.feature:
         return lade_einzelbild(tok, a.feature, a.lang, 'featureGraphic', a.dry_run)
 
+    if a.dry_run:
+        # Am 9.12.2026 lief --aab trotz --dry-run echt durch (diese Abfrage fehlte).
+        ziel = a.aab or f'versionCode {a.promote}'
+        print(f'--dry-run: würde {ziel} in {a.track} setzen'
+              + (' (Entwurf)' if a.entwurf else '') + ' – nichts hochgeladen.')
+        return
+
     eid = call(tok, 'POST', f'{API}/applications/{PKG}/edits')['id']
     print(f'Edit {eid} geöffnet')
 

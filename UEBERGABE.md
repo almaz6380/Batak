@@ -130,7 +130,11 @@ User: „Mach du das! Bei meiner Planetenapp hast du das auch alles gemacht!!“
   Entwurf hochgeladen (`--entwurf`), Sprachen per PUT angelegt, Texte und Bilder gesetzt. Das Dienstkonto ist
   **Kontoadministrator** – keine Freischaltung je App nötig. Darum lädt bei Batak ebenfalls Claude das AAB hoch
   (`play-upload.py --aab … --track production --complete --entwurf`), sobald der User „Play angelegt“ meldet.
-  Stand 9.12.: Paket noch `NOT_FOUND`.
+  **Erledigt 9.12. (per API):** Details (Kontakt, Website, Standardsprache en-US), Texte en-US/de-DE/tr-TR,
+  je Sprache 6 Bildschirmfotos + Symbol + Vorstellungsgrafik, AAB versionCode 3 als **Entwurf** in Produktion
+  (Hinweise in 3 Sprachen), Datensicherheit per `datensicherheit.py --setzen` (Google hat sie angenommen).
+  Offen beim User: App-Inhalte (Anzeigen, Werbe-ID, Zielgruppe, Einstufung, Kategorie, Länder), dann senden.
+  Achtung: `--dry-run` wirkte bei `--aab`/`--promote` nicht (behoben 9.12.); der Entwurf blieb dabei unverändert.
 
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):
