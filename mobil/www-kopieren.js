@@ -5,7 +5,7 @@ const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, ".."), ZIEL = path.join(__dirname, "www");
 const W = JSON.parse(fs.readFileSync(path.join(__dirname, "werbung.json"), "utf8"));
 fs.rmSync(ZIEL, { recursive: true, force: true });
-for (const d of ["index.html", "manifest.webmanifest", "datenschutz.html", "icons", "bilder"])
+for (const d of ["index.html", "manifest.webmanifest", "datenschutz.html", "impressum.html", "icons", "bilder"])
   fs.cpSync(path.join(ROOT, d), path.join(ZIEL, d), { recursive: true });
 fs.copyFileSync(require.resolve("@capacitor/core/dist/capacitor.js"), path.join(ZIEL, "capacitor.js"));
 fs.writeFileSync(path.join(ZIEL, "werbung.js"), "window.WERBUNG = " + JSON.stringify({ test: !!W.test, android: { appStart: W.android.appStart, praemie: W.android.praemie }, ios: { appStart: W.ios.appStart, praemie: W.ios.praemie } }) + ";\n");

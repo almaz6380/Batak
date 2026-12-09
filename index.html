@@ -328,7 +328,7 @@ table.tafel td.n { text-align: start; }
     <div class="codeZeile"><input type="text" id="codeFeld" inputmode="numeric" maxlength="4" data-tp="codePlatzhalter"><button class="zweit" id="joinKnopf" data-t="beitreten"></button></div>
     <div class="status" id="onlineStatus"></div>
     <button class="zweit" id="onlineZurueck" data-t="zurueck"></button>
-    <div class="kleinLinks"><a href="datenschutz.html" target="_blank" rel="noopener" data-t="datenschutz"></a> · <button id="profilLoeschen" data-t="profilLoeschen"></button></div>
+    <div class="kleinLinks"><a href="datenschutz.html" target="_blank" rel="noopener" data-t="datenschutz"></a> · <a href="impressum.html" target="_blank" rel="noopener" data-t="impressum"></a> · <button id="profilLoeschen" data-t="profilLoeschen"></button></div>
   </div>
   <div class="voll hidden" id="lobbyPanel"></div>
   <div class="hidden" id="einladung"></div>
@@ -359,6 +359,7 @@ table.tafel td.n { text-align: start; }
       <li data-th="besonders4"></li>
     </ul>
     <button class="gross" id="regelZurueck" data-t="verstanden"></button>
+    <div class="kleinLinks"><a href="datenschutz.html" target="_blank" rel="noopener" data-t="datenschutz"></a> · <a href="impressum.html" target="_blank" rel="noopener" data-t="impressum"></a></div>
   </div>
 </div>
 <script>
@@ -1012,6 +1013,8 @@ de: {
   nameVerboten: "Dieser Name ist nicht erlaubt.",
   keinServer: "Keine Verbindung zum Online-Server.",
   datenschutz: "Datenschutz",
+  impressum: "Impressum",
+  zuViel: "Zu viele Versuche. Bitte später noch einmal.",
   profilLoeschen: "Online-Profil löschen",
   werbeEinstellungen: "Werbe-Einstellungen",
   loeschenFrage: "Online-Profil, Freundescode und Freunde wirklich löschen?",
@@ -1333,6 +1336,8 @@ tr: {
   nameVerboten: "Bu isme izin verilmiyor.",
   keinServer: "Çevrimiçi sunucuya bağlanılamadı.",
   datenschutz: "Gizlilik",
+  impressum: "Künye",
+  zuViel: "Çok fazla deneme. Lütfen daha sonra tekrar dene.",
   profilLoeschen: "Çevrimiçi profili sil",
   werbeEinstellungen: "Reklam ayarları",
   loeschenFrage: "Çevrimiçi profil, arkadaşlık kodu ve arkadaşlar gerçekten silinsin mi?",
@@ -1654,6 +1659,8 @@ en: {
   nameVerboten: "That name isn't allowed.",
   keinServer: "Can't reach the online server.",
   datenschutz: "Privacy",
+  impressum: "Imprint",
+  zuViel: "Too many attempts. Please try again later.",
   profilLoeschen: "Delete online profile",
   werbeEinstellungen: "Ad settings",
   loeschenFrage: "Really delete your online profile, friend code and friends?",
@@ -1975,6 +1982,8 @@ ar: {
   nameVerboten: "هذا الاسم غير مسموح.",
   keinServer: "لا يوجد اتصال بخادم اللعب.",
   datenschutz: "الخصوصية",
+  impressum: "بيانات الناشر",
+  zuViel: "محاولات كثيرة جدًا. حاول مرة أخرى لاحقًا.",
   profilLoeschen: "حذف الملف الشخصي",
   werbeEinstellungen: "إعدادات الإعلانات",
   loeschenFrage: "هل تريد حقًا حذف ملفك الشخصي ورمز الصداقة والأصدقاء؟",
@@ -2296,6 +2305,8 @@ fa: {
   nameVerboten: "این نام مجاز نیست.",
   keinServer: "اتصال به سرور آنلاین برقرار نیست.",
   datenschutz: "حریم خصوصی",
+  impressum: "اطلاعات ناشر",
+  zuViel: "تلاش‌ها خیلی زیاد شد. لطفاً بعداً دوباره امتحان کن.",
   profilLoeschen: "حذف پروفایل آنلاین",
   werbeEinstellungen: "تنظیمات تبلیغات",
   loeschenFrage: "پروفایل آنلاین، کد دوستی و دوستانت واقعاً حذف شوند؟",
@@ -2617,6 +2628,8 @@ ku: {
   nameVerboten: "Ev nav qedexe ye.",
   keinServer: "Girêdana bi servera serhêl re tune.",
   datenschutz: "Nepenî",
+  impressum: "Nasname",
+  zuViel: "Gelek ceribandin. Ji kerema xwe paşê dîsa biceribîne.",
   profilLoeschen: "Profîla serhêl jê bibe",
   werbeEinstellungen: "Mîhengên reklaman",
   loeschenFrage: "Bi rastî profîla serhêl, koda hevaltiyê û heval jê bibin?",
@@ -2938,6 +2951,8 @@ fr: {
   nameVerboten: "Ce nom n'est pas autorisé.",
   keinServer: "Pas de connexion au serveur en ligne.",
   datenschutz: "Confidentialité",
+  impressum: "Mentions légales",
+  zuViel: "Trop de tentatives. Réessaie plus tard.",
   profilLoeschen: "Supprimer le profil en ligne",
   werbeEinstellungen: "Paramètres des annonces",
   loeschenFrage: "Supprimer vraiment ton profil en ligne, ton code ami et tes amis ?",
@@ -3259,6 +3274,8 @@ es: {
   nameVerboten: "Este nombre no está permitido.",
   keinServer: "Sin conexión con el servidor online.",
   datenschutz: "Privacidad",
+  impressum: "Aviso legal",
+  zuViel: "Demasiados intentos. Inténtalo más tarde.",
   profilLoeschen: "Borrar perfil online",
   werbeEinstellungen: "Ajustes de anuncios",
   loeschenFrage: "¿Seguro que quieres borrar tu perfil online, tu código de amigo y tus amigos?",
@@ -3580,6 +3597,8 @@ it: {
   nameVerboten: "Questo nome non è consentito.",
   keinServer: "Nessuna connessione al server online.",
   datenschutz: "Privacy",
+  impressum: "Note legali",
+  zuViel: "Troppi tentativi. Riprova più tardi.",
   profilLoeschen: "Elimina profilo online",
   werbeEinstellungen: "Impostazioni annunci",
   loeschenFrage: "Vuoi davvero eliminare profilo online, codice amico e amici?",
@@ -3901,6 +3920,8 @@ nl: {
   nameVerboten: "Deze naam is niet toegestaan.",
   keinServer: "Geen verbinding met de onlineserver.",
   datenschutz: "Privacy",
+  impressum: "Colofon",
+  zuViel: "Te veel pogingen. Probeer het later nog eens.",
   profilLoeschen: "Onlineprofiel verwijderen",
   werbeEinstellungen: "Advertentie-instellingen",
   loeschenFrage: "Onlineprofiel, vriendencode en vrienden echt verwijderen?",
@@ -4222,6 +4243,8 @@ pl: {
   nameVerboten: "Ta nazwa jest niedozwolona.",
   keinServer: "Brak połączenia z serwerem online.",
   datenschutz: "Prywatność",
+  impressum: "Nota prawna",
+  zuViel: "Zbyt wiele prób. Spróbuj później.",
   profilLoeschen: "Usuń profil online",
   werbeEinstellungen: "Ustawienia reklam",
   loeschenFrage: "Na pewno usunąć profil online, kod znajomego i znajomych?",
@@ -4543,6 +4566,8 @@ ru: {
   nameVerboten: "Это имя запрещено.",
   keinServer: "Нет связи с онлайн-сервером.",
   datenschutz: "Конфиденциальность",
+  impressum: "Выходные данные",
+  zuViel: "Слишком много попыток. Попробуй позже.",
   profilLoeschen: "Удалить онлайн-профиль",
   werbeEinstellungen: "Настройки рекламы",
   loeschenFrage: "Точно удалить онлайн-профиль, код друга и друзей?",
@@ -5740,6 +5765,7 @@ function zVerbinden() {
       let p = await zRoh({ k: "neu", name: einst.name || "Batak " + (1000 + ((Math.random() * 9000) | 0)) });
       if (p.f === "name") p = await zRoh({ k: "neu", name: "Batak " + (1000 + ((Math.random() * 9000) | 0)) });
       if (p.k === "profil") zProfil(p);
+      else if (p.f === "zuviel") hinweis(t("zuViel"), 3000);
     }
     Z.bereit = !!Z.profil && ws.readyState === 1; Z.versucht = true;
     if (Z.bereit) {
@@ -5865,7 +5891,7 @@ function teileCode() {
 async function zSperre(art, id, name) {
   if (!id) return;
   const a = await zFrag(art === "blockieren" ? { k: "blockieren", id } : { k: "melden", id, grund: "name" });
-  if (a.k !== "ok") return hinweis(t("keinServer"), 2000);
+  if (a.k !== "ok") return hinweis(t(a.f === "zuviel" ? "zuViel" : "keinServer"), 2500);
   hinweis(t(art === "blockieren" ? "blockiertOk" : "gemeldetOk", { name: name || "" }), 2500);
   Z.offenId = null; zeichneOnline();
 }

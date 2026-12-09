@@ -6,7 +6,7 @@ const fs = require("fs"), path = require("path");
 const wurzel = path.join(__dirname, "..");
 const TYP = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".webmanifest": "application/manifest+json",
   ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".txt": "text/plain; charset=utf-8" };
-const dateien = ["index.html", "sw.js", "manifest.webmanifest", "datenschutz.html", "app-ads.txt"];
+const dateien = ["index.html", "sw.js", "manifest.webmanifest", "datenschutz.html", "impressum.html", "app-ads.txt"];
 for (const d of ["icons", "bilder"]) (function lauf(o) {
   for (const f of fs.readdirSync(path.join(wurzel, o))) { const p = o + "/" + f; fs.statSync(path.join(wurzel, p)).isDirectory() ? lauf(p) : dateien.push(p); }
 })(d);

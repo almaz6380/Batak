@@ -57,8 +57,9 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 | `tests/ui.test.js` | Simuliertes iPhone: Menü, Bieten, Koz, Antippen, Trainer, Rückblick, alle Spielarten, Tages-Blatt, Offline, jede Sprache, Handy-Sprache |
 | `tests/online.test.js` | Gastgeber + 2 Gäste (einer auf Türkisch) + 1 Computer; `local` (ohne Internet) oder `server` (lokaler Worker auf 8787) |
 | `tests/freunde.test.js` | Freunde per Code, Einladen, „spielt gerade“, Schnelles Spiel mit Fremden, Blockieren/Melden, Namen-Filter, `?freund=`, Profil löschen (lokaler Worker) |
-| `datenschutz.html` | Datenschutzerklärung de + en (Link in App und Stores) |
-| `server/` | Cloudflare-Worker `kahvebatak`: Durable Objects `Tisch` (Vermittler Gastgeber ↔ Gäste) und `Zentrale` (Profile, Freunde, Einladungen, Schnelles Spiel, Blockieren, Melden, Löschen; SQLite). Liefert auch die App aus (`src/app.gen.js`, erzeugt von `werkzeug/app-in-worker.js`). Test: `server/test.js` |
+| `datenschutz.html` | Datenschutzerklärung de + en (Link in App und Stores): Verantwortlicher, Drittland (Cloudflare, Google), Fristen, Rechte, Beschwerde bei der DSB |
+| `impressum.html` | Impressum nach § 5 ECG de + en (Angaben wie WELLbooked, E-Mail 63almaz80@gmail.com); verlinkt im Regeln-Fenster, unter „Mit Freunden“ und in der Datenschutzerklärung |
+| `server/` | Cloudflare-Worker `kahvebatak`: Durable Objects `Tisch` (Vermittler Gastgeber ↔ Gäste) und `Zentrale` (Profile, Freunde, Einladungen, Schnelles Spiel, Blockieren, Melden, Löschen; SQLite; Methode `aufraeumen()` für den Cron). Liefert auch die App aus (`src/app.gen.js`, erzeugt von `werkzeug/app-in-worker.js`). Test: `server/test.js` |
 | `pages/` | Cloudflare-Pages-Projekt `kahvehane-batak`: `_worker.js` reicht alles an den Worker weiter (`assetlinks.json` stammt von der alten TWA-App, ungenutzt) |
 | `werkzeug/pages-deploy.sh` | Worker + Pages veröffentlichen (Uploads von Dateien scheitern am Proxy, darum steckt die App im Worker) |
 | `werkzeug/store-fotos.js` | Store-Bildschirmfotos (Play, iPhone 6,9″/6,5″; de/en/tr) |
@@ -69,6 +70,22 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 | `tests/werbung.test.js` | Nachgebautes Capacitor/AdMob: Einwilligung → (iPhone: Tracking-Frage) → Start → Video vorladen, App-Start-Werbung (4-Std.-Regeln), Trainer-Grenze + Belohnung, Werbe-Einstellungen, Zurück-Taste, Browser ohne Werbung |
 | `android/` | Alte TWA-App (Bubblewrap) – ersetzt durch `mobil/android`, ungenutzt |
 | `tests/screenshots/` | Bilder aus den Tests – nach Änderungen an der Oberfläche ansehen |
+
+## Datenschutz (seit 09.12.2026)
+- **Claude liest keine Profile, Meldungen oder Spielernamen aus der Produktion** (keine Abfragen an die Zentrale,
+  keine Auswertung echter Daten). Geprüft wird nur lokal gegen `wrangler dev`.
+- **Cron** (`server/wrangler.toml` `[triggers]`, täglich 03:17 UTC) → `scheduled()` → `Zentrale.aufraeumen()`:
+  löscht Profile ohne Anmeldung seit 12 Monaten (`gesehen`, gerade verbundene bleiben) samt Freundschaften,
+  Blockierungen und Meldungen von und über sie, und alle Meldungen älter als 180 Tage. Fristen stehen als
+  `PROFIL_INAKTIV`/`MELDUNG_FRIST` oben in `server/src/index.js` und müssen zu `datenschutz.html` passen.
+  Lokal testen: `npx wrangler dev --port 8787 --test-scheduled`, dann `curl "localhost:8787/__scheduled?cron=17+3+*+*+*"`.
+- **Profil löschen** entfernt auch Meldungen *über* das Profil (`entferne()`).
+- **Limits**: höchstens 5 neue Profile pro Stunde je IP (nur Prüfsumme der IP an der Verbindung, Zähler im
+  Arbeitsspeicher, nie in SQLite; lokal 127.0.0.1 ausgenommen) und 20 Meldungen pro Tag je Profil (aus der
+  Tabelle `meldung` gezählt). Antwort `{ k: "fehler", f: "zuviel" }`, Text `zuViel`.
+- Werbung: Gerätezugriff nur mit Einwilligung (§ 165 Abs. 3 TKG 2021), ohne Einwilligung nur Googles „Limited Ads“.
+- Neue Datenflüsse immer in `datenschutz.html` (de + en) nachtragen, Store-Formulare (Datensicherheit,
+  App-Datenschutz) prüfen.
 
 ## Aufbau von `index.html`
 | Baustein | Aufgabe |
@@ -120,6 +137,7 @@ rund 80 %. Eşli, Team Stufe 5 gegen Team Stufe 2: +1,8. **Ob die Stufen für Me
   node werkzeug/app-in-worker.js
   (cd server && npm install && npx wrangler dev --port 8787) &
   node server/test.js http://localhost:8787
+  curl "localhost:8787/__scheduled?cron=17+3+*+*+*"   # Cron (nur mit wrangler dev --test-scheduled)
   node tests/online.test.js server
   node tests/freunde.test.js
   ```
