@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""App Store Connect ueber die API steuern — Fassung fuer Batak – Kahvehane (aus almaz6380/planeten, 08.12.2026).
+"""App Store Connect ueber die API steuern — Fassung fuer Batak – Das Spiel (aus almaz6380/planeten, 08.12.2026).
 
 Kopie von planeten scripts/asc.py (dort aus anigosha, am echten Endpunkt erprobt):
 Token, Upload, Bildtausch, Einreichen. Ohne Kaeufe. Texte aus store/texte/*.json,
@@ -413,7 +413,7 @@ def alter_setzen(tok):
 # geklickt werden.
 COPYRIGHT = '2026 Kahvehane Batak'
 KATEGORIE, UNTERKATEGORIE = 'GAMES', 'GAMES_CARD'
-PRUEF_NOTIZ = ('Batak – Kahvehane is the Turkish trick-taking card game Batak (variants Ihaleli, '
+PRUEF_NOTIZ = ('Batak – The Game is the Turkish trick-taking card game Batak (variants Ihaleli, '
                'Esli 2-vs-2, Koz Maca). No login and no demo account needed. Tap the start screen, then '
                '"Play" to play offline against computer players with five difficulty levels. Online: '
                '"Play with friends" creates a profile with only a chosen name (no e-mail); friends are '

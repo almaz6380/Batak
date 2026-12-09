@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Das App-Store-Profil fuer Batak – Kahvehane ueber die App-Store-Connect-API holen (03.10.2026).
+"""Das App-Store-Profil fuer Batak – Das Spiel ueber die App-Store-Connect-API holen (03.10.2026).
 
     python3 werkzeug/profil-holen.py "Batak AppStore" ziel.mobileprovision [SERIENNUMMER]
 

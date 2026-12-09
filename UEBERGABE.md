@@ -104,6 +104,11 @@ User: „Wieso richtest du sie nicht selbst ein wie bei meiner Planetenapp?“ �
   Console anlegen (vorher kennt Google das Paket nicht: 404); App-Inhalte (Play);
   der erste Roll-out (Google nimmt für eine nie veröffentlichte App nur Entwürfe an).
 
+## Store-Name (9.12.2026)
+Auf Wunsch des Users: **„Batak – Das Spiel“** (de), **„Batak – The Game“** (en), **„Batak – Kahvehane“** (tr).
+Im App Store geprüft: frei („Batak Royale“, „Batak: Kart Oyunu“, „Batak - Kartenspiel“ sind fremde Apps). Auf dem
+Handy-Bildschirm bleibt „Batak“, das Logo in App und Bildern bleibt „Kahvehane Batak“.
+
 ## Stores: alles selbst, ohne Token (9.12.2026)
 User: „Mach du das! Bei meiner Planetenapp hast du das auch alles gemacht!!“
 - **iPhone baut jetzt in anigosha:** Workflow `anigosha/.github/workflows/batak-ios.yml` („Batak iPhone“), Start per

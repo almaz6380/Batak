@@ -4,7 +4,7 @@
 "use strict";
 const fs = require("fs"), crypto = require("crypto");
 const [datei, kid, iss] = process.argv.slice(2);
-const BUNDLE = "com.kahvehanebatak.app", NAME = "Batak – Kahvehane";
+const BUNDLE = "com.kahvehanebatak.app", NAME = "Batak – Das Spiel";
 const b64 = x => Buffer.from(typeof x === "string" ? x : JSON.stringify(x)).toString("base64url");
 function token() {
   const jetzt = Math.floor(Date.now() / 1000);
