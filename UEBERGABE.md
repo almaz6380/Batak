@@ -144,6 +144,8 @@ User: „Mach du das! Bei meiner Planetenapp hast du das auch alles gemacht!!“
   zur Überprüfung gesendet. Apple: erster `--einreichen` scheiterte an `NEW_APP_SUBMISSION_BLOCK` – seit 11/2026 zwei
   Pflichtformulare für China (KI-Inhalte, Sicherheitsprüfung), nur im Browser. Lösung: `asc.py --ohne-china` (China
   abgewählt; `setze_verfuegbarkeit` lässt CHN künftig weg), danach eingereicht → WAITING_FOR_REVIEW.
+- **Apple freigegeben (10.12.):** Version 1.0.0 `READY_FOR_SALE`, live im App Store:
+  https://apps.apple.com/de/app/batak-das-spiel/id6845198319. Google: Prüfung läuft noch (Store-Seite 404).
 - **Weitere Sprachen (9.12.):** Store-Texte und Fotos zusätzlich für ar, fa, fr, es, it, nl, pl, ru
   (`store/texte/<l>.json`, `store/play/<l>/`, `store/ios/<l>/`; Fotos mit `werkzeug/store-fotos.js <ziel> <sprachen>
   play,ios69`). Play: ar, fa, fr-FR, es-ES, it-IT, nl-NL, pl-PL, ru-RU. Apple: ar-SA, fr-FR, es-ES, it, nl-NL, pl, ru
