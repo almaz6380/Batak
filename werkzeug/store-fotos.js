@@ -1,11 +1,17 @@
-// Store-Bildschirmfotos: Google Play (1080×1920), iPhone 6,9″ (1320×2868), iPhone 6,5″ (1242×2688) in de/en/tr
+// Store-Bildschirmfotos: Google Play (1080×1920), iPhone 6,9″ (1320×2868), iPhone 6,5″ (1242×2688)
+// Sprachen: 3. Argument, z. B. "fr,es" (Standard de,en,tr); Größen: 4. Argument, z. B. "play,ios69" (Standard alle)
 const { chromium } = require("playwright");
 const ZIEL = (process.argv[2] || "store-bilder") + "/"; // Aufruf: node werkzeug/store-fotos.js <zielordner>  (App auf localhost:8766)
-const GROESSEN = { play: [360, 640], ios69: [440, 956], ios65: [414, 896] };
-const FREUNDE = { de: ["Mehmet", "Lena", "Hüseyin"], en: ["Mehmet", "Lena", "Sam"], tr: ["Mehmet", "Elif", "Hüseyin"] };
+const ALLE_GROESSEN = { play: [360, 640], ios69: [440, 956], ios65: [414, 896] };
+const GROESSEN = Object.fromEntries(Object.entries(ALLE_GROESSEN).filter(([g]) => !process.argv[4] || process.argv[4].split(",").includes(g)));
+const SPR = (process.argv[3] || "de,en,tr").split(",");
+const FREUNDE = { de: ["Mehmet", "Lena", "Hüseyin"], en: ["Mehmet", "Lena", "Sam"], tr: ["Mehmet", "Elif", "Hüseyin"],
+  ar: ["كريم", "ليلى", "عمر"], fa: ["رضا", "مریم", "علی"], ku: ["Azad", "Jîn", "Rojhat"], fr: ["Mehmet", "Camille", "Hugo"],
+  es: ["Mehmet", "Lucía", "Pablo"], it: ["Mehmet", "Giulia", "Marco"], nl: ["Mehmet", "Sanne", "Daan"], pl: ["Mehmet", "Zosia", "Kuba"],
+  ru: ["Мехмет", "Аня", "Дима"] };
 (async () => {
   const b = await chromium.launch();
-  for (const [g, [w, h]] of Object.entries(GROESSEN)) for (const l of ["de", "en", "tr"]) {
+  for (const [g, [w, h]] of Object.entries(GROESSEN)) for (const l of SPR) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
     const p = await ctx.newPage(); const U = "http://localhost:8766/?sprache=" + l;
     const foto = async n => { await p.waitForTimeout(400); await p.screenshot({ path: `${ZIEL}${g}-${l}-${n}.png` }); };

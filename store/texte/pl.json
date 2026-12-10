@@ -1,0 +1,23 @@
+{
+  "storeCodes": {
+    "play": [
+      "pl-PL"
+    ],
+    "appstore": [
+      "pl"
+    ]
+  },
+  "play": {
+    "title": "Batak – Gra",
+    "shortDescription": "İhaleli, Eşli, Koz Maça – Batak ze znajomymi, online lub z komputerem",
+    "fullDescription": "Batak – Gra: turecka gra w lewy przy stoliku w kawiarni.\n\nGraj w İhaleli Batak, Eşli Batak (2 na 2) lub Koz Maça – z komputerowymi rywalami z charakterem, ze znajomymi lub online z innymi graczami.\n\nTRYBY GRY\n• İhaleli Batak: licytuj, wybierz Koz (atu) i ugraj swój kontrakt\n• Eşli Batak: 2 na 2, partner siedzi naprzeciwko\n• Koz Maça: piki są zawsze Koz, bez licytacji\n\nONLINE\n• Ze znajomymi: do 4 telefonów przy jednym stole, przez kod lub zaproszenie\n• Lista znajomych: dodawaj znajomych kodem, zobacz, kto jest online, i zapraszaj ich od razu\n• Szybka gra: graj z innymi graczami, komputer zajmuje wolne miejsca\n• Blokowanie i zgłaszanie graczy, bez wolnego czatu\n\nPOSTACIE Z KAWIARNI\nHüsnü Amca, Nermin Hoca, Rıza Dede, Emre, Selin i Kemal Usta – każdy licytuje po swojemu i komentuje grę. Pięć poziomów trudności, od Początkującego do Mistrza.\n\nGRAJ LEPIEJ\n• Trener: szacuje twoje lewy przy licytacji i pokazuje dobrą kartę z uzasadnieniem\n• Przegląd: po każdym rozdaniu wszystkie karty odkryte, lewa po lewie, z oceną twoich ruchów\n• Rozdanie dnia: codziennie te same karty dla wszystkich – udostępnij i porównaj wynik\n\nPONADTO\n• Zasady domowe: rozdania na partię, minimalna licytacja, kara za brak lew\n• Graj z komputerem bez internetu\n• 12 języków, w tym polski, turecki, angielski, arabski, perski i kurdyjski\n• Za darmo, bez zakupów, bez rejestracji – mało reklam: najwyżej przy otwarciu po długiej przerwie oraz dobrowolne filmy dla trenera\n\nBez hazardu: nigdy nie gra się o pieniądze ani nagrody."
+  },
+  "appstore": {
+    "name": "Batak – Gra",
+    "subtitle": "Karty z tureckiej kawiarni",
+    "description": "Batak – Gra: turecka gra w lewy przy stoliku w kawiarni.\n\nGraj w İhaleli Batak, Eşli Batak (2 na 2) lub Koz Maça – z komputerowymi rywalami z charakterem, ze znajomymi lub online z innymi graczami.\n\nTRYBY GRY\n• İhaleli Batak: licytuj, wybierz Koz (atu) i ugraj swój kontrakt\n• Eşli Batak: 2 na 2, partner siedzi naprzeciwko\n• Koz Maça: piki są zawsze Koz, bez licytacji\n\nONLINE\n• Ze znajomymi: do 4 telefonów przy jednym stole, przez kod lub zaproszenie\n• Lista znajomych: dodawaj znajomych kodem, zobacz, kto jest online, i zapraszaj ich od razu\n• Szybka gra: graj z innymi graczami, komputer zajmuje wolne miejsca\n• Blokowanie i zgłaszanie graczy, bez wolnego czatu\n\nPOSTACIE Z KAWIARNI\nHüsnü Amca, Nermin Hoca, Rıza Dede, Emre, Selin i Kemal Usta – każdy licytuje po swojemu i komentuje grę. Pięć poziomów trudności, od Początkującego do Mistrza.\n\nGRAJ LEPIEJ\n• Trener: szacuje twoje lewy przy licytacji i pokazuje dobrą kartę z uzasadnieniem\n• Przegląd: po każdym rozdaniu wszystkie karty odkryte, lewa po lewie, z oceną twoich ruchów\n• Rozdanie dnia: codziennie te same karty dla wszystkich – udostępnij i porównaj wynik\n\nPONADTO\n• Zasady domowe: rozdania na partię, minimalna licytacja, kara za brak lew\n• Graj z komputerem bez internetu\n• 12 języków, w tym polski, turecki, angielski, arabski, perski i kurdyjski\n• Za darmo, bez zakupów, bez rejestracji – mało reklam: najwyżej przy otwarciu po długiej przerwie oraz dobrowolne filmy dla trenera\n\nBez hazardu: nigdy nie gra się o pieniądze ani nagrody.",
+    "keywords": "batak,gra karciana,piki,lewy,atu,licytacja,turecka,ihaleli,esli,koz maca,offline",
+    "promotionalText": "Batak przy stoliku w tureckiej kawiarni: z rywalami z charakterem, ze znajomymi lub w szybkiej grze online. Za darmo.",
+    "whatsNew": "Pierwsza wersja: İhaleli, Eşli i Koz Maça – z komputerem, ze znajomymi lub w szybkiej grze online."
+  }
+}

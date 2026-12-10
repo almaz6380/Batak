@@ -108,6 +108,8 @@ User: „Wieso richtest du sie nicht selbst ein wie bei meiner Planetenapp?“ �
 Auf Wunsch des Users: **„Batak – Das Spiel“** (de), **„Batak – The Game“** (en), **„Batak – Kahvehane“** (tr).
 Im App Store geprüft: frei („Batak Royale“, „Batak: Kart Oyunu“, „Batak - Kartenspiel“ sind fremde Apps). Auf dem
 Handy-Bildschirm bleibt „Batak“, das Logo in App und Bildern bleibt „Kahvehane Batak“.
+- **Play-Standardsprache: Englisch (en-US)** (Wunsch des Users, wie bei planeten). `play-upload.py --details` setzt
+  `defaultLanguage` en-US; `--notes-texte` setzt die Versionshinweise in de-DE/en-US/tr-TR. Apple: Primärsprache Deutsch.
 
 ## Stores: alles selbst, ohne Token (9.12.2026)
 User: „Mach du das! Bei meiner Planetenapp hast du das auch alles gemacht!!“
@@ -128,7 +130,26 @@ User: „Mach du das! Bei meiner Planetenapp hast du das auch alles gemacht!!“
   Entwurf hochgeladen (`--entwurf`), Sprachen per PUT angelegt, Texte und Bilder gesetzt. Das Dienstkonto ist
   **Kontoadministrator** – keine Freischaltung je App nötig. Darum lädt bei Batak ebenfalls Claude das AAB hoch
   (`play-upload.py --aab … --track production --complete --entwurf`), sobald der User „Play angelegt“ meldet.
-  Stand 9.12.: Paket noch `NOT_FOUND`.
+  **Erledigt 9.12. (per API):** Details (Kontakt, Website, Standardsprache en-US), Texte en-US/de-DE/tr-TR,
+  je Sprache 6 Bildschirmfotos + Symbol + Vorstellungsgrafik, AAB versionCode 3 als **Entwurf** in Produktion
+  (Hinweise in 3 Sprachen), Datensicherheit per `datensicherheit.py --setzen` (Google hat sie angenommen).
+  Offen beim User: App-Inhalte (Anzeigen, Werbe-ID, Zielgruppe, Einstufung, Kategorie, Länder), dann senden.
+  Achtung: `--dry-run` wirkte bei `--aab`/`--promote` nicht (behoben 9.12.); der Entwurf blieb dabei unverändert.
+- **Apple (9.12.):** User hat die App angelegt (id 6845198319, Name „Batak - The Game“, Primärsprache Englisch, SKU
+  kahvehanebatak). Per API gesetzt: Texte en-US/de-DE/tr, je 6 Bilder (6,9″), Altersfreigabe (inkl. neu
+  `datingAndRelationships`/`sharedLocation` = False), Copyright, Kategorie Karten, Prüf-Kontakt, kostenlos, 175 Länder.
+  iPhone-Bau über anigosha: Build 102 hochgeladen, VALID, der Version 1.0.0 zugewiesen; Exportfrage und
+  Inhaberrechte gesetzt. User hat App-Datenschutz ausgefüllt.
+- **Eingereicht (9.12. abends):** Google: User hat App-Inhalte ausgefüllt und den Produktions-Entwurf (versionCode 3)
+  zur Überprüfung gesendet. Apple: erster `--einreichen` scheiterte an `NEW_APP_SUBMISSION_BLOCK` – seit 11/2026 zwei
+  Pflichtformulare für China (KI-Inhalte, Sicherheitsprüfung), nur im Browser. Lösung: `asc.py --ohne-china` (China
+  abgewählt; `setze_verfuegbarkeit` lässt CHN künftig weg), danach eingereicht → WAITING_FOR_REVIEW.
+- **Apple freigegeben (10.12.):** Version 1.0.0 `READY_FOR_SALE`, live im App Store:
+  https://apps.apple.com/de/app/batak-das-spiel/id6845198319. Google: Prüfung läuft noch (Store-Seite 404).
+- **Weitere Sprachen (9.12.):** Store-Texte und Fotos zusätzlich für ar, fa, fr, es, it, nl, pl, ru
+  (`store/texte/<l>.json`, `store/play/<l>/`, `store/ios/<l>/`; Fotos mit `werkzeug/store-fotos.js <ziel> <sprachen>
+  play,ios69`). Play: ar, fa, fr-FR, es-ES, it-IT, nl-NL, pl-PL, ru-RU. Apple: ar-SA, fr-FR, es-ES, it, nl-NL, pl, ru
+  (Apple hat kein Persisch). Kurdisch gibt es in keinem der beiden Stores als Eintragssprache.
 
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):

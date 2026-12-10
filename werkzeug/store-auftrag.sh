@@ -55,8 +55,7 @@ play() {
              git show FETCH_HEAD:info.txt 2>/dev/null || true
              if [ ${#T[@]} -gt 0 ]; then ls -l "$TMP/app-release.aab"; python3 werkzeug/play-upload.py --status --track production; return; fi
              # Solange die App nie veröffentlicht war, nimmt Google nur einen Entwurf an.
-             python3 werkzeug/play-upload.py --aab "$TMP/app-release.aab" --track production --complete --entwurf \
-               --notes "$(python3 -c "import json;print(json.load(open('store/texte/de.json'))['appstore']['whatsNew'])")" ;;
+             python3 werkzeug/play-upload.py --aab "$TMP/app-release.aab" --track production --complete --entwurf --notes-texte ;;
     produktion) [ -n "$arg" ] && [ "$arg" != "trocken" ] || { echo "FEHLER: versionCode fehlt"; return 1; }
              if [ ${#T[@]} -gt 0 ]; then python3 werkzeug/play-upload.py --status --track production; return; fi
              python3 werkzeug/play-upload.py --promote "$arg" --track production --complete ;;

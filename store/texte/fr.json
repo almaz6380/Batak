@@ -1,0 +1,23 @@
+{
+  "storeCodes": {
+    "play": [
+      "fr-FR"
+    ],
+    "appstore": [
+      "fr-FR"
+    ]
+  },
+  "play": {
+    "title": "Batak – Le Jeu",
+    "shortDescription": "İhaleli, Eşli, Koz Maça – Batak avec des amis, en ligne ou contre l'ordinateur",
+    "fullDescription": "Batak – Le Jeu : le jeu de plis turc, à la table du café.\n\nJoue au Batak İhaleli, au Batak Eşli (2 contre 2) ou au Koz Maça – contre des adversaires informatiques pleins de caractère, avec des amis ou en ligne contre d'autres joueurs.\n\nMODES DE JEU\n• Batak İhaleli : enchéris, choisis le Koz (atout), réalise ton contrat\n• Batak Eşli : 2 contre 2, ton partenaire est assis en face\n• Koz Maça : le pique est toujours Koz, sans enchères\n\nEN LIGNE\n• Avec des amis : jusqu'à 4 téléphones à une table, par code ou invitation\n• Liste d'amis : ajoute des amis par code, vois qui est en ligne et invite-les directement\n• Partie rapide : joue contre d'autres joueurs, l'ordinateur prend les places libres\n• Bloquer et signaler des joueurs, pas de chat libre\n\nLES PERSONNAGES DU CAFÉ\nHüsnü Amca, Nermin Hoca, Rıza Dede, Emre, Selin et Kemal Usta – chacun enchérit à sa manière et commente la partie. Cinq niveaux de difficulté, de Débutant à Maître.\n\nPROGRESSER\n• Entraîneur : estime tes plis aux enchères et montre une bonne carte avec la raison\n• Revue : après chaque manche, toutes les mains visibles, pli par pli, avec une note de tes coups\n• Donne du jour : les mêmes cartes pour tous chaque jour – partage et compare ton résultat\n\nAUSSI\n• Règles maison : manches par partie, enchère minimale, pénalité sans pli\n• Joue contre l'ordinateur sans internet\n• 12 langues, dont le français, le turc, l'anglais, l'arabe, le persan et le kurde\n• Gratuit, sans achats, sans inscription – peu de publicités : au plus à l'ouverture après une longue pause, plus des vidéos facultatives pour l'entraîneur\n\nPas de jeu d'argent : on ne joue jamais pour de l'argent ou des prix."
+  },
+  "appstore": {
+    "name": "Batak – Le Jeu",
+    "subtitle": "Cartes du café turc",
+    "description": "Batak – Le Jeu : le jeu de plis turc, à la table du café.\n\nJoue au Batak İhaleli, au Batak Eşli (2 contre 2) ou au Koz Maça – contre des adversaires informatiques pleins de caractère, avec des amis ou en ligne contre d'autres joueurs.\n\nMODES DE JEU\n• Batak İhaleli : enchéris, choisis le Koz (atout), réalise ton contrat\n• Batak Eşli : 2 contre 2, ton partenaire est assis en face\n• Koz Maça : le pique est toujours Koz, sans enchères\n\nEN LIGNE\n• Avec des amis : jusqu'à 4 téléphones à une table, par code ou invitation\n• Liste d'amis : ajoute des amis par code, vois qui est en ligne et invite-les directement\n• Partie rapide : joue contre d'autres joueurs, l'ordinateur prend les places libres\n• Bloquer et signaler des joueurs, pas de chat libre\n\nLES PERSONNAGES DU CAFÉ\nHüsnü Amca, Nermin Hoca, Rıza Dede, Emre, Selin et Kemal Usta – chacun enchérit à sa manière et commente la partie. Cinq niveaux de difficulté, de Débutant à Maître.\n\nPROGRESSER\n• Entraîneur : estime tes plis aux enchères et montre une bonne carte avec la raison\n• Revue : après chaque manche, toutes les mains visibles, pli par pli, avec une note de tes coups\n• Donne du jour : les mêmes cartes pour tous chaque jour – partage et compare ton résultat\n\nAUSSI\n• Règles maison : manches par partie, enchère minimale, pénalité sans pli\n• Joue contre l'ordinateur sans internet\n• 12 langues, dont le français, le turc, l'anglais, l'arabe, le persan et le kurde\n• Gratuit, sans achats, sans inscription – peu de publicités : au plus à l'ouverture après une longue pause, plus des vidéos facultatives pour l'entraîneur\n\nPas de jeu d'argent : on ne joue jamais pour de l'argent ou des prix.",
+    "keywords": "batak,jeu de cartes,pique,plis,atout,enchères,turc,ihaleli,esli,koz maca,hors ligne",
+    "promotionalText": "Le Batak à la table d'un café turc : contre des adversaires pleins de caractère, avec des amis ou en partie rapide en ligne. Gratuit.",
+    "whatsNew": "Première version : İhaleli, Eşli et Koz Maça – contre l'ordinateur, avec des amis ou en partie rapide en ligne."
+  }
+}

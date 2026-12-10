@@ -344,7 +344,7 @@ def setze_listing(tok, datei, lang, dry_run=False):
 # der User selbst als oeffentliche Kontaktadresse gewaehlt.
 DETAILS = {'contactEmail': '63almaz80@gmail.com',
            'contactWebsite': 'https://kahvehane-batak.pages.dev',
-           'defaultLanguage': 'de-DE'}
+           'defaultLanguage': 'en-US'}  # Wunsch des Users (9.12.2026), wie bei planeten
 
 
 def setze_details(tok, dry_run=False):
@@ -377,7 +377,9 @@ def main():
     p.add_argument('--complete', action='store_true', help='an alle ausrollen')
     p.add_argument('--entwurf', action='store_true',
                    help='nur als Entwurf anlegen (Pflicht, solange die App nie veroeffentlicht war)')
-    p.add_argument('--notes', default='', help='Was-ist-neu-Text (de-DE)')
+    p.add_argument('--notes', default='', help='Was-ist-neu-Text (en-US)')
+    p.add_argument('--notes-texte', action='store_true',
+                   help='Was-ist-neu je Sprache aus store/texte/*.json (appstore.whatsNew)')
     p.add_argument('--status', action='store_true', help='nur den Track anzeigen')
     p.add_argument('--details', action='store_true', help='Kontakt-E-Mail, Website, Standardsprache setzen')
     p.add_argument('--screenshots', metavar='VERZEICHNIS',
@@ -390,7 +392,7 @@ def main():
                    help='App-Symbol im Store-Eintrag ersetzen (512x512)')
     p.add_argument('--feature', metavar='PNG',
                    help='Vorstellungsgrafik ersetzen (1024x500)')
-    p.add_argument('--lang', default='de-DE', help='Sprache des Eintrags (Standard: de-DE)')
+    p.add_argument('--lang', default='en-US', help='Sprache des Eintrags (Standard: en-US)')
     p.add_argument('--dry-run', action='store_true',
                    help='nur auflisten, nichts hochladen — das Listing ist oeffentlich')
     p.add_argument('--track', default='production',
@@ -422,6 +424,13 @@ def main():
     if a.feature:
         return lade_einzelbild(tok, a.feature, a.lang, 'featureGraphic', a.dry_run)
 
+    if a.dry_run:
+        # Am 9.12.2026 lief --aab trotz --dry-run echt durch (diese Abfrage fehlte).
+        ziel = a.aab or f'versionCode {a.promote}'
+        print(f'--dry-run: würde {ziel} in {a.track} setzen'
+              + (' (Entwurf)' if a.entwurf else '') + ' – nichts hochgeladen.')
+        return
+
     eid = call(tok, 'POST', f'{API}/applications/{PKG}/edits')['id']
     print(f'Edit {eid} geöffnet')
 
@@ -446,8 +455,17 @@ def main():
         # („Only releases with status draft may be created on draft app“, beim
         # :validate, 03.10.2026). Abgeschickt wird der erste in der Play Console.
         release = {'name': release['name'], 'versionCodes': release['versionCodes'], 'status': 'draft'}
-    if a.notes:
-        release['releaseNotes'] = [{'language': 'de-DE', 'text': a.notes}]
+    if a.notes_texte:
+        notizen = []
+        for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                               '..', 'store', 'texte', '*.json'))):
+            t = json.load(open(f, encoding='utf-8'))
+            for code in t['storeCodes']['play']:
+                notizen.append({'language': code, 'text': t['appstore']['whatsNew'][:500]})
+        release['releaseNotes'] = notizen
+        print('Versionshinweise:', ', '.join(n['language'] for n in notizen))
+    elif a.notes:
+        release['releaseNotes'] = [{'language': 'en-US', 'text': a.notes}]
 
     call(tok, 'PUT', f'{API}/applications/{PKG}/edits/{eid}/tracks/{a.track}',
          data={'track': a.track, 'releases': [release]})

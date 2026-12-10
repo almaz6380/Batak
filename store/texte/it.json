@@ -1,0 +1,23 @@
+{
+  "storeCodes": {
+    "play": [
+      "it-IT"
+    ],
+    "appstore": [
+      "it"
+    ]
+  },
+  "play": {
+    "title": "Batak – Il Gioco",
+    "shortDescription": "İhaleli, Eşli, Koz Maça – Batak con gli amici, online o contro il computer",
+    "fullDescription": "Batak – Il Gioco: il gioco di prese turco al tavolo del caffè.\n\nGioca a Batak İhaleli, Batak Eşli (2 contro 2) o Koz Maça – contro avversari del computer con carattere, con gli amici o online contro altri giocatori.\n\nMODALITÀ DI GIOCO\n• Batak İhaleli: fai la tua offerta, scegli il Koz (briscola) e mantieni l'impegno\n• Batak Eşli: 2 contro 2, il tuo compagno siede di fronte\n• Koz Maça: le picche sono sempre Koz, senza asta\n\nONLINE\n• Con gli amici: fino a 4 telefoni a un tavolo, con codice o invito\n• Lista amici: aggiungi amici con un codice, vedi chi è online e invitali direttamente\n• Partita veloce: gioca contro altri giocatori, il computer occupa i posti liberi\n• Blocca e segnala giocatori, nessuna chat libera\n\nI PERSONAGGI DEL CAFFÈ\nHüsnü Amca, Nermin Hoca, Rıza Dede, Emre, Selin e Kemal Usta – ognuno fa offerte a modo suo e commenta la partita. Cinque livelli di difficoltà, da Principiante a Maestro.\n\nMIGLIORA\n• Allenatore: stima le tue prese durante l'asta e ti mostra una buona carta con il motivo\n• Revisione: dopo ogni mano, tutte le carte scoperte, presa per presa, con un giudizio sulle tue mosse\n• Smazzata del giorno: le stesse carte per tutti ogni giorno – condividi e confronta il tuo risultato\n\nINOLTRE\n• Regole della casa: mani per partita, offerta minima, penalità senza prese\n• Gioca contro il computer senza internet\n• 12 lingue, tra cui italiano, turco, inglese, arabo, persiano e curdo\n• Gratis, senza acquisti, senza registrazione – poca pubblicità: al massimo all'apertura dopo una lunga pausa, più video facoltativi per l'allenatore\n\nNessun gioco d'azzardo: non si gioca mai per soldi o premi."
+  },
+  "appstore": {
+    "name": "Batak – Il Gioco",
+    "subtitle": "Carte del caffè turco",
+    "description": "Batak – Il Gioco: il gioco di prese turco al tavolo del caffè.\n\nGioca a Batak İhaleli, Batak Eşli (2 contro 2) o Koz Maça – contro avversari del computer con carattere, con gli amici o online contro altri giocatori.\n\nMODALITÀ DI GIOCO\n• Batak İhaleli: fai la tua offerta, scegli il Koz (briscola) e mantieni l'impegno\n• Batak Eşli: 2 contro 2, il tuo compagno siede di fronte\n• Koz Maça: le picche sono sempre Koz, senza asta\n\nONLINE\n• Con gli amici: fino a 4 telefoni a un tavolo, con codice o invito\n• Lista amici: aggiungi amici con un codice, vedi chi è online e invitali direttamente\n• Partita veloce: gioca contro altri giocatori, il computer occupa i posti liberi\n• Blocca e segnala giocatori, nessuna chat libera\n\nI PERSONAGGI DEL CAFFÈ\nHüsnü Amca, Nermin Hoca, Rıza Dede, Emre, Selin e Kemal Usta – ognuno fa offerte a modo suo e commenta la partita. Cinque livelli di difficoltà, da Principiante a Maestro.\n\nMIGLIORA\n• Allenatore: stima le tue prese durante l'asta e ti mostra una buona carta con il motivo\n• Revisione: dopo ogni mano, tutte le carte scoperte, presa per presa, con un giudizio sulle tue mosse\n• Smazzata del giorno: le stesse carte per tutti ogni giorno – condividi e confronta il tuo risultato\n\nINOLTRE\n• Regole della casa: mani per partita, offerta minima, penalità senza prese\n• Gioca contro il computer senza internet\n• 12 lingue, tra cui italiano, turco, inglese, arabo, persiano e curdo\n• Gratis, senza acquisti, senza registrazione – poca pubblicità: al massimo all'apertura dopo una lunga pausa, più video facoltativi per l'allenatore\n\nNessun gioco d'azzardo: non si gioca mai per soldi o premi.",
+    "keywords": "batak,gioco di carte,picche,prese,briscola,asta,turco,ihaleli,esli,koz maca,offline",
+    "promotionalText": "Batak al tavolo di un caffè turco: contro avversari con carattere, con gli amici o in una partita veloce online. Gratis.",
+    "whatsNew": "Prima versione: İhaleli, Eşli e Koz Maça – contro il computer, con gli amici o in una partita veloce online."
+  }
+}
