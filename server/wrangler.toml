@@ -16,3 +16,7 @@ class_name = "Zentrale"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Tisch", "Zentrale"]
+
+# Täglich 03:17 UTC: Profile ohne Anmeldung seit 12 Monaten und Meldungen älter als 180 Tage löschen
+[triggers]
+crons = ["17 3 * * *"]

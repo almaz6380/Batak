@@ -96,6 +96,8 @@ function verbinde(pfad) {
   // Blockieren: danach nicht mehr zusammen
   check((await a2.frag({ k: "blockieren", id: pc.id })).k === "ok", "Spieler blockieren");
   check((await a2.frag({ k: "melden", id: pc.id, grund: "name" })).k === "ok", "Spieler melden");
+  let mehr; for (let i = 1; i < 20; i++) mehr = await a2.frag({ k: "melden", id: pc.id, grund: "name" });
+  check(mehr.k === "ok" && (await a2.frag({ k: "melden", id: pc.id, grund: "name" })).f === "zuviel", "Höchstens 20 Meldungen pro Tag und Profil");
   await Promise.all([a2.frag({ k: "suche", modus: "ihaleli" }), c.frag({ k: "suche", modus: "ihaleli" })]);
   let zusammen = false; a2.wartAuf(m => m.k === "gefunden", 20000).then(() => { zusammen = true; }).catch(() => {});
   await warte(17000);

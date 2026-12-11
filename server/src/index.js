@@ -10,6 +10,12 @@ import { APP } from "./app.gen.js";   // die App selbst (werkzeug/app-in-worker.
 const MAX_NACHRICHT = 64 * 1024;
 const MODI = ["ihaleli", "esli", "kozmaca"];
 const CODE_ZEICHEN = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const TAG = 24 * 3600 * 1000;
+// Datenschutz: Fristen müssen zu datenschutz.html passen
+const PROFIL_INAKTIV = 365 * TAG;   // Profile ohne Anmeldung seit 12 Monaten werden gelöscht
+const MELDUNG_FRIST = 180 * TAG;    // Meldungen werden nach 180 Tagen gelöscht
+// Missbrauchsschutz: neue Profile je IP und Stunde, Meldungen je Profil und Tag
+const MAX_PROFILE_JE_IP = 5, MAX_MELDUNGEN_JE_TAG = 20;
 
 const zufall = (n, zeichen = CODE_ZEICHEN) => {
   const b = crypto.getRandomValues(new Uint8Array(n));
@@ -37,6 +43,10 @@ export default {
     if (teile[2] === "tisch" && /^[A-Za-z0-9]{4,12}$/.test(teile[3] || "")) return env.TISCH.get(env.TISCH.idFromName("v3-" + teile[3])).fetch(req);
     if (teile[2] === "zentrale") return env.ZENTRALE.get(env.ZENTRALE.idFromName("haupt")).fetch(req);
     return new Response("unbekannt", { status: 404 });
+  },
+  // Cron (wrangler.toml [triggers]): einmal täglich alte Profile und Meldungen löschen
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(env.ZENTRALE.get(env.ZENTRALE.idFromName("haupt")).aufraeumen());
   },
 };
 
@@ -119,10 +129,13 @@ export class Zentrale extends DurableObject {
       CREATE TABLE IF NOT EXISTS meldung (von TEXT, ueber TEXT, name TEXT, grund TEXT, zeit INTEGER);`);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
-  async fetch() {
+  async fetch(req) {
     const [client, server] = wsPaar();
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({});
+    // Nur eine Prüfsumme der IP, nur an der Verbindung (für das Limit beim Profil-Anlegen), nie in der Datenbank
+    // (Lokal bei wrangler dev kommt 127.0.0.1/::1 – dort kein Limit, sonst scheitern die Tests; bei Cloudflare nie.)
+    const ip = (req.headers.get("cf-connecting-ip") || "").replace(/^(127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/, "");
+    server.serializeAttachment(ip ? { ip: (await sha("batak-ip:" + ip)).slice(0, 16) } : {});
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -152,17 +165,18 @@ export class Zentrale extends DurableObject {
     if (d.k === "neu") {
       const name = pruefeName(d.name);
       if (!name) return antwort({ k: "fehler", f: "name" });
+      if (a.ip && !this.zaehle("profil:" + a.ip, MAX_PROFILE_JE_IP, 3600 * 1000, jetzt)) return antwort({ k: "fehler", f: "zuviel" });
       const id = crypto.randomUUID(), geheim = hex(crypto.getRandomValues(new Uint8Array(24)));
       let code; do code = zufall(6); while (this.zeile("SELECT 1 AS x FROM spieler WHERE code = ?", code));
       this.sql.exec("INSERT INTO spieler (id, hash, name, code, erstellt, gesehen) VALUES (?, ?, ?, ?, ?, ?)", id, await sha(geheim), name, code, jetzt, jetzt);
-      ws.serializeAttachment({ id });
+      ws.serializeAttachment({ id, ip: a.ip });
       antwort({ ...this.profil(id), geheim });
       return this.sendeFreunde(id);
     }
     if (d.k === "anmelden") {
       const s = this.zeile("SELECT hash FROM spieler WHERE id = ?", String(d.id || ""));
       if (!s || s.hash !== await sha(String(d.geheim || ""))) return antwort({ k: "fehler", f: "unbekannt" });
-      ws.serializeAttachment({ id: d.id });
+      ws.serializeAttachment({ id: d.id, ip: a.ip });
       this.sql.exec("UPDATE spieler SET gesehen = ? WHERE id = ?", jetzt, d.id);
       antwort(this.profil(d.id));
       this.sendeFreunde(d.id);
@@ -201,6 +215,8 @@ export class Zentrale extends DurableObject {
       }
       case "melden": {
         const s = this.zeile("SELECT name FROM spieler WHERE id = ?", String(d.id || ""));
+        const heute = this.zeile("SELECT COUNT(*) AS n FROM meldung WHERE von = ? AND zeit > ?", ich, jetzt - TAG);
+        if (heute && heute.n >= MAX_MELDUNGEN_JE_TAG) return antwort({ k: "fehler", f: "zuviel" });
         if (s) this.sql.exec("INSERT INTO meldung (von, ueber, name, grund, zeit) VALUES (?, ?, ?, ?, ?)", ich, d.id, s.name, String(d.grund || "").slice(0, 40), jetzt);
         return antwort({ k: "ok" });
       }
@@ -229,16 +245,47 @@ export class Zentrale extends DurableObject {
         return antwort({ k: "ok" });
       }
       case "loeschen": {
-        const freunde = this.sql.exec("SELECT b FROM freunde WHERE a = ?", ich).toArray().map(x => x.b);
-        this.sql.exec("DELETE FROM freunde WHERE a = ? OR b = ?", ich, ich);
-        this.sql.exec("DELETE FROM block WHERE a = ? OR b = ?", ich, ich);
-        this.sql.exec("DELETE FROM meldung WHERE von = ?", ich);
-        this.sql.exec("DELETE FROM spieler WHERE id = ?", ich);
+        const freunde = this.entferne(ich);
         for (const w of this.socketsVon(ich)) { sende(w, { k: "geloescht", r: w === ws ? d.r : undefined }); w.serializeAttachment({}); try { w.close(1000, "gelöscht"); } catch {} }
         for (const f of freunde) this.sendeFreunde(f);
         return;
       }
     }
+  }
+
+  // Ein Profil samt allem, was daran hängt, löschen. Gibt die Freunde zurück (deren Liste neu schicken).
+  entferne(id) {
+    const freunde = this.sql.exec("SELECT b FROM freunde WHERE a = ?", id).toArray().map(x => x.b);
+    this.sql.exec("DELETE FROM freunde WHERE a = ? OR b = ?", id, id);
+    this.sql.exec("DELETE FROM block WHERE a = ? OR b = ?", id, id);
+    this.sql.exec("DELETE FROM meldung WHERE von = ? OR ueber = ?", id, id);
+    this.sql.exec("DELETE FROM spieler WHERE id = ?", id);
+    return freunde;
+  }
+
+  // Einfaches Limit im Arbeitsspeicher (festes Zeitfenster). Geht beim Schlafen des Objekts verloren – reicht als Bremse.
+  zaehle(schluessel, max, fenster, jetzt) {
+    if (!this.limits) this.limits = new Map();
+    if (this.limits.size > 5000) for (const [k, v] of this.limits) if (jetzt - v.seit >= fenster) this.limits.delete(k);
+    const x = this.limits.get(schluessel);
+    if (!x || jetzt - x.seit >= fenster) { this.limits.set(schluessel, { seit: jetzt, n: 1 }); return true; }
+    if (x.n >= max) return false;
+    x.n++; return true;
+  }
+
+  // Täglich vom Cron gerufen: Profile ohne Anmeldung seit 12 Monaten und Meldungen älter als 180 Tage löschen.
+  // Wer gerade verbunden ist, bleibt (gilt als aktiv). Ergebnis nur als Anzahl, nie mit Namen oder Kennungen.
+  async aufraeumen(jetzt = Date.now()) {
+    const verbunden = new Set(this.ctx.getWebSockets().map(w => leseAnhang(w).id).filter(Boolean));
+    const alt = this.sql.exec("SELECT id FROM spieler WHERE COALESCE(gesehen, erstellt, 0) < ?", jetzt - PROFIL_INAKTIV).toArray()
+      .map(x => x.id).filter(id => !verbunden.has(id));
+    const benachrichtigen = new Set();
+    for (const id of alt) for (const f of this.entferne(id)) benachrichtigen.add(f);
+    for (const f of benachrichtigen) this.sendeFreunde(f);
+    const vorher = this.zeile("SELECT COUNT(*) AS n FROM meldung").n;
+    this.sql.exec("DELETE FROM meldung WHERE zeit IS NULL OR zeit < ?", jetzt - MELDUNG_FRIST);
+    const meldungen = vorher - this.zeile("SELECT COUNT(*) AS n FROM meldung").n;
+    return { profile: alt.length, meldungen };
   }
 
   // Schnelles Spiel: bis zu 4 Suchende derselben Spielart an einen Tisch. Zu viert sofort,
