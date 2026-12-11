@@ -127,6 +127,12 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
   background: rgba(255,246,228,.96); color: #2a170d; border-radius: 12px; padding: 7px 10px; font-size: 13px; line-height: 1.3;
   box-shadow: 0 4px 16px rgba(0,0,0,.5); display: none; }
 #tipp.zeigen { display: block; }
+.tippKnoepfe { display: flex; gap: 6px; flex-wrap: wrap; }
+#trainerAusKnopf { margin-top: 6px; padding: 7px 12px; border-radius: 10px; background: rgba(42,23,13,.12); color: #2a170d; font-size: 13px; }
+.knopfRund.video { position: relative; }
+.knopfRund.video img { box-shadow: 0 2px 6px rgba(0,0,0,.5); filter: saturate(.7); }
+.knopfRund.video::after { content: "▶"; position: absolute; right: -4px; bottom: -4px; width: 17px; height: 17px; border-radius: 50%;
+  background: var(--gold); color: #2a170d; font-size: 9px; line-height: 17px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
 #trainerVideo { margin-top: 6px; padding: 7px 12px; border-radius: 10px; background: var(--gold); color: #2a170d; font-weight: 700; font-size: 13px; }
 #hinweis { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 30; background: rgba(20,10,4,.92);
   border: 1px solid var(--gold); border-radius: 12px; padding: 10px 14px; max-width: 86%; font-size: 14px; text-align: center;
@@ -962,7 +968,8 @@ de: {
   trainerAn: "💡 Trainer an",
   trainerAus: "Trainer aus",
   trainerAufgebraucht: "Deine {n} Gratis-Tipps für diese Partie sind verbraucht.",
-  trainerVideo: "🎬 Kurzes Video ansehen – Trainer bis Partie-Ende",
+  trainerLeer: "Gratis-Tipps verbraucht – 💡 tippen für mehr",
+  trainerVideo: "🎬 Video – Trainer bis Partie-Ende",
   trainerFrei: "💡 Trainer bis Partie-Ende frei!",
   trainerGeschenkt: "💡 Gerade kein Video da – Trainer geschenkt!",
   tagHinweis: "📅 Heute bekommen alle dieselben Karten. Nur dein erster Versuch zählt!",
@@ -1283,7 +1290,8 @@ tr: {
   trainerAn: "💡 Koç açık",
   trainerAus: "Koç kapalı",
   trainerAufgebraucht: "Bu oyun için {n} ücretsiz ipucun bitti.",
-  trainerVideo: "🎬 Kısa video izle – oyun sonuna kadar koç",
+  trainerLeer: "Ücretsiz ipuçları bitti – daha fazlası için 💡",
+  trainerVideo: "🎬 Video – oyun sonuna kadar koç",
   trainerFrei: "💡 Koç oyun sonuna kadar açık!",
   trainerGeschenkt: "💡 Şu an video yok – koç hediye!",
   tagHinweis: "📅 Bugün herkese aynı kağıtlar geliyor. Sadece ilk denemen sayılır!",
@@ -1604,7 +1612,8 @@ en: {
   trainerAn: "💡 Coach on",
   trainerAus: "Coach off",
   trainerAufgebraucht: "Your {n} free tips for this game are used up.",
-  trainerVideo: "🎬 Watch a short video – coach until the game ends",
+  trainerLeer: "Free tips used up – tap 💡 for more",
+  trainerVideo: "🎬 Video – coach until the game ends",
   trainerFrei: "💡 Coach unlocked until the game ends!",
   trainerGeschenkt: "💡 No video right now – coach is on us!",
   tagHinweis: "📅 Today everyone gets the same cards. Only your first try counts!",
@@ -1925,7 +1934,8 @@ ar: {
   trainerAn: "💡 المدرب يعمل",
   trainerAus: "المدرب متوقف",
   trainerAufgebraucht: "نفدت نصائحك المجانية ({n}) لهذه المباراة.",
-  trainerVideo: "🎬 شاهد فيديو قصيرًا – المدرب حتى نهاية المباراة",
+  trainerLeer: "نفدت النصائح المجانية – اضغط 💡 للمزيد",
+  trainerVideo: "🎬 فيديو – المدرب حتى نهاية المباراة",
   trainerFrei: "💡 المدرب مفتوح حتى نهاية المباراة!",
   trainerGeschenkt: "💡 لا يوجد فيديو الآن – المدرب هدية!",
   tagHinweis: "📅 اليوم يحصل الجميع على نفس الأوراق. محاولتك الأولى فقط تُحسب!",
@@ -2246,7 +2256,8 @@ fa: {
   trainerAn: "💡 مربی روشن",
   trainerAus: "مربی خاموش",
   trainerAufgebraucht: "{n} راهنمای رایگانِ این بازی تمام شد.",
-  trainerVideo: "🎬 یک ویدیوی کوتاه ببین – مربی تا پایان بازی",
+  trainerLeer: "راهنماهای رایگان تمام شد – برای بیشتر 💡 را بزن",
+  trainerVideo: "🎬 ویدیو – مربی تا پایان بازی",
   trainerFrei: "💡 مربی تا پایان بازی باز شد!",
   trainerGeschenkt: "💡 الان ویدیویی نیست – مربی هدیه!",
   tagHinweis: "📅 امروز همه کارت‌های یکسان دارند. فقط اولین تلاشت حساب می‌شود!",
@@ -2567,7 +2578,8 @@ ku: {
   trainerAn: "💡 Rahêner vekirî",
   trainerAus: "Rahêner girtî",
   trainerAufgebraucht: "{n} şîretên te yên belaş ji bo vê lîstikê qediyan.",
-  trainerVideo: "🎬 Vîdyoyeke kurt temaşe bike – rahêner heta dawiya lîstikê",
+  trainerLeer: "Şîretên belaş qediyan – ji bo zêdetir 💡 bitikîne",
+  trainerVideo: "🎬 Vîdyo – rahêner heta dawiya lîstikê",
   trainerFrei: "💡 Rahêner heta dawiya lîstikê vekirî ye!",
   trainerGeschenkt: "💡 Niha vîdyo tune – rahêner diyarî ye!",
   tagHinweis: "📅 Îro her kes heman kartan digire. Tenê ceribandina te ya yekem tê hejmartin!",
@@ -2888,7 +2900,8 @@ fr: {
   trainerAn: "💡 Coach activé",
   trainerAus: "Coach désactivé",
   trainerAufgebraucht: "Tes {n} conseils gratuits pour cette partie sont épuisés.",
-  trainerVideo: "🎬 Regarder une courte vidéo – coach jusqu'à la fin de la partie",
+  trainerLeer: "Conseils gratuits épuisés – touche 💡 pour plus",
+  trainerVideo: "🎬 Vidéo – coach jusqu'à la fin",
   trainerFrei: "💡 Coach débloqué jusqu'à la fin de la partie !",
   trainerGeschenkt: "💡 Pas de vidéo pour l'instant – coach offert !",
   tagHinweis: "📅 Aujourd'hui, tout le monde a les mêmes cartes. Seul ton premier essai compte !",
@@ -3209,7 +3222,8 @@ es: {
   trainerAn: "💡 Coach activado",
   trainerAus: "Coach desactivado",
   trainerAufgebraucht: "Se acabaron tus {n} consejos gratis de esta partida.",
-  trainerVideo: "🎬 Ver un vídeo corto – coach hasta el final de la partida",
+  trainerLeer: "Consejos gratis agotados – toca 💡 para más",
+  trainerVideo: "🎬 Vídeo – coach hasta el final",
   trainerFrei: "💡 ¡Coach desbloqueado hasta el final de la partida!",
   trainerGeschenkt: "💡 Ahora no hay vídeo – ¡coach de regalo!",
   tagHinweis: "📅 Hoy todos reciben las mismas cartas. ¡Solo cuenta tu primer intento!",
@@ -3530,7 +3544,8 @@ it: {
   trainerAn: "💡 Coach attivo",
   trainerAus: "Coach spento",
   trainerAufgebraucht: "I tuoi {n} consigli gratuiti per questa partita sono finiti.",
-  trainerVideo: "🎬 Guarda un breve video – coach fino a fine partita",
+  trainerLeer: "Consigli gratuiti finiti – tocca 💡 per altri",
+  trainerVideo: "🎬 Video – coach fino a fine partita",
   trainerFrei: "💡 Coach sbloccato fino a fine partita!",
   trainerGeschenkt: "💡 Nessun video ora – coach in regalo!",
   tagHinweis: "📅 Oggi tutti ricevono le stesse carte. Conta solo il primo tentativo!",
@@ -3851,7 +3866,8 @@ nl: {
   trainerAn: "💡 Coach aan",
   trainerAus: "Coach uit",
   trainerAufgebraucht: "Je {n} gratis tips voor dit potje zijn op.",
-  trainerVideo: "🎬 Bekijk een korte video – coach tot het einde van het potje",
+  trainerLeer: "Gratis tips op – tik op 💡 voor meer",
+  trainerVideo: "🎬 Video – coach tot het einde",
   trainerFrei: "💡 Coach vrij tot het einde van het potje!",
   trainerGeschenkt: "💡 Nu geen video – coach cadeau!",
   tagHinweis: "📅 Vandaag krijgt iedereen dezelfde kaarten. Alleen je eerste poging telt!",
@@ -4172,7 +4188,8 @@ pl: {
   trainerAn: "💡 Trener wł.",
   trainerAus: "Trener wył.",
   trainerAufgebraucht: "Twoje {n} darmowe podpowiedzi w tej partii się skończyły.",
-  trainerVideo: "🎬 Obejrzyj krótki film – trener do końca partii",
+  trainerLeer: "Darmowe podpowiedzi się skończyły – dotknij 💡, by mieć więcej",
+  trainerVideo: "🎬 Film – trener do końca partii",
   trainerFrei: "💡 Trener odblokowany do końca partii!",
   trainerGeschenkt: "💡 Teraz brak filmu – trener w prezencie!",
   tagHinweis: "📅 Dziś wszyscy dostają te same karty. Liczy się tylko pierwsza próba!",
@@ -4493,7 +4510,8 @@ ru: {
   trainerAn: "💡 Тренер вкл.",
   trainerAus: "Тренер выкл.",
   trainerAufgebraucht: "Твои {n} бесплатные подсказки на эту партию закончились.",
-  trainerVideo: "🎬 Посмотреть короткое видео – тренер до конца партии",
+  trainerLeer: "Бесплатные подсказки закончились – нажми 💡 для новых",
+  trainerVideo: "🎬 Видео – тренер до конца партии",
   trainerFrei: "💡 Тренер открыт до конца партии!",
   trainerGeschenkt: "💡 Сейчас нет видео – тренер в подарок!",
   tagHinweis: "📅 Сегодня у всех одинаковые карты. Засчитывается только первая попытка!",
@@ -5105,11 +5123,19 @@ function render() {
 
   // Trainer-Tipp beim Ausspielen
   const tipp = $("tipp");
-  if (einst.trainer && meinZug && v.phase === "spiel" && app.tipp && app.tipp.key === zugKey(v)) { setHTML(tipp, "💡 " + tippText(v, app.tipp)); tipp.classList.add("zeigen"); }
-  else if (einst.trainer && meinZug && v.phase === "spiel" && trainerGesperrt()) {
-    setHTML(tipp, `💡 ${t("trainerAufgebraucht", { n: W.gratis })}<br><button class="knopf klein" id="trainerVideo">${t("trainerVideo")}</button>`);
+  // Gratis-Tipps aufgebraucht: kein Band bei jedem Zug (nervte), nur einmal ein kurzer Hinweis und ein
+  // kleines ▶ an der Glühbirne; das Video-Angebot erscheint erst, wenn man auf die Glühbirne tippt.
+  const gesperrt = !!einst.trainer && trainerGesperrt();
+  $("trainerKnopf").classList.toggle("video", gesperrt);
+  if (!gesperrt) app.videoAngebot = false;
+  // (der 3. Gratis-Tipp steht noch für diesen Zug da – der Hinweis kommt erst beim nächsten Zug ohne Tipp)
+  const hatTipp = einst.trainer && meinZug && v.phase === "spiel" && app.tipp && app.tipp.key === zugKey(v);
+  if (gesperrt && meinZug && v.phase === "spiel" && !hatTipp && !W.gemeldet) { W.gemeldet = true; hinweis(t("trainerLeer"), 1800); }
+  if (gesperrt && app.videoAngebot) {
+    setHTML(tipp, `💡 ${t("trainerAufgebraucht", { n: W.gratis })}<div class="tippKnoepfe"><button class="knopf klein" id="trainerVideo">${t("trainerVideo")}</button><button class="knopf klein" id="trainerAusKnopf">${t("trainerAus")}</button></div>`);
     tipp.classList.add("zeigen");
   }
+  else if (hatTipp) { setHTML(tipp, "💡 " + tippText(v, app.tipp)); tipp.classList.add("zeigen"); }
   else tipp.classList.remove("zeigen");
 
   // Tafeln
@@ -5396,7 +5422,10 @@ function mitspieler() {
   if (app.modus === "host" || app.modus === "lobby") return app.gaeste.filter(g => g.pid).map(g => ({ name: g.name, pid: g.pid }));
   return app.modus === "gast" ? app.mitspieler || [] : [];
 }
-$("trainerKnopf").onclick = () => { einst.trainer = !einst.trainer; merkeEinst(); hinweis(t(einst.trainer ? "trainerAn" : "trainerAus"), 1200); render(); };
+$("trainerKnopf").onclick = () => {
+  // Gratis-Tipps verbraucht: die Glühbirne öffnet das Video-Angebot statt den Trainer umzuschalten
+  if (einst.trainer && trainerGesperrt()) { app.videoAngebot = !app.videoAngebot; render(); return; }
+  einst.trainer = !einst.trainer; merkeEinst(); hinweis(t(einst.trainer ? "trainerAn" : "trainerAus"), 1200); render(); };
 $("menuKnopf").onclick = () => { zeichneMenu(); zeige("menuPanel", true); };
 
 /* ================================================================
@@ -6025,7 +6054,7 @@ function praemieLaden() {
 // Trainer-Tipps zählen nur in Partien gegen den Computer in der App
 function trainerZaehlt() {
   if (!W.an || !W.ids || !W.ids.praemie || app.net || !spiel) return false;
-  if (W.partie !== spiel) { W.partie = spiel; W.tipps = 0; W.frei = false; }
+  if (W.partie !== spiel) { W.partie = spiel; W.tipps = 0; W.frei = false; W.gemeldet = false; }
   return !W.frei;
 }
 const trainerGesperrt = () => trainerZaehlt() && W.tipps >= W.gratis;
@@ -6048,7 +6077,14 @@ function trainerVideo() {
   p.offen = true; p.belohnt = false;
   try { W.plugin.showRewardVideoAd().catch(() => praemieEnde(true)); } catch (e) { praemieEnde(true); }
 }
-$("tipp").addEventListener("click", e => { if (e.target.closest("#trainerVideo")) trainerVideo(); });
+$("tipp").addEventListener("click", e => {
+  if (e.target.closest("#trainerVideo")) { app.videoAngebot = false; trainerVideo(); }
+  else if (e.target.closest("#trainerAusKnopf")) { app.videoAngebot = false; einst.trainer = false; merkeEinst(); hinweis(t("trainerAus"), 1200); render(); }
+});
+// Video-Angebot schließt sich beim Tippen daneben (auch beim Ausspielen einer Karte)
+document.addEventListener("click", e => {
+  if (app.videoAngebot && !e.target.closest("#tipp, #trainerKnopf")) { app.videoAngebot = false; render(); }
+});
 $("werbeEinst").onclick = () => { try { W.plugin.showPrivacyOptionsForm().catch(() => {}); } catch (e) {} };
 // Android: Zurück-Taste schließt zuerst Fenster, im Spiel öffnet sie das Menü, im Menü beendet sie die App
 function zurueckTaste(cap) {

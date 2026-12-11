@@ -62,9 +62,14 @@ const ATRAPPE = () => {
 
   // Trainer: 3 Tipps gratis, dann Video-Angebot
   await p.waitForFunction(() => BT.W.tipps >= 3, null, { timeout: 60000 });
-  const knopf = await p.waitForFunction(() => { const k = document.querySelector("#tipp.zeigen #trainerVideo"); if (!k) return false;
-    window.__warGesperrt = BT.W.tipps === 3 && BT.trainerGesperrt(); k.click(); return true; }, null, { timeout: 60000, polling: 5 }).then(() => true, () => false);
-  check(knopf && await p.evaluate(() => window.__warGesperrt), "Nach 3 Tipps: Trainer gesperrt, Knopf „Video ansehen“");
+  // Gesperrt: kein Band von selbst, nur ▶ an der Glühbirne und einmal ein kurzer Hinweis
+  const dezent = await p.waitForFunction(() => BT.trainerGesperrt() && BT.W.gemeldet, null, { timeout: 60000, polling: 5 }).then(() => true, () => false);
+  check(dezent && await p.evaluate(() => document.querySelector("#trainerKnopf").classList.contains("video") && !document.querySelector("#tipp.zeigen #trainerVideo")),
+    "Nach 3 Tipps: kein Video-Band von selbst, nur ▶ an der Glühbirne und ein kurzer Hinweis");
+  const knopf = await p.evaluate(() => { document.querySelector("#trainerKnopf").click(); const k = document.querySelector("#tipp.zeigen #trainerVideo");
+    if (!k || !document.querySelector("#tipp.zeigen #trainerAusKnopf")) return false;
+    window.__warGesperrt = BT.W.tipps === 3 && BT.trainerGesperrt() && BT.einst.trainer; k.click(); return true; });
+  check(knopf && await p.evaluate(() => window.__warGesperrt), "Glühbirne antippen: kleines Angebot „Video“ / „Trainer aus“, Trainer bleibt an");
   await p.waitForFunction(() => BT.W.frei, null, { timeout: 5000 }).catch(() => {});
   const l2 = await log(p);
   check(l2.includes("showReward") && await p.evaluate(() => BT.W.frei && !BT.trainerGesperrt()), "Video angesehen → Trainer bis Partie-Ende frei");
@@ -127,7 +132,8 @@ const ATRAPPE = () => {
   const g = await seite({ speicher: { __consent: "OBTAINED" } });
   await g.addInitScript(() => { window.__keinVideo = true; });
   await g.goto(URL); await fertig(g);
-  await g.waitForFunction(() => { const k = document.querySelector("#tipp.zeigen #trainerVideo"); if (k) k.click(); return !!k; }, null, { timeout: 60000, polling: 5 }).catch(() => {});
+  await g.waitForFunction(() => { if (!BT.trainerGesperrt()) return false; document.querySelector("#trainerKnopf").click();
+    const k = document.querySelector("#tipp.zeigen #trainerVideo"); if (k) k.click(); return !!k; }, null, { timeout: 60000, polling: 5 }).catch(() => {});
   check(await g.evaluate(() => BT.W.frei) && !(await log(g)).includes("showReward"), "Kein Video verfügbar: Trainer geschenkt, nichts angezeigt");
 
   // 4) iPhone: Einwilligung → Tracking-Frage → Start; danach keine App-Start-Werbung
