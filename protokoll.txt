@@ -1,0 +1,42 @@
+Ergebnis: success
+
+===== 0-vorbereiten.txt
+Lauf 11 · Fri Dec 11 22:32:03 UTC 2026 · Commit af6189a
+Xcode 26.6
+Secrets fehlen: ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64 CERT_B64 CERT_PASSWORD – nur Probebau
+--- letzte Zeilen
+Lauf 11 · Fri Dec 11 22:32:03 UTC 2026 · Commit af6189a
+Xcode 26.6
+Build version 17F113
+Secrets fehlen: ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64 CERT_B64 CERT_PASSWORD – nur Probebau
+
+===== 1-sync.txt
+--- letzte Zeilen
+www bereit
+✔ Copying web assets from www to ios/App/App/public in 16.77ms
+✔ Creating capacitor.config.json in ios/App/App in 586.38μs
+✔ copy ios in 33.72ms
+✔ Updating iOS plugins in 502.46μs
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 2 Capacitor plugins for ios:
+       @capacitor-community/admob@8.4.2
+       @capacitor/app@8.1.2
+✔ update ios in 16.55ms
+[info] Sync finished in 0.073s
+
+===== 3-bau.txt
+** BUILD SUCCEEDED **
+--- letzte Zeilen
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/App-bdmhxwldcvnjxveohqujfmkdbwsu/Build/Products/Release-iphonesimulator/App.app
+
+Validate /Users/runner/Library/Developer/Xcode/DerivedData/App-bdmhxwldcvnjxveohqujfmkdbwsu/Build/Products/Release-iphonesimulator/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/Batak/Batak/mobil/ios/App
+    builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/App-bdmhxwldcvnjxveohqujfmkdbwsu/Build/Products/Release-iphonesimulator/App.app -validate-for-store -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/App-bdmhxwldcvnjxveohqujfmkdbwsu/Build/Products/Release-iphonesimulator/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/Batak/Batak/mobil/ios/App
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/App-bdmhxwldcvnjxveohqujfmkdbwsu/Build/Products/Release-iphonesimulator/App.app
+
+** BUILD SUCCEEDED **
+
