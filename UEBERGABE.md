@@ -146,6 +146,14 @@ User: „Mach du das! Bei meiner Planetenapp hast du das auch alles gemacht!!“
   abgewählt; `setze_verfuegbarkeit` lässt CHN künftig weg), danach eingereicht → WAITING_FOR_REVIEW.
 - **Apple freigegeben (10.12.):** Version 1.0.0 `READY_FOR_SALE`, live im App Store:
   https://apps.apple.com/de/app/batak-das-spiel/id6845198319. Google: Prüfung läuft noch (Store-Seite 404).
+- **Update 1.0.1 (11.12.):** Trainer-Video dezenter (User: Band nach 3 Gratis-Tipps „nervt“): kein Band bei jedem
+  Zug mehr, einmal ein kurzer Hinweis (`trainerLeer`), kleines ▶ an der Glühbirne (`.knopfRund.video`); erst Tippen
+  auf die Glühbirne zeigt „Video“ / „Trainer aus“. Apple: Version 1.0.1 mit Build 103 (anigosha Lauf 3) eingereicht
+  → WAITING_FOR_REVIEW, „Neu in dieser Version“ aus `store/texte/*.json`. Web deployt (sw v10).
+  **Android:** AAB versionCode 4 / 1.0.1 gebaut und signiert (Scratchpad `abgabe/app-release-v4.aab`), aber **noch
+  nicht hochgeladen** – erst wenn Google versionCode 3 freigegeben hat (sonst beginnt die Erstprüfung neu):
+  `play-upload.py --aab … --track production --notes-texte` (erst `--dry-run`). Liegt das Scratchpad nicht mehr vor:
+  neu bauen (CLAUDE.md, Android-Paket).
 - **Weitere Sprachen (9.12.):** Store-Texte und Fotos zusätzlich für ar, fa, fr, es, it, nl, pl, ru
   (`store/texte/<l>.json`, `store/play/<l>/`, `store/ios/<l>/`; Fotos mit `werkzeug/store-fotos.js <ziel> <sprachen>
   play,ios69`). Play: ar, fa, fr-FR, es-ES, it-IT, nl-NL, pl-PL, ru-RU. Apple: ar-SA, fr-FR, es-ES, it, nl-NL, pl, ru
