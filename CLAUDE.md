@@ -56,6 +56,10 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
 | `tests/sim.test.js` | Regeln, Wertung, Bieten, Wiederholbarkeit, Bot-Wissen, Bot-Stufen (Argument `schnell` = weniger Partien) |
 | `tests/ui.test.js` | Simuliertes iPhone: Menü, Bieten, Koz, Antippen, Trainer, Rückblick, alle Spielarten, Tages-Blatt, Offline, jede Sprache, Handy-Sprache |
 | `tests/online.test.js` | Gastgeber + 2 Gäste (einer auf Türkisch) + 1 Computer; `local` (ohne Internet) oder `server` (lokaler Worker auf 8787) |
+| `tests/extras.test.js` | Version 1.1: WellApps-Liste (Android/iPhone), Statistik, Teilen-Belohnung, Gesichtsausdrücke, Tages-Rangliste, Meldungen bearbeiten (lokaler Worker mit `--var ADMIN_TEST:1`) |
+| `get.html` | Teilen-Link: iPhone → App Store, Android → Google Play, sonst Knöpfe |
+| `bilder/wellapps/` | Symbole für „Mehr von WellApps“ (Liste in allen Apps gleich, Quelle `Tagebuch/docs/wellapps-liste.json`) |
+| `werkzeug/stimmung-auftraege.md` | Gemini-Aufträge für die Gesichtsausdrücke (12 Bilder) |
 | `tests/freunde.test.js` | Freunde per Code, Einladen, „spielt gerade“, Schnelles Spiel mit Fremden, Blockieren/Melden, Namen-Filter, `?freund=`, Profil löschen (lokaler Worker) |
 | `datenschutz.html` | Datenschutzerklärung de + en (Link in App und Stores): Verantwortlicher, Drittland (Cloudflare, Google), Fristen, Rechte, Beschwerde bei der DSB |
 | `impressum.html` | Impressum nach § 5 ECG de + en (Angaben wie WELLbooked, E-Mail 63almaz80@gmail.com); verlinkt im Regeln-Fenster, unter „Mit Freunden“ und in der Datenschutzerklärung |
@@ -79,7 +83,9 @@ Fachbegriffe. Immer ehrlich sagen, was nur simuliert geprüft ist und was auf ec
   Blockierungen und Meldungen von und über sie, und alle Meldungen älter als 180 Tage. Fristen stehen als
   `PROFIL_INAKTIV`/`MELDUNG_FRIST` oben in `server/src/index.js` und müssen zu `datenschutz.html` passen.
   Lokal testen: `npx wrangler dev --port 8787 --test-scheduled`, dann `curl "localhost:8787/__scheduled?cron=17+3+*+*+*"`.
-- **Profil löschen** entfernt auch Meldungen *über* das Profil (`entferne()`).
+- **Profil löschen** entfernt auch Meldungen *über* das Profil, Ranglisten-Einträge und Sperrvermerk (`entferne()`).
+- **Meldungen bearbeiten** (seit 1.1): nur Profile, deren Freundescode in der Cloudflare-Variable `ADMIN_CODES` steht
+  (Secret, nie im Repo). Tages-Rangliste: Tabelle `tagwertung`, gelöscht nach 30 Tagen (`TAGWERTUNG_FRIST`).
 - **Limits**: höchstens 5 neue Profile pro Stunde je IP (nur Prüfsumme der IP an der Verbindung, Zähler im
   Arbeitsspeicher, nie in SQLite; lokal 127.0.0.1 ausgenommen) und 20 Meldungen pro Tag je Profil (aus der
   Tabelle `meldung` gezählt). Antwort `{ k: "fehler", f: "zuviel" }`, Text `zuViel`.

@@ -159,6 +159,35 @@ User: „Mach du das! Bei meiner Planetenapp hast du das auch alles gemacht!!“
   play,ios69`). Play: ar, fa, fr-FR, es-ES, it-IT, nl-NL, pl-PL, ru-RU. Apple: ar-SA, fr-FR, es-ES, it, nl-NL, pl, ru
   (Apple hat kein Persisch). Kurdisch gibt es in keinem der beiden Stores als Eintragssprache.
 
+## Version 1.1 (14./15.12.2026, Branch `claude/zealous-planck-ix3dj2`, NICHT ausgeliefert)
+User-Wahl: Meldungen in der App bearbeiten, „Mehr von WellApps“, Statistik, Rangliste fürs Tages-Blatt,
+Gesichtsausdrücke, App teilen (Belohnung: 24 h Trainer frei UND keine App-Start-Werbung). Versionen: 1.1.0,
+Android versionCode 5 (4 wurde nie hochgeladen), iOS-Build = Laufnummer + 100 (anigosha „Batak iPhone“).
+- **Meldungen:** Server `admMeldungen`/`admName`/`admSperren`/`admErledigt`, nur für Profile, deren Freundescode in der
+  Cloudflare-Variable **`ADMIN_CODES`** steht (Komma-Liste, als Secret setzen: `cd server && npx wrangler secret put
+  ADMIN_CODES`, nie ins Repo). Knopf „Meldungen bearbeiten“ im Online-Fenster. „Namen zurücksetzen“ = `Batak XXXX`,
+  „Sperren“ = Tabelle `gesperrt` (Anmeldung abgelehnt, Freundschaften und Ranglisten-Einträge weg). Lokal testen mit
+  `wrangler dev --var ADMIN_TEST:1` (Nachricht `testAdmin`). **Offen:** Josefs Freundescode erfragen und `ADMIN_CODES` setzen.
+- **Rangliste Tages-Blatt:** Tabelle `tagwertung` (erster Versuch je Profil und Datum, Punkte −13…13, Datum höchstens
+  ±1,6 Tage um die Serverzeit), `tagListe` (Top 20 + eigener Platz, ohne Blockierte), Löschung nach 30 Tagen im Cron.
+  Die App merkt das Ergebnis in `bt_tagOffen` und schickt es, sobald ein Profil verbunden ist. Schummeln mit
+  Entwickler-Werkzeugen wäre möglich (die App rechnet selbst).
+- **Statistik:** `bt_statistik` (nur auf dem Gerät): Partien/Siege je Spielart, Runden, eigene Gebote, Batar, Online als
+  Gastgeber, Tages-Blatt, „am häufigsten besiegt“. Fenster `#statPanel`, Knopf „Statistik“ im Menü.
+- **Gesichtsausdrücke:** Sprüche `geschafft/spott/sieg/koz` = froh, `batar/verloren` = sauer; das Gesicht zeigt die
+  Stimmung immer (Sprechblase weiter nur mit Wahrscheinlichkeit, Eintrag `still`). Ohne Bilder: Hüpfen/Wackeln und
+  grüner/roter Rand. Bilder `bilder/figuren/<id>-froh.webp`/`-sauer.webp` (200×200) erst in `STIMMUNG_BILDER`
+  eintragen, wenn sie da sind. Aufträge für Gemini: `werkzeug/stimmung-auftraege.md`.
+- **Teilen:** Knopf „App teilen“ im Menü, `@capacitor/share` 8.0.3 (Android-WebView kennt `navigator.share` nicht),
+  Link `https://kahvehane-batak.pages.dev/get.html` (iPhone → App Store, Android → Play). Einmal am Tag `bt_freiBis` =
+  +24 h: `trainerZaehlt()` und `werbungBeimOeffnen()` greifen dann nicht. Abbruch im Teilen-Menü = keine Belohnung.
+- **Mehr von WellApps:** unten im Menü, 13 Einträge (Portal + 12 Apps, ohne Batak), Tagebuch nur auf Android,
+  Symbole `bilder/wellapps/`, Texte `wa_*` aus `Tagebuch/docs/wellapps-liste.json` (12 Sprachen).
+- Datenschutzerklärung (de+en, Stand 15.12.) um Rangliste, Sperrliste und Teilen ergänzt. „Neu“-Texte in `store/texte/*.json`.
+- Geprüft: `sim`, `sprachen`, `ui`, `online local`/`server`, `werbung`, `freunde`, `server/test.js` (mit ADMIN_TEST) und neu
+  `tests/extras.test.js` – alles im simulierten Handy und lokalen Worker. **Nicht** auf echten Handys, Server nicht deployt.
+- **Für Android fehlt ein Bauweg ohne Josefs Rechner:** Der Batak-Upload-Schlüssel liegt nicht als GitHub-Secret vor.
+
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):
 - Regeln, Wertung, Bieten, Wiederholbarkeit, Bot-Wissen: `sim.test.js` grün.

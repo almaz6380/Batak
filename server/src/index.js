@@ -2,7 +2,9 @@
 //  /api/v3/tisch/<code>?rolle=host|gast[&warte=1]  WebSocket: vermittelt zwischen Gastgeber und bis zu 3 Gästen (wie früher PeerJS).
 //                                                   Das Spiel selbst rechnet weiter der Gastgeber im Handy.
 //  /api/v3/zentrale                                 WebSocket: Profil ohne Anmeldung, Freunde, online/spielt, Einladungen,
-//                                                   Schnelles Spiel mit Fremden, Blockieren, Melden, Profil löschen.
+//                                                   Schnelles Spiel mit Fremden, Blockieren, Melden, Profil löschen,
+//                                                   Rangliste fürs Tages-Blatt, Meldungen bearbeiten (nur Verwalter).
+// Verwalter: Profile, deren Freundescode in der Cloudflare-Variable ADMIN_CODES steht (Komma-Liste, nie im Repo).
 import { DurableObject } from "cloudflare:workers";
 import { pruefeName } from "./namen.js";
 import { APP } from "./app.gen.js";   // die App selbst (werkzeug/app-in-worker.js)
@@ -14,6 +16,7 @@ const TAG = 24 * 3600 * 1000;
 // Datenschutz: Fristen müssen zu datenschutz.html passen
 const PROFIL_INAKTIV = 365 * TAG;   // Profile ohne Anmeldung seit 12 Monaten werden gelöscht
 const MELDUNG_FRIST = 180 * TAG;    // Meldungen werden nach 180 Tagen gelöscht
+const TAGWERTUNG_FRIST = 30 * TAG;  // Einträge der Tages-Rangliste werden nach 30 Tagen gelöscht
 // Missbrauchsschutz: neue Profile je IP und Stunde, Meldungen je Profil und Tag
 const MAX_PROFILE_JE_IP = 5, MAX_MELDUNGEN_JE_TAG = 20;
 
@@ -26,6 +29,13 @@ const sha = async s => hex(await crypto.subtle.digest("SHA-256", new TextEncoder
 const json = m => JSON.stringify(m);
 const leseAnhang = ws => { try { return ws.deserializeAttachment() || {}; } catch { return {}; } };
 const sende = (ws, m) => { try { ws.send(json(m)); } catch {} };
+
+// Tages-Blatt-Datum (Ortszeit des Handys): höchstens einen Tag neben dem UTC-Datum des Servers
+function gueltigesTagDatum(datum, jetzt) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(datum)) return false;
+  const t = Date.parse(datum + "T12:00:00Z");
+  return Number.isFinite(t) && Math.abs(t - jetzt) <= 1.6 * TAG;
+}
 
 function wsPaar() {
   const p = new WebSocketPair();
@@ -126,7 +136,9 @@ export class Zentrale extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS spieler (id TEXT PRIMARY KEY, hash TEXT NOT NULL, name TEXT NOT NULL, code TEXT UNIQUE NOT NULL, erstellt INTEGER, gesehen INTEGER);
       CREATE TABLE IF NOT EXISTS freunde (a TEXT NOT NULL, b TEXT NOT NULL, PRIMARY KEY (a, b));
       CREATE TABLE IF NOT EXISTS block (a TEXT NOT NULL, b TEXT NOT NULL, PRIMARY KEY (a, b));
-      CREATE TABLE IF NOT EXISTS meldung (von TEXT, ueber TEXT, name TEXT, grund TEXT, zeit INTEGER);`);
+      CREATE TABLE IF NOT EXISTS meldung (von TEXT, ueber TEXT, name TEXT, grund TEXT, zeit INTEGER);
+      CREATE TABLE IF NOT EXISTS gesperrt (id TEXT PRIMARY KEY, zeit INTEGER);
+      CREATE TABLE IF NOT EXISTS tagwertung (datum TEXT NOT NULL, id TEXT NOT NULL, punkte INTEGER, stiche INTEGER, zeit INTEGER, PRIMARY KEY (datum, id));`);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
   async fetch(req) {
@@ -153,7 +165,17 @@ export class Zentrale extends DurableObject {
   }
   sendeFreunde(id) { if (this.socketsVon(id).length) this.anAlle(id, { k: "freunde", liste: this.freundesliste(id) }); }
   meldeFreunden(id) { for (const f of this.sql.exec("SELECT b FROM freunde WHERE a = ?", id).toArray()) this.sendeFreunde(f.b); }
-  profil(id) { const s = this.zeile("SELECT id, name, code FROM spieler WHERE id = ?", id); return s && { k: "profil", ...s }; }
+  profil(id) {
+    const s = this.zeile("SELECT id, name, code FROM spieler WHERE id = ?", id);
+    return s && { k: "profil", ...s, ...(this.istAdmin(s.code) ? { admin: true } : {}) };
+  }
+  istAdmin(code) {
+    if (!code) return false;
+    // Nur für Tests mit „wrangler dev --var ADMIN_TEST:1“: Nachricht testAdmin macht das eigene Profil zum Verwalter
+    if (this.env.ADMIN_TEST === "1" && this.testAdmins && this.testAdmins.has(code)) return true;
+    return String(this.env.ADMIN_CODES || "").split(",").map(x => x.trim().toUpperCase()).includes(code);
+  }
+  gesperrt(id) { return !!this.zeile("SELECT 1 AS x FROM gesperrt WHERE id = ?", id); }
 
   async webSocketMessage(ws, roh) {
     if (typeof roh !== "string" || roh.length > 4096) return;
@@ -176,6 +198,7 @@ export class Zentrale extends DurableObject {
     if (d.k === "anmelden") {
       const s = this.zeile("SELECT hash FROM spieler WHERE id = ?", String(d.id || ""));
       if (!s || s.hash !== await sha(String(d.geheim || ""))) return antwort({ k: "fehler", f: "unbekannt" });
+      if (this.gesperrt(d.id)) return antwort({ k: "fehler", f: "gesperrt" });
       ws.serializeAttachment({ id: d.id, ip: a.ip });
       this.sql.exec("UPDATE spieler SET gesehen = ? WHERE id = ?", jetzt, d.id);
       antwort(this.profil(d.id));
@@ -244,6 +267,58 @@ export class Zentrale extends DurableObject {
         ws.serializeAttachment({ ...a, sucht: null });
         return antwort({ k: "ok" });
       }
+      case "testAdmin": {
+        if (this.env.ADMIN_TEST !== "1") return antwort({ k: "fehler", f: "recht" });
+        (this.testAdmins || (this.testAdmins = new Set())).add(this.zeile("SELECT code FROM spieler WHERE id = ?", ich).code);
+        return antwort(this.profil(ich));
+      }
+      case "tagErgebnis": {
+        // Erster Versuch im Tages-Blatt (İhaleli, eine Runde): Punkte −13 … 13, Stiche 0 … 13.
+        // Die App rechnet selbst – wer mit Entwickler-Werkzeugen schummelt, kann falsche Zahlen schicken (wie beim Teilen).
+        const datum = String(d.datum || ""), punkte = Math.round(+d.punkte), stiche = Math.round(+d.stiche);
+        if (!gueltigesTagDatum(datum, jetzt) || !(punkte >= -13 && punkte <= 13) || !(stiche >= 0 && stiche <= 13)) return antwort({ k: "fehler", f: "daten" });
+        this.sql.exec("INSERT OR IGNORE INTO tagwertung (datum, id, punkte, stiche, zeit) VALUES (?, ?, ?, ?, ?)", datum, ich, punkte, stiche, jetzt);
+        return antwort({ k: "ok" });
+      }
+      case "tagListe": {
+        const datum = String(d.datum || "");
+        if (!/^\d{4}-\d\d-\d\d$/.test(datum)) return antwort({ k: "fehler", f: "daten" });
+        const alle = this.sql.exec(`SELECT w.id, s.name, w.punkte, w.stiche FROM tagwertung w JOIN spieler s ON s.id = w.id
+          WHERE w.datum = ? AND w.id NOT IN (SELECT b FROM block WHERE a = ?) AND w.id NOT IN (SELECT a FROM block WHERE b = ?)
+          ORDER BY w.punkte DESC, w.stiche DESC, w.zeit ASC`, datum, ich, ich).toArray();
+        const platz = alle.findIndex(x => x.id === ich);
+        const zeile = (x, i) => ({ platz: i + 1, name: x.name, punkte: x.punkte, stiche: x.stiche, ich: x.id === ich });
+        return antwort({ k: "tagListe", datum, anzahl: alle.length, liste: alle.slice(0, 20).map(zeile), ich: platz >= 0 ? zeile(alle[platz], platz) : null });
+      }
+      case "admMeldungen": {
+        if (!this.istAdmin((this.zeile("SELECT code FROM spieler WHERE id = ?", ich) || {}).code)) return antwort({ k: "fehler", f: "recht" });
+        const liste = this.sql.exec(`SELECT m.ueber AS id, COALESCE(s.name, MAX(m.name)) AS name, s.code, COUNT(*) AS n,
+          COUNT(DISTINCT m.von) AS melder, GROUP_CONCAT(DISTINCT m.grund) AS gruende, MAX(m.zeit) AS zuletzt,
+          (SELECT 1 FROM gesperrt g WHERE g.id = m.ueber) AS gesperrt
+          FROM meldung m LEFT JOIN spieler s ON s.id = m.ueber GROUP BY m.ueber ORDER BY zuletzt DESC LIMIT 100`).toArray();
+        return antwort({ k: "admMeldungen", liste });
+      }
+      case "admName": case "admSperren": case "admErledigt": {
+        if (!this.istAdmin((this.zeile("SELECT code FROM spieler WHERE id = ?", ich) || {}).code)) return antwort({ k: "fehler", f: "recht" });
+        const ziel = String(d.id || "");
+        if (!ziel || ziel === ich) return antwort({ k: "fehler", f: "code" });
+        if (d.k === "admName") {
+          const s = this.zeile("SELECT code FROM spieler WHERE id = ?", ziel);
+          if (s) {
+            this.sql.exec("UPDATE spieler SET name = ? WHERE id = ?", "Batak " + s.code.slice(0, 4), ziel);
+            this.anAlle(ziel, this.profil(ziel)); this.meldeFreunden(ziel);
+          }
+        } else if (d.k === "admSperren") {
+          this.sql.exec("INSERT OR IGNORE INTO gesperrt (id, zeit) VALUES (?, ?)", ziel, jetzt);
+          const freunde = this.sql.exec("SELECT b FROM freunde WHERE a = ?", ziel).toArray().map(x => x.b);
+          this.sql.exec("DELETE FROM freunde WHERE a = ? OR b = ?", ziel, ziel);
+          this.sql.exec("DELETE FROM tagwertung WHERE id = ?", ziel);
+          for (const w of this.socketsVon(ziel)) { sende(w, { k: "gesperrt" }); w.serializeAttachment({}); try { w.close(1000, "gesperrt"); } catch {} }
+          for (const f of freunde) this.sendeFreunde(f);
+        }
+        this.sql.exec("DELETE FROM meldung WHERE ueber = ?", ziel);
+        return antwort({ k: "ok" });
+      }
       case "loeschen": {
         const freunde = this.entferne(ich);
         for (const w of this.socketsVon(ich)) { sende(w, { k: "geloescht", r: w === ws ? d.r : undefined }); w.serializeAttachment({}); try { w.close(1000, "gelöscht"); } catch {} }
@@ -259,6 +334,8 @@ export class Zentrale extends DurableObject {
     this.sql.exec("DELETE FROM freunde WHERE a = ? OR b = ?", id, id);
     this.sql.exec("DELETE FROM block WHERE a = ? OR b = ?", id, id);
     this.sql.exec("DELETE FROM meldung WHERE von = ? OR ueber = ?", id, id);
+    this.sql.exec("DELETE FROM tagwertung WHERE id = ?", id);
+    this.sql.exec("DELETE FROM gesperrt WHERE id = ?", id);
     this.sql.exec("DELETE FROM spieler WHERE id = ?", id);
     return freunde;
   }
@@ -285,6 +362,7 @@ export class Zentrale extends DurableObject {
     const vorher = this.zeile("SELECT COUNT(*) AS n FROM meldung").n;
     this.sql.exec("DELETE FROM meldung WHERE zeit IS NULL OR zeit < ?", jetzt - MELDUNG_FRIST);
     const meldungen = vorher - this.zeile("SELECT COUNT(*) AS n FROM meldung").n;
+    this.sql.exec("DELETE FROM tagwertung WHERE zeit < ?", jetzt - TAGWERTUNG_FRIST);
     return { profile: alt.length, meldungen };
   }
 

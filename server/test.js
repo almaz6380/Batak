@@ -103,6 +103,36 @@ function verbinde(pfad) {
   await warte(17000);
   check(!zusammen, "Blockierte Spieler kommen nicht an einen Tisch");
   await a2.frag({ k: "sucheAbbrechen" }); await c.frag({ k: "sucheAbbrechen" });
+  // Tages-Rangliste
+  const heute = new Date().toISOString().slice(0, 10);
+  check((await a2.frag({ k: "tagErgebnis", datum: heute, punkte: 7, stiche: 7 })).k === "ok", "Tages-Blatt: Ergebnis eintragen");
+  check((await b2.frag({ k: "tagErgebnis", datum: heute, punkte: -5, stiche: 2 })).k === "ok", "Tages-Blatt: zweites Ergebnis");
+  await a2.frag({ k: "tagErgebnis", datum: heute, punkte: 13, stiche: 13 });
+  check((await a2.frag({ k: "tagErgebnis", datum: heute, punkte: 40, stiche: 7 })).f === "daten", "Tages-Blatt: unmögliche Punkte abgelehnt");
+  check((await a2.frag({ k: "tagErgebnis", datum: "2020-01-01", punkte: 1, stiche: 1 })).f === "daten", "Tages-Blatt: altes Datum abgelehnt");
+  const rl = await b2.frag({ k: "tagListe", datum: heute });
+  const aZeile = rl.liste.find(x => x.name === "Ayla K");
+  check(aZeile && aZeile.punkte === 7 && rl.liste.indexOf(aZeile) < rl.liste.findIndex(x => x.ich) && rl.ich && rl.ich.punkte === -5,
+    "Tages-Blatt: Rangliste sortiert, nur der erste Versuch zählt, eigener Platz");
+  check(!(await c.frag({ k: "tagListe", datum: heute })).liste.some(x => x.name === "Ayla K"), "Tages-Blatt: Blockierte sehen sich nicht");
+  // Meldungen bearbeiten (nur Verwalter; lokal mit --var ADMIN_TEST:1)
+  check((await b2.frag({ k: "admMeldungen" })).f === "recht", "Meldungen: nur für Verwalter");
+  const adm = await b2.frag({ k: "testAdmin" });
+  if (adm.admin) {
+    const ml = await b2.frag({ k: "admMeldungen" });
+    const eintrag = ml.liste.find(x => x.id === pc.id);
+    check(eintrag && eintrag.n === 20 && eintrag.melder === 1 && eintrag.name === "Cem", "Meldungen: Liste mit Anzahl und Name");
+    check((await b2.frag({ k: "admName", id: pc.id })).k === "ok", "Meldungen: Namen zurücksetzen");
+    const neuName = await c.wartAuf(m => m.k === "profil");
+    check(/^Batak [A-Z2-9]{4}$/.test(neuName.name), `Meldungen: Spieler heißt jetzt ${neuName.name}`);
+    check(!(await b2.frag({ k: "admMeldungen" })).liste.some(x => x.id === pc.id), "Meldungen: erledigt verschwindet aus der Liste");
+    await a2.frag({ k: "melden", id: pc.id, grund: "name" }).catch(() => {});
+    check((await b2.frag({ k: "admSperren", id: pc.id })).k === "ok", "Meldungen: Spieler sperren");
+    check(!!(await c.wartAuf(m => m.k === "gesperrt")), "Gesperrter wird abgemeldet");
+    const c2 = verbinde("/zentrale"); await c2.auf;
+    check((await c2.frag({ k: "anmelden", id: pc.id, geheim: pc.geheim })).f === "gesperrt", "Gesperrter kann sich nicht mehr anmelden");
+    c2.zu();
+  } else console.log("INFO Verwalter-Prüfung übersprungen (Server ohne ADMIN_TEST)");
   // Löschen
   const weg = await b2.frag({ k: "loeschen" });
   check(weg.k === "geloescht", "Profil löschen");

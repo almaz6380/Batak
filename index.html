@@ -222,6 +222,31 @@ input[type=text] { width: 100%; padding: 12px; border-radius: 12px; border: 2px 
 .freundMehr button[data-a=entfernen] { background: rgba(255,255,255,.12); }
 .codeZeile { display: flex; gap: 8px; margin-top: 8px; } .codeZeile input { flex: 1; font-size: 16px; padding: 10px; } .codeZeile button { flex: none; width: auto; margin: 0; padding: 0 14px; }
 .kleinLinks { text-align: center; margin-top: 14px; font-size: 12px; opacity: .75; }
+/* Mehr von WellApps */
+.waListe { margin-top: 6px; }
+.waZeile { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.06);
+  margin-top: 6px; color: var(--creme); text-decoration: none; }
+.waZeile img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+.waZeile b { display: block; font-size: 14px; } .waZeile small { display: block; font-size: 12px; opacity: .75; }
+/* Statistik und Rangliste */
+.statListe { list-style: none; padding: 0; margin: 10px 0 0; }
+.statListe li { padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.06); margin-top: 6px; font-size: 14px; }
+.rang { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.06); margin-top: 5px; font-size: 14px; }
+.rang.ich { background: rgba(232,176,74,.2); }
+.rang .nr { width: 26px; text-align: center; font-weight: 800; color: var(--gold); }
+.rang bdi { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rang .pk { font-weight: 800; min-width: 38px; text-align: end; }
+.admEintrag { padding: 10px; border-radius: 12px; background: rgba(255,255,255,.06); margin-top: 8px; font-size: 13px; }
+.admEintrag b { font-size: 15px; }
+.admEintrag .reihe button { margin-top: 8px; padding: 9px; font-size: 13px; }
+/* Gesichtsausdrücke: freut sich / ärgert sich */
+.sitz .bild.froh { animation: froh .7s ease-out; box-shadow: 0 0 0 3px rgba(120,220,120,.55), 0 0 18px rgba(120,220,120,.7); }
+.sitz .bild.sauer { animation: sauer .6s ease-in-out; box-shadow: 0 0 0 3px rgba(230,90,70,.55), 0 0 18px rgba(230,90,70,.7); }
+.sitz .bild.sauer .foto, .sitz .bild.sauer svg { filter: saturate(1.3) sepia(.25) hue-rotate(-20deg); }
+@keyframes froh { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-8px) scale(1.08); } 70% { transform: translateY(0) scale(.98); } 100% { transform: none; } }
+@keyframes sauer { 0%, 100% { transform: none; } 20% { transform: translateX(-4px) rotate(-4deg); } 40% { transform: translateX(4px) rotate(4deg); }
+  60% { transform: translateX(-3px) rotate(-2deg); } 80% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { .sitz .bild.froh, .sitz .bild.sauer { animation: none; } }
 .kleinLinks a, .kleinLinks button { color: var(--creme); background: none; text-decoration: underline; font-size: 12px; padding: 4px; }
 .gross small { display: block; font-size: 12px; font-weight: 600; opacity: .8; }
 #einladung { position: absolute; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 56px); z-index: 45; padding: 12px;
@@ -313,9 +338,15 @@ table.tafel td.n { text-align: start; }
       <button class="zweit" id="onlineKnopf" data-t="mitFreunden"></button>
     </div>
     <button class="zweit" id="regelKnopf" data-t="regeln"></button>
+    <div class="reihe">
+      <button class="zweit" id="statKnopf" data-t="statistik"></button>
+      <button class="zweit" id="teilenKnopf" data-t="appTeilen"></button>
+    </div>
+    <div class="unter hidden" id="freiZeile" style="margin-top:8px"></div>
     <button class="zweit hidden" id="fortsetzenKnopf" data-t="fortsetzen"></button>
     <div class="stat" id="statZeile"></div>
     <div class="kleinLinks hidden" id="werbeLinks"><button id="werbeEinst" data-t="werbeEinstellungen"></button></div>
+    <div id="wellappsBereich"></div>
   </div>
 
   <!-- Online -->
@@ -333,6 +364,7 @@ table.tafel td.n { text-align: start; }
     <button class="zweit" id="hostKnopf" data-t="eroeffnen"></button>
     <div class="codeZeile"><input type="text" id="codeFeld" inputmode="numeric" maxlength="4" data-tp="codePlatzhalter"><button class="zweit" id="joinKnopf" data-t="beitreten"></button></div>
     <div class="status" id="onlineStatus"></div>
+    <button class="zweit hidden" id="admKnopf" data-t="admKnopf"></button>
     <button class="zweit" id="onlineZurueck" data-t="zurueck"></button>
     <div class="kleinLinks"><a href="datenschutz.html" target="_blank" rel="noopener" data-t="datenschutz"></a> · <a href="impressum.html" target="_blank" rel="noopener" data-t="impressum"></a> · <button id="profilLoeschen" data-t="profilLoeschen"></button></div>
   </div>
@@ -367,6 +399,9 @@ table.tafel td.n { text-align: start; }
     <button class="gross" id="regelZurueck" data-t="verstanden"></button>
     <div class="kleinLinks"><a href="datenschutz.html" target="_blank" rel="noopener" data-t="datenschutz"></a> · <a href="impressum.html" target="_blank" rel="noopener" data-t="impressum"></a></div>
   </div>
+  <div class="voll hidden" id="statPanel"></div>
+  <div class="voll hidden" id="ranglistePanel"></div>
+  <div class="voll hidden" id="admPanel"></div>
 </div>
 <script>
 "use strict";
@@ -832,6 +867,64 @@ de: {
   regeln: "📖 Regeln",
   fortsetzen: "↩ Zurück zur laufenden Partie",
   statZeile: "Partien: {p} · Siege: {s}",
+  statistik: "Statistik",
+  appTeilen: "App teilen",
+  appTeilenText: "Spiel Batak mit mir – mit Kaffeehaus-Gegnern, Trainer und Tages-Blatt:",
+  teilenDanke: "Danke fürs Teilen! 24 Stunden lang: Trainer ohne Video und keine Werbung beim Öffnen.",
+  teilenSchon: "Danke fürs Teilen! Die Belohnung gibt es einmal am Tag.",
+  freiBis: "Trainer frei und werbefrei bis {zeit}",
+  statTitel: "Deine Statistik",
+  statLeer: "Noch keine fertige Partie. Spiel eine Runde!",
+  statSpielart: "Spielart",
+  statPartien: "Partien",
+  statSiege: "Siege",
+  statQuote: "Quote",
+  statGesamt: "Gesamt",
+  statRunden: "Gespielte Runden: {n}",
+  statGebote: "Eigene Gebote erfüllt: {ok} von {n} ({q} %)",
+  statHoechst: "Höchstes erfülltes Gebot: {g}",
+  statBatar: "Batar: {n}",
+  statOnline: "Online-Partien als Gastgeber: {n}",
+  statTag: "Tages-Blatt gespielt: {n} · bestes Ergebnis: {p}",
+  statLieblings: "Am häufigsten besiegt: {name} ({n}×)",
+  statHinweis: "Gezählt werden fertige Partien gegen den Computer und online als Gastgeber. Alles bleibt auf deinem Handy.",
+  rangliste: "Rangliste",
+  ranglisteTitel: "Tages-Blatt vom {datum}",
+  ranglisteLeer: "Noch niemand eingetragen. Sei die Erste oder der Erste!",
+  ranglisteProfil: "Für die Rangliste brauchst du ein Online-Profil (Name und Freundescode). Es wird im Online-Bereich angelegt.",
+  ranglisteMitmachen: "Profil anlegen",
+  ranglisteDein: "Dein Platz: {p} von {n}",
+  ranglisteNochNicht: "Spiel das heutige Tages-Blatt, dann stehst du hier.",
+  ranglisteErster: "Es zählt nur der erste Versuch des Tages.",
+  ranglisteLaedt: "Lade Rangliste …",
+  admKnopf: "Meldungen bearbeiten",
+  admTitel: "Gemeldete Spieler",
+  admLeer: "Keine offenen Meldungen.",
+  admZeile: "Meldungen: {n} · Melder: {m} · zuletzt {datum}",
+  admName: "Namen zurücksetzen",
+  admSperren: "Sperren",
+  admErledigt: "Erledigt",
+  admSperrenFrage: "{name} wirklich sperren? Das Profil kann danach nicht mehr online spielen.",
+  admGesperrt: "gesperrt",
+  admOk: "Erledigt.",
+  profilGesperrt: "Dieses Profil wurde nach Meldungen gesperrt.",
+  wa_titel: "Mehr von WellApps",
+  wa_wellapps: "Alle unsere Spiele gratis im Browser",
+  wa_mahjong: "Mahjong-Solitaire, Duelle & Riichi",
+  wa_fixthemix: "Farben sortieren in der Saftbar",
+  wa_anigosha: "Anime-Quiz & Duelle",
+  wa_swaply: "Schlechte Gewohnheiten tauschen",
+  wa_weltgeschichte: "Epochen, Zeitleiste & Quiz",
+  wa_watten: "Kartenspiele mit dem doppeldeutschen Blatt",
+  wa_fullrep: "Training & Ernährung tracken",
+  wa_schach: "Schach lernen, Rätsel & Online-Partien",
+  wa_wormattack: "Wurm-Duelle in der Arena",
+  wa_loonpop: "Ballon-Abenteuer mit dem Laubgebläse",
+  wa_calcumeter: "Rechner, Währungen & Einheiten",
+  wa_tagebuch: "Privates Tagebuch mit Zeitkapsel",
+  wa_nWeltgeschichte: "Weltgeschichte",
+  wa_nSchach: "Schach Universität",
+  wa_nTagebuch: "Daily Journal",
   partner: "Partner",
   du: "Du",
   gast: "Gast",
@@ -1156,6 +1249,64 @@ tr: {
   regeln: "📖 Kurallar",
   fortsetzen: "↩ Süren oyuna dön",
   statZeile: "Oyun: {p} · Galibiyet: {s}",
+  statistik: "İstatistik",
+  appTeilen: "Uygulamayı paylaş",
+  appTeilenText: "Benimle Batak oyna – kahvehane rakipleri, antrenör ve günün eli:",
+  teilenDanke: "Paylaştığın için teşekkürler! 24 saat boyunca: videosuz antrenör ve açılışta reklam yok.",
+  teilenSchon: "Paylaştığın için teşekkürler! Ödül günde bir kez verilir.",
+  freiBis: "Antrenör serbest, reklam yok: {zeit} saatine kadar",
+  statTitel: "İstatistiğin",
+  statLeer: "Henüz biten oyun yok. Bir el oyna!",
+  statSpielart: "Oyun türü",
+  statPartien: "Oyun",
+  statSiege: "Galibiyet",
+  statQuote: "Oran",
+  statGesamt: "Toplam",
+  statRunden: "Oynanan el: {n}",
+  statGebote: "Kendi ihalen tuttu: {ok} / {n} (%{q})",
+  statHoechst: "Tutturulan en yüksek ihale: {g}",
+  statBatar: "Batma: {n}",
+  statOnline: "Ev sahibi olarak çevrimiçi oyun: {n}",
+  statTag: "Günün eli oynandı: {n} · en iyi sonuç: {p}",
+  statLieblings: "En çok yendiğin: {name} ({n} kez)",
+  statHinweis: "Bilgisayara karşı ve çevrimiçi ev sahibi olarak bitirilen oyunlar sayılır. Her şey telefonunda kalır.",
+  rangliste: "Sıralama",
+  ranglisteTitel: "Günün eli: {datum}",
+  ranglisteLeer: "Henüz kimse yok. İlk sen ol!",
+  ranglisteProfil: "Sıralama için çevrimiçi bir profil (isim ve arkadaş kodu) gerekir. Profil, çevrimiçi bölümde oluşturulur.",
+  ranglisteMitmachen: "Profil oluştur",
+  ranglisteDein: "Sıran: {p} / {n}",
+  ranglisteNochNicht: "Bugünün elini oyna, sen de burada yer al.",
+  ranglisteErster: "Sadece günün ilk denemesi sayılır.",
+  ranglisteLaedt: "Sıralama yükleniyor …",
+  admKnopf: "Şikâyetleri işle",
+  admTitel: "Şikâyet edilen oyuncular",
+  admLeer: "Açık şikâyet yok.",
+  admZeile: "Şikâyet: {n} · Şikâyet eden: {m} · son: {datum}",
+  admName: "İsmi sıfırla",
+  admSperren: "Yasakla",
+  admErledigt: "Tamam",
+  admSperrenFrage: "{name} gerçekten yasaklansın mı? Bu profil artık çevrimiçi oynayamaz.",
+  admGesperrt: "yasaklı",
+  admOk: "Tamamlandı.",
+  profilGesperrt: "Bu profil şikâyetler nedeniyle yasaklandı.",
+  wa_titel: "WellApps’ten daha fazlası",
+  wa_wellapps: "Tüm oyunlarımız tarayıcıda ücretsiz",
+  wa_mahjong: "Mahjong solitaire, düellolar ve Riichi",
+  wa_fixthemix: "Meyve suyu barında renk sıralama",
+  wa_anigosha: "Anime bilgi yarışması ve düellolar",
+  wa_swaply: "Kötü alışkanlıkları iyileriyle değiştir",
+  wa_weltgeschichte: "Çağlar, zaman çizelgesi ve quiz",
+  wa_watten: "Klasik Alp kart oyunları",
+  wa_fullrep: "Antrenman ve beslenme takibi",
+  wa_schach: "Satranç öğren, bulmacalar ve online oyunlar",
+  wa_wormattack: "Arenada solucan düelloları",
+  wa_loonpop: "Yaprak üfleyiciyle balon macerası",
+  wa_calcumeter: "Hesap makinesi, döviz ve birimler",
+  wa_tagebuch: "Zaman kapsüllü özel günlük",
+  wa_nWeltgeschichte: "Dünya Tarihi",
+  wa_nSchach: "Chess University",
+  wa_nTagebuch: "Daily Journal",
   partner: "Eş",
   du: "Sen",
   gast: "Misafir",
@@ -1480,6 +1631,64 @@ en: {
   regeln: "📖 Rules",
   fortsetzen: "↩ Back to the current game",
   statZeile: "Games: {p} · Wins: {s}",
+  statistik: "Statistics",
+  appTeilen: "Share the app",
+  appTeilenText: "Play Batak with me – with coffee-house opponents, a coach and the daily hand:",
+  teilenDanke: "Thanks for sharing! For 24 hours: coach without videos and no ads when you open the app.",
+  teilenSchon: "Thanks for sharing! The reward comes once a day.",
+  freiBis: "Coach free and ad-free until {zeit}",
+  statTitel: "Your statistics",
+  statLeer: "No finished game yet. Play a round!",
+  statSpielart: "Game",
+  statPartien: "Games",
+  statSiege: "Wins",
+  statQuote: "Rate",
+  statGesamt: "Total",
+  statRunden: "Rounds played: {n}",
+  statGebote: "Own bids made: {ok} of {n} ({q} %)",
+  statHoechst: "Highest bid made: {g}",
+  statBatar: "Batar: {n}",
+  statOnline: "Online games as host: {n}",
+  statTag: "Daily hand played: {n} · best result: {p}",
+  statLieblings: "Beaten most often: {name} ({n}×)",
+  statHinweis: "Finished games against the computer and online games you host are counted. Everything stays on your phone.",
+  rangliste: "Leaderboard",
+  ranglisteTitel: "Daily hand of {datum}",
+  ranglisteLeer: "Nobody here yet. Be the first!",
+  ranglisteProfil: "The leaderboard needs an online profile (name and friend code). It is created in the online section.",
+  ranglisteMitmachen: "Create profile",
+  ranglisteDein: "Your place: {p} of {n}",
+  ranglisteNochNicht: "Play today's daily hand and you will be listed here.",
+  ranglisteErster: "Only your first attempt of the day counts.",
+  ranglisteLaedt: "Loading leaderboard …",
+  admKnopf: "Handle reports",
+  admTitel: "Reported players",
+  admLeer: "No open reports.",
+  admZeile: "Reports: {n} · reporters: {m} · last {datum}",
+  admName: "Reset name",
+  admSperren: "Ban",
+  admErledigt: "Done",
+  admSperrenFrage: "Really ban {name}? The profile will no longer be able to play online.",
+  admGesperrt: "banned",
+  admOk: "Done.",
+  profilGesperrt: "This profile was banned after reports.",
+  wa_titel: "More from WellApps",
+  wa_wellapps: "All our games free in your browser",
+  wa_mahjong: "Mahjong solitaire, duels & Riichi",
+  wa_fixthemix: "Colour sorting at the juice bar",
+  wa_anigosha: "Anime quiz & duels",
+  wa_swaply: "Swap bad habits for good ones",
+  wa_weltgeschichte: "Eras, timeline & quiz",
+  wa_watten: "Classic Alpine card games",
+  wa_fullrep: "Workout & nutrition tracker",
+  wa_schach: "Learn chess, puzzles & online games",
+  wa_wormattack: "Worm duels in the arena",
+  wa_loonpop: "Balloon adventure with a leaf blower",
+  wa_calcumeter: "Calculator, currencies & units",
+  wa_tagebuch: "Private diary with time capsule",
+  wa_nWeltgeschichte: "World History",
+  wa_nSchach: "Chess University",
+  wa_nTagebuch: "Daily Journal",
   partner: "Partner",
   du: "You",
   gast: "Guest",
@@ -1804,6 +2013,64 @@ ar: {
   regeln: "📖 القواعد",
   fortsetzen: "↩ العودة إلى المباراة الحالية",
   statZeile: "المباريات: {p} · الانتصارات: {s}",
+  statistik: "الإحصائيات",
+  appTeilen: "شارك التطبيق",
+  appTeilenText: "العب معي باتاك – مع خصوم المقهى والمدرّب ويد اليوم:",
+  teilenDanke: "شكرًا على المشاركة! لمدة 24 ساعة: المدرّب بدون فيديو ولا إعلانات عند فتح التطبيق.",
+  teilenSchon: "شكرًا على المشاركة! المكافأة مرة واحدة في اليوم.",
+  freiBis: "المدرّب مجاني وبدون إعلانات حتى {zeit}",
+  statTitel: "إحصائياتك",
+  statLeer: "لا توجد مباراة منتهية بعد. العب جولة!",
+  statSpielart: "نوع اللعبة",
+  statPartien: "المباريات",
+  statSiege: "الانتصارات",
+  statQuote: "النسبة",
+  statGesamt: "المجموع",
+  statRunden: "الجولات الملعوبة: {n}",
+  statGebote: "مزايداتك الناجحة: {ok} من {n} ({q} %)",
+  statHoechst: "أعلى مزايدة ناجحة: {g}",
+  statBatar: "باتار: {n}",
+  statOnline: "مباريات عبر الإنترنت كمضيف: {n}",
+  statTag: "يد اليوم لُعبت: {n} · أفضل نتيجة: {p}",
+  statLieblings: "الأكثر هزيمة على يدك: {name} ({n}×)",
+  statHinweis: "تُحسب المباريات المنتهية ضد الكمبيوتر وعبر الإنترنت كمضيف. كل شيء يبقى على هاتفك.",
+  rangliste: "الترتيب",
+  ranglisteTitel: "يد اليوم بتاريخ {datum}",
+  ranglisteLeer: "لا أحد هنا بعد. كن الأول!",
+  ranglisteProfil: "تحتاج للترتيب إلى ملف شخصي عبر الإنترنت (اسم ورمز صديق). يُنشأ في قسم اللعب عبر الإنترنت.",
+  ranglisteMitmachen: "إنشاء ملف شخصي",
+  ranglisteDein: "مركزك: {p} من {n}",
+  ranglisteNochNicht: "العب يد اليوم لتظهر هنا.",
+  ranglisteErster: "تُحسب المحاولة الأولى في اليوم فقط.",
+  ranglisteLaedt: "جارٍ تحميل الترتيب …",
+  admKnopf: "معالجة البلاغات",
+  admTitel: "اللاعبون المبلَّغ عنهم",
+  admLeer: "لا توجد بلاغات مفتوحة.",
+  admZeile: "البلاغات: {n} · المبلِّغون: {m} · آخرها {datum}",
+  admName: "إعادة تعيين الاسم",
+  admSperren: "حظر",
+  admErledigt: "تم",
+  admSperrenFrage: "هل تريد حقًا حظر {name}؟ لن يتمكن الملف بعدها من اللعب عبر الإنترنت.",
+  admGesperrt: "محظور",
+  admOk: "تم.",
+  profilGesperrt: "تم حظر هذا الملف بعد بلاغات.",
+  wa_titel: "المزيد من WellApps",
+  wa_wellapps: "كل ألعابنا مجانًا في المتصفح",
+  wa_mahjong: "ماهجونغ سوليتير ومبارزات وريتشي",
+  wa_fixthemix: "فرز الألوان في بار العصائر",
+  wa_anigosha: "اختبار أنمي ومبارزات",
+  wa_swaply: "استبدل العادات السيئة بعادات جيدة",
+  wa_weltgeschichte: "عصور وخط زمني واختبارات",
+  wa_watten: "ألعاب ورق كلاسيكية من جبال الألب",
+  wa_fullrep: "متتبع التمارين والتغذية",
+  wa_schach: "تعلّم الشطرنج والألغاز والمباريات عبر الإنترنت",
+  wa_wormattack: "مبارزات الديدان في الحلبة",
+  wa_loonpop: "مغامرة بالون مع منفاخ الأوراق",
+  wa_calcumeter: "آلة حاسبة وعملات ووحدات",
+  wa_tagebuch: "مذكرات خاصة مع كبسولة زمنية",
+  wa_nWeltgeschichte: "تاريخ العالم",
+  wa_nSchach: "Chess University",
+  wa_nTagebuch: "Daily Journal",
   partner: "الشريك",
   du: "أنت",
   gast: "ضيف",
@@ -2128,6 +2395,64 @@ fa: {
   regeln: "📖 قوانین",
   fortsetzen: "↩ برگشت به بازی جاری",
   statZeile: "بازی‌ها: {p} · بردها: {s}",
+  statistik: "آمار",
+  appTeilen: "اشتراک‌گذاری برنامه",
+  appTeilenText: "با من باتاک بازی کن – با حریفان قهوه‌خانه، مربی و دست روز:",
+  teilenDanke: "ممنون از اشتراک‌گذاری! به مدت ۲۴ ساعت: مربی بدون ویدیو و بدون تبلیغ هنگام باز کردن برنامه.",
+  teilenSchon: "ممنون از اشتراک‌گذاری! پاداش روزی یک بار داده می‌شود.",
+  freiBis: "مربی رایگان و بدون تبلیغ تا {zeit}",
+  statTitel: "آمار تو",
+  statLeer: "هنوز بازی تمام‌شده‌ای نداری. یک دست بازی کن!",
+  statSpielart: "نوع بازی",
+  statPartien: "بازی‌ها",
+  statSiege: "بردها",
+  statQuote: "درصد",
+  statGesamt: "مجموع",
+  statRunden: "دست‌های بازی‌شده: {n}",
+  statGebote: "پیشنهادهای موفق خودت: {ok} از {n} ({q} %)",
+  statHoechst: "بالاترین پیشنهاد موفق: {g}",
+  statBatar: "باتار: {n}",
+  statOnline: "بازی‌های آنلاین به‌عنوان میزبان: {n}",
+  statTag: "دست روز بازی شد: {n} · بهترین نتیجه: {p}",
+  statLieblings: "بیشترین شکست‌خورده از تو: {name} ({n}×)",
+  statHinweis: "بازی‌های تمام‌شده مقابل رایانه و بازی‌های آنلاینی که میزبانشان هستی شمرده می‌شوند. همه چیز روی گوشی تو می‌ماند.",
+  rangliste: "رده‌بندی",
+  ranglisteTitel: "دست روز {datum}",
+  ranglisteLeer: "هنوز کسی ثبت نشده. اولین نفر باش!",
+  ranglisteProfil: "برای رده‌بندی به یک نمایه آنلاین (نام و کد دوست) نیاز داری. در بخش آنلاین ساخته می‌شود.",
+  ranglisteMitmachen: "ساخت نمایه",
+  ranglisteDein: "رتبه تو: {p} از {n}",
+  ranglisteNochNicht: "دست امروز را بازی کن تا اینجا دیده شوی.",
+  ranglisteErster: "فقط اولین تلاش روز حساب می‌شود.",
+  ranglisteLaedt: "در حال بارگیری رده‌بندی …",
+  admKnopf: "رسیدگی به گزارش‌ها",
+  admTitel: "بازیکنان گزارش‌شده",
+  admLeer: "گزارش بازی وجود ندارد.",
+  admZeile: "گزارش‌ها: {n} · گزارش‌دهندگان: {m} · آخرین {datum}",
+  admName: "بازنشانی نام",
+  admSperren: "مسدود کردن",
+  admErledigt: "انجام شد",
+  admSperrenFrage: "واقعاً {name} مسدود شود؟ این نمایه دیگر نمی‌تواند آنلاین بازی کند.",
+  admGesperrt: "مسدود",
+  admOk: "انجام شد.",
+  profilGesperrt: "این نمایه پس از گزارش‌ها مسدود شد.",
+  wa_titel: "برنامه‌های بیشتر از WellApps",
+  wa_wellapps: "همه بازی‌های ما رایگان در مرورگر",
+  wa_mahjong: "ماهجونگ سولیتر، دوئل و ریچی",
+  wa_fixthemix: "مرتب کردن رنگ‌ها در آبمیوه‌فروشی",
+  wa_anigosha: "مسابقه انیمه و دوئل",
+  wa_swaply: "عادت‌های بد را عوض کن",
+  wa_weltgeschichte: "دوره‌ها، خط زمان و مسابقه",
+  wa_watten: "بازی‌های ورق کلاسیک آلپی",
+  wa_fullrep: "ثبت تمرین و تغذیه",
+  wa_schach: "یادگیری شطرنج، معما و بازی آنلاین",
+  wa_wormattack: "دوئل کرم‌ها در میدان",
+  wa_loonpop: "ماجراجویی بادکنک با دمنده برگ",
+  wa_calcumeter: "ماشین حساب، ارز و واحدها",
+  wa_tagebuch: "دفتر خاطرات خصوصی با کپسول زمان",
+  wa_nWeltgeschichte: "World History",
+  wa_nSchach: "Chess University",
+  wa_nTagebuch: "Daily Journal",
   partner: "یار",
   du: "تو",
   gast: "مهمان",
@@ -2452,6 +2777,64 @@ ku: {
   regeln: "📖 Rêgez",
   fortsetzen: "↩ Vegere lîstika niha",
   statZeile: "Lîstik: {p} · Serkeftin: {s}",
+  statistik: "Statîstîk",
+  appTeilen: "Sepanê parve bike",
+  appTeilenText: "Bi min re Batak bilîze – bi hevrikên qehwexaneyê, rahêner û desta rojê:",
+  teilenDanke: "Spas ji bo parvekirinê! 24 saetan: rahêner bê vîdyo û dema vekirinê reklam tune.",
+  teilenSchon: "Spas ji bo parvekirinê! Xelat rojê carekê tê dayîn.",
+  freiBis: "Rahêner belaş û bê reklam heta {zeit}",
+  statTitel: "Statîstîka te",
+  statLeer: "Hîn lîstikek qediyayî tune. Destekê bilîze!",
+  statSpielart: "Cureyê lîstikê",
+  statPartien: "Lîstik",
+  statSiege: "Serkeftin",
+  statQuote: "Rêje",
+  statGesamt: "Hemû",
+  statRunden: "Destên lîstî: {n}",
+  statGebote: "Pêşniyarên te yên bicîhatî: {ok} ji {n} ({q} %)",
+  statHoechst: "Pêşniyara herî bilind a bicîhatî: {g}",
+  statBatar: "Batar: {n}",
+  statOnline: "Lîstikên serhêl wek mazûvan: {n}",
+  statTag: "Desta rojê hate lîstin: {n} · encama herî baş: {p}",
+  statLieblings: "Yê ku te herî zêde têk bir: {name} ({n}×)",
+  statHinweis: "Lîstikên qediyayî li dijî komputerê û yên serhêl ku tu mazûvan î têne hejmartin. Her tişt li ser telefona te dimîne.",
+  rangliste: "Rêzbend",
+  ranglisteTitel: "Desta rojê ya {datum}",
+  ranglisteLeer: "Hîn kes tune. Bibe yê yekem!",
+  ranglisteProfil: "Ji bo rêzbendê profîleke serhêl (nav û koda hevalan) pêwîst e. Ew di beşa serhêl de tê çêkirin.",
+  ranglisteMitmachen: "Profîl çêke",
+  ranglisteDein: "Cihê te: {p} ji {n}",
+  ranglisteNochNicht: "Desta îro bilîze, wê demê tu jî li vir î.",
+  ranglisteErster: "Tenê ceribandina yekem a rojê tê hejmartin.",
+  ranglisteLaedt: "Rêzbend tê barkirin …",
+  admKnopf: "Gilîyan bişopîne",
+  admTitel: "Lîstikvanên gilîkirî",
+  admLeer: "Gilîyên vekirî tune ne.",
+  admZeile: "Gilî: {n} · gilîker: {m} · dawî {datum}",
+  admName: "Navê vegerîne",
+  admSperren: "Qedexe bike",
+  admErledigt: "Qediya",
+  admSperrenFrage: "Bi rastî {name} qedexe bibe? Piştre ev profîl nikare serhêl bilîze.",
+  admGesperrt: "qedexe",
+  admOk: "Qediya.",
+  profilGesperrt: "Ev profîl piştî gilîyan hate qedexekirin.",
+  wa_titel: "Zêdetir ji WellApps",
+  wa_wellapps: "Hemû lîstikên me belaş di gerokê de",
+  wa_mahjong: "Mahjong solitaire, duel û Riichi",
+  wa_fixthemix: "Rengan li bara ava fêkiyan rêz bike",
+  wa_anigosha: "Quiza anime û duel",
+  wa_swaply: "Adetên xirab biguherîne",
+  wa_weltgeschichte: "Serdem, demnîşan û quiz",
+  wa_watten: "Lîstikên qertan ên Alpî",
+  wa_fullrep: "Werzîş û xwarinê bişopîne",
+  wa_schach: "Satrancê hîn bibe, mamik û lîstikên serhêl",
+  wa_wormattack: "Duelên kurman li meydanê",
+  wa_loonpop: "Serpêhatiya balonê bi bayêka pelan",
+  wa_calcumeter: "Hesabker, dirav û yekîne",
+  wa_tagebuch: "Rojnivîska taybet bi kapsula demê",
+  wa_nWeltgeschichte: "World History",
+  wa_nSchach: "Chess University",
+  wa_nTagebuch: "Daily Journal",
   partner: "Hevpar",
   du: "Tu",
   gast: "Mêvan",
@@ -2776,6 +3159,64 @@ fr: {
   regeln: "📖 Règles",
   fortsetzen: "↩ Reprendre la partie",
   statZeile: "Parties : {p} · Victoires : {s}",
+  statistik: "Statistiques",
+  appTeilen: "Partager l’appli",
+  appTeilenText: "Joue au Batak avec moi – adversaires du café, entraîneur et donne du jour :",
+  teilenDanke: "Merci pour le partage ! Pendant 24 heures : entraîneur sans vidéo et pas de pub à l’ouverture.",
+  teilenSchon: "Merci pour le partage ! La récompense est donnée une fois par jour.",
+  freiBis: "Entraîneur libre et sans pub jusqu’à {zeit}",
+  statTitel: "Tes statistiques",
+  statLeer: "Pas encore de partie terminée. Joue une donne !",
+  statSpielart: "Variante",
+  statPartien: "Parties",
+  statSiege: "Victoires",
+  statQuote: "Taux",
+  statGesamt: "Total",
+  statRunden: "Donnes jouées : {n}",
+  statGebote: "Enchères réussies : {ok} sur {n} ({q} %)",
+  statHoechst: "Plus haute enchère réussie : {g}",
+  statBatar: "Batar : {n}",
+  statOnline: "Parties en ligne comme hôte : {n}",
+  statTag: "Donne du jour jouée : {n} · meilleur résultat : {p}",
+  statLieblings: "Le plus souvent battu : {name} ({n}×)",
+  statHinweis: "Sont comptées les parties terminées contre l’ordinateur et en ligne comme hôte. Tout reste sur ton téléphone.",
+  rangliste: "Classement",
+  ranglisteTitel: "Donne du jour du {datum}",
+  ranglisteLeer: "Personne pour l’instant. Sois le premier !",
+  ranglisteProfil: "Le classement nécessite un profil en ligne (nom et code ami). Il se crée dans la partie en ligne.",
+  ranglisteMitmachen: "Créer un profil",
+  ranglisteDein: "Ta place : {p} sur {n}",
+  ranglisteNochNicht: "Joue la donne du jour pour apparaître ici.",
+  ranglisteErster: "Seule la première tentative du jour compte.",
+  ranglisteLaedt: "Chargement du classement …",
+  admKnopf: "Traiter les signalements",
+  admTitel: "Joueurs signalés",
+  admLeer: "Aucun signalement ouvert.",
+  admZeile: "Signalements : {n} · signaleurs : {m} · dernier {datum}",
+  admName: "Réinitialiser le nom",
+  admSperren: "Bannir",
+  admErledigt: "Traité",
+  admSperrenFrage: "Vraiment bannir {name} ? Le profil ne pourra plus jouer en ligne.",
+  admGesperrt: "banni",
+  admOk: "Traité.",
+  profilGesperrt: "Ce profil a été banni après des signalements.",
+  wa_titel: "Plus de WellApps",
+  wa_wellapps: "Tous nos jeux gratuits dans le navigateur",
+  wa_mahjong: "Mahjong solitaire, duels et Riichi",
+  wa_fixthemix: "Trier les couleurs au bar à jus",
+  wa_anigosha: "Quiz anime et duels",
+  wa_swaply: "Remplace tes mauvaises habitudes",
+  wa_weltgeschichte: "Époques, frise chronologique et quiz",
+  wa_watten: "Jeux de cartes alpins classiques",
+  wa_fullrep: "Suivi d’entraînement et de nutrition",
+  wa_schach: "Apprendre les échecs, puzzles et parties en ligne",
+  wa_wormattack: "Duels de vers dans l’arène",
+  wa_loonpop: "Aventure en ballon avec un souffleur",
+  wa_calcumeter: "Calculatrice, devises et unités",
+  wa_tagebuch: "Journal intime avec capsule temporelle",
+  wa_nWeltgeschichte: "Histoire du monde",
+  wa_nSchach: "Chess University",
+  wa_nTagebuch: "Daily Journal",
   partner: "Partenaire",
   du: "Toi",
   gast: "Invité",
@@ -3100,6 +3541,64 @@ es: {
   regeln: "📖 Reglas",
   fortsetzen: "↩ Volver a la partida",
   statZeile: "Partidas: {p} · Victorias: {s}",
+  statistik: "Estadísticas",
+  appTeilen: "Compartir la app",
+  appTeilenText: "Juega al Batak conmigo, con rivales del café, entrenador y la mano del día:",
+  teilenDanke: "¡Gracias por compartir! Durante 24 horas: entrenador sin vídeo y sin anuncios al abrir la app.",
+  teilenSchon: "¡Gracias por compartir! La recompensa se da una vez al día.",
+  freiBis: "Entrenador libre y sin anuncios hasta {zeit}",
+  statTitel: "Tus estadísticas",
+  statLeer: "Aún no hay partidas terminadas. ¡Juega una mano!",
+  statSpielart: "Modalidad",
+  statPartien: "Partidas",
+  statSiege: "Victorias",
+  statQuote: "Porcentaje",
+  statGesamt: "Total",
+  statRunden: "Manos jugadas: {n}",
+  statGebote: "Apuestas propias cumplidas: {ok} de {n} ({q} %)",
+  statHoechst: "Apuesta más alta cumplida: {g}",
+  statBatar: "Batar: {n}",
+  statOnline: "Partidas online como anfitrión: {n}",
+  statTag: "Mano del día jugada: {n} · mejor resultado: {p}",
+  statLieblings: "Al que más has vencido: {name} ({n}×)",
+  statHinweis: "Se cuentan las partidas terminadas contra el ordenador y online como anfitrión. Todo se queda en tu móvil.",
+  rangliste: "Clasificación",
+  ranglisteTitel: "Mano del día {datum}",
+  ranglisteLeer: "Aún no hay nadie. ¡Sé el primero!",
+  ranglisteProfil: "Para la clasificación necesitas un perfil online (nombre y código de amigo). Se crea en la sección online.",
+  ranglisteMitmachen: "Crear perfil",
+  ranglisteDein: "Tu puesto: {p} de {n}",
+  ranglisteNochNicht: "Juega la mano de hoy y aparecerás aquí.",
+  ranglisteErster: "Solo cuenta el primer intento del día.",
+  ranglisteLaedt: "Cargando clasificación …",
+  admKnopf: "Gestionar denuncias",
+  admTitel: "Jugadores denunciados",
+  admLeer: "No hay denuncias abiertas.",
+  admZeile: "Denuncias: {n} · denunciantes: {m} · última {datum}",
+  admName: "Restablecer nombre",
+  admSperren: "Bloquear cuenta",
+  admErledigt: "Hecho",
+  admSperrenFrage: "¿Seguro que quieres bloquear a {name}? El perfil ya no podrá jugar online.",
+  admGesperrt: "bloqueado",
+  admOk: "Hecho.",
+  profilGesperrt: "Este perfil ha sido bloqueado tras varias denuncias.",
+  wa_titel: "Más de WellApps",
+  wa_wellapps: "Todos nuestros juegos gratis en el navegador",
+  wa_mahjong: "Solitario mahjong, duelos y Riichi",
+  wa_fixthemix: "Ordena colores en el bar de zumos",
+  wa_anigosha: "Quiz de anime y duelos",
+  wa_swaply: "Cambia malos hábitos por buenos",
+  wa_weltgeschichte: "Épocas, línea del tiempo y quiz",
+  wa_watten: "Juegos de cartas clásicos de los Alpes",
+  wa_fullrep: "Registro de entrenamiento y nutrición",
+  wa_schach: "Aprende ajedrez, problemas y partidas online",
+  wa_wormattack: "Duelos de gusanos en la arena",
+  wa_loonpop: "Aventura en globo con un soplador de hojas",
+  wa_calcumeter: "Calculadora, divisas y unidades",
+  wa_tagebuch: "Diario privado con cápsula del tiempo",
+  wa_nWeltgeschichte: "Historia Universal",
+  wa_nSchach: "Chess University",
+  wa_nTagebuch: "Daily Journal",
   partner: "Pareja",
   du: "Tú",
   gast: "Invitado",
@@ -3424,6 +3923,64 @@ it: {
   regeln: "📖 Regole",
   fortsetzen: "↩ Torna alla partita",
   statZeile: "Partite: {p} · Vittorie: {s}",
+  statistik: "Statistiche",
+  appTeilen: "Condividi l’app",
+  appTeilenText: "Gioca a Batak con me – avversari del caffè, allenatore e mano del giorno:",
+  teilenDanke: "Grazie per la condivisione! Per 24 ore: allenatore senza video e nessuna pubblicità all’apertura.",
+  teilenSchon: "Grazie per la condivisione! Il premio arriva una volta al giorno.",
+  freiBis: "Allenatore libero e senza pubblicità fino a {zeit}",
+  statTitel: "Le tue statistiche",
+  statLeer: "Nessuna partita finita. Gioca una mano!",
+  statSpielart: "Variante",
+  statPartien: "Partite",
+  statSiege: "Vittorie",
+  statQuote: "Percentuale",
+  statGesamt: "Totale",
+  statRunden: "Mani giocate: {n}",
+  statGebote: "Offerte proprie riuscite: {ok} su {n} ({q} %)",
+  statHoechst: "Offerta più alta riuscita: {g}",
+  statBatar: "Batar: {n}",
+  statOnline: "Partite online come host: {n}",
+  statTag: "Mano del giorno giocata: {n} · miglior risultato: {p}",
+  statLieblings: "Battuto più spesso: {name} ({n}×)",
+  statHinweis: "Contano le partite finite contro il computer e online come host. Tutto resta sul tuo telefono.",
+  rangliste: "Classifica",
+  ranglisteTitel: "Mano del giorno del {datum}",
+  ranglisteLeer: "Ancora nessuno. Sii il primo!",
+  ranglisteProfil: "Per la classifica serve un profilo online (nome e codice amico). Si crea nella sezione online.",
+  ranglisteMitmachen: "Crea profilo",
+  ranglisteDein: "Il tuo posto: {p} su {n}",
+  ranglisteNochNicht: "Gioca la mano di oggi per comparire qui.",
+  ranglisteErster: "Conta solo il primo tentativo del giorno.",
+  ranglisteLaedt: "Caricamento classifica …",
+  admKnopf: "Gestisci segnalazioni",
+  admTitel: "Giocatori segnalati",
+  admLeer: "Nessuna segnalazione aperta.",
+  admZeile: "Segnalazioni: {n} · segnalatori: {m} · ultima {datum}",
+  admName: "Reimposta nome",
+  admSperren: "Banna",
+  admErledigt: "Fatto",
+  admSperrenFrage: "Bannare davvero {name}? Il profilo non potrà più giocare online.",
+  admGesperrt: "bannato",
+  admOk: "Fatto.",
+  profilGesperrt: "Questo profilo è stato bannato dopo alcune segnalazioni.",
+  wa_titel: "Altro da WellApps",
+  wa_wellapps: "Tutti i nostri giochi gratis nel browser",
+  wa_mahjong: "Mahjong solitario, duelli e Riichi",
+  wa_fixthemix: "Ordina i colori al bar dei succhi",
+  wa_anigosha: "Quiz sugli anime e duelli",
+  wa_swaply: "Sostituisci le cattive abitudini",
+  wa_weltgeschichte: "Epoche, linea del tempo e quiz",
+  wa_watten: "Giochi di carte classici delle Alpi",
+  wa_fullrep: "Diario di allenamento e alimentazione",
+  wa_schach: "Impara gli scacchi, puzzle e partite online",
+  wa_wormattack: "Duelli di vermi nell’arena",
+  wa_loonpop: "Avventura in palloncino col soffiatore",
+  wa_calcumeter: "Calcolatrice, valute e unità",
+  wa_tagebuch: "Diario privato con capsula del tempo",
+  wa_nWeltgeschichte: "Storia del Mondo",
+  wa_nSchach: "Chess University",
+  wa_nTagebuch: "Daily Journal",
   partner: "Partner",
   du: "Tu",
   gast: "Ospite",
@@ -3748,6 +4305,64 @@ nl: {
   regeln: "📖 Regels",
   fortsetzen: "↩ Terug naar het lopende spel",
   statZeile: "Partijen: {p} · Gewonnen: {s}",
+  statistik: "Statistieken",
+  appTeilen: "App delen",
+  appTeilenText: "Speel Batak met mij – met tegenstanders uit het koffiehuis, een trainer en het dagblad:",
+  teilenDanke: "Bedankt voor het delen! 24 uur lang: trainer zonder video en geen reclame bij het openen.",
+  teilenSchon: "Bedankt voor het delen! De beloning krijg je één keer per dag.",
+  freiBis: "Trainer vrij en reclamevrij tot {zeit}",
+  statTitel: "Jouw statistieken",
+  statLeer: "Nog geen afgeronde partij. Speel een ronde!",
+  statSpielart: "Spelvorm",
+  statPartien: "Partijen",
+  statSiege: "Gewonnen",
+  statQuote: "Percentage",
+  statGesamt: "Totaal",
+  statRunden: "Gespeelde rondes: {n}",
+  statGebote: "Eigen biedingen gehaald: {ok} van {n} ({q} %)",
+  statHoechst: "Hoogste gehaalde bieding: {g}",
+  statBatar: "Batar: {n}",
+  statOnline: "Online partijen als gastheer: {n}",
+  statTag: "Dagblad gespeeld: {n} · beste resultaat: {p}",
+  statLieblings: "Vaakst verslagen: {name} ({n}×)",
+  statHinweis: "Geteld worden afgeronde partijen tegen de computer en online als gastheer. Alles blijft op je telefoon.",
+  rangliste: "Ranglijst",
+  ranglisteTitel: "Dagblad van {datum}",
+  ranglisteLeer: "Nog niemand. Wees de eerste!",
+  ranglisteProfil: "Voor de ranglijst heb je een online profiel nodig (naam en vriendencode). Dat maak je aan in het online-gedeelte.",
+  ranglisteMitmachen: "Profiel aanmaken",
+  ranglisteDein: "Jouw plaats: {p} van {n}",
+  ranglisteNochNicht: "Speel het dagblad van vandaag, dan sta je hier.",
+  ranglisteErster: "Alleen je eerste poging van de dag telt.",
+  ranglisteLaedt: "Ranglijst laden …",
+  admKnopf: "Meldingen afhandelen",
+  admTitel: "Gemelde spelers",
+  admLeer: "Geen open meldingen.",
+  admZeile: "Meldingen: {n} · melders: {m} · laatste {datum}",
+  admName: "Naam terugzetten",
+  admSperren: "Blokkeren",
+  admErledigt: "Afgehandeld",
+  admSperrenFrage: "{name} echt blokkeren? Het profiel kan daarna niet meer online spelen.",
+  admGesperrt: "geblokkeerd",
+  admOk: "Afgehandeld.",
+  profilGesperrt: "Dit profiel is na meldingen geblokkeerd.",
+  wa_titel: "Meer van WellApps",
+  wa_wellapps: "Al onze spellen gratis in je browser",
+  wa_mahjong: "Mahjong-solitaire, duels & Riichi",
+  wa_fixthemix: "Kleuren sorteren in de sapbar",
+  wa_anigosha: "Animequiz & duels",
+  wa_swaply: "Ruil slechte gewoontes voor goede",
+  wa_weltgeschichte: "Tijdperken, tijdlijn & quiz",
+  wa_watten: "Klassieke kaartspellen uit de Alpen",
+  wa_fullrep: "Training & voeding bijhouden",
+  wa_schach: "Schaken leren, puzzels & online partijen",
+  wa_wormattack: "Wormenduels in de arena",
+  wa_loonpop: "Ballonavontuur met een bladblazer",
+  wa_calcumeter: "Rekenmachine, valuta & eenheden",
+  wa_tagebuch: "Privédagboek met tijdcapsule",
+  wa_nWeltgeschichte: "Wereldgeschiedenis",
+  wa_nSchach: "Chess University",
+  wa_nTagebuch: "Daily Journal",
   partner: "Partner",
   du: "Jij",
   gast: "Gast",
@@ -4072,6 +4687,64 @@ pl: {
   regeln: "📖 Zasady",
   fortsetzen: "↩ Wróć do bieżącej partii",
   statZeile: "Partie: {p} · Wygrane: {s}",
+  statistik: "Statystyki",
+  appTeilen: "Udostępnij aplikację",
+  appTeilenText: "Zagraj ze mną w Batak – rywale z kawiarni, trener i rozdanie dnia:",
+  teilenDanke: "Dzięki za udostępnienie! Przez 24 godziny: trener bez wideo i brak reklam przy otwieraniu.",
+  teilenSchon: "Dzięki za udostępnienie! Nagroda jest raz dziennie.",
+  freiBis: "Trener za darmo i bez reklam do {zeit}",
+  statTitel: "Twoje statystyki",
+  statLeer: "Brak zakończonych partii. Zagraj rozdanie!",
+  statSpielart: "Odmiana",
+  statPartien: "Partie",
+  statSiege: "Wygrane",
+  statQuote: "Odsetek",
+  statGesamt: "Razem",
+  statRunden: "Rozegrane rozdania: {n}",
+  statGebote: "Własne licytacje spełnione: {ok} z {n} ({q} %)",
+  statHoechst: "Najwyższa spełniona licytacja: {g}",
+  statBatar: "Batar: {n}",
+  statOnline: "Partie online jako gospodarz: {n}",
+  statTag: "Rozdanie dnia zagrane: {n} · najlepszy wynik: {p}",
+  statLieblings: "Najczęściej pokonany: {name} ({n}×)",
+  statHinweis: "Liczą się zakończone partie z komputerem i online jako gospodarz. Wszystko zostaje na twoim telefonie.",
+  rangliste: "Ranking",
+  ranglisteTitel: "Rozdanie dnia z {datum}",
+  ranglisteLeer: "Jeszcze nikogo nie ma. Bądź pierwszy!",
+  ranglisteProfil: "Do rankingu potrzebujesz profilu online (nazwa i kod znajomego). Tworzy się go w części online.",
+  ranglisteMitmachen: "Utwórz profil",
+  ranglisteDein: "Twoje miejsce: {p} z {n}",
+  ranglisteNochNicht: "Zagraj dzisiejsze rozdanie, a pojawisz się tutaj.",
+  ranglisteErster: "Liczy się tylko pierwsza próba dnia.",
+  ranglisteLaedt: "Wczytywanie rankingu …",
+  admKnopf: "Obsłuż zgłoszenia",
+  admTitel: "Zgłoszeni gracze",
+  admLeer: "Brak otwartych zgłoszeń.",
+  admZeile: "Zgłoszenia: {n} · zgłaszający: {m} · ostatnie {datum}",
+  admName: "Przywróć nazwę",
+  admSperren: "Zablokuj konto",
+  admErledigt: "Załatwione",
+  admSperrenFrage: "Na pewno zablokować {name}? Profil nie będzie mógł już grać online.",
+  admGesperrt: "zablokowany",
+  admOk: "Załatwione.",
+  profilGesperrt: "Ten profil został zablokowany po zgłoszeniach.",
+  wa_titel: "Więcej od WellApps",
+  wa_wellapps: "Wszystkie nasze gry za darmo w przeglądarce",
+  wa_mahjong: "Pasjans mahjong, pojedynki i Riichi",
+  wa_fixthemix: "Sortowanie kolorów w barze z sokami",
+  wa_anigosha: "Quiz anime i pojedynki",
+  wa_swaply: "Zamień złe nawyki na dobre",
+  wa_weltgeschichte: "Epoki, oś czasu i quiz",
+  wa_watten: "Klasyczne alpejskie gry karciane",
+  wa_fullrep: "Dziennik treningu i diety",
+  wa_schach: "Nauka szachów, zadania i gry online",
+  wa_wormattack: "Pojedynki robaków na arenie",
+  wa_loonpop: "Przygoda balonu z dmuchawą do liści",
+  wa_calcumeter: "Kalkulator, waluty i jednostki",
+  wa_tagebuch: "Prywatny pamiętnik z kapsułą czasu",
+  wa_nWeltgeschichte: "Historia świata",
+  wa_nSchach: "Chess University",
+  wa_nTagebuch: "Daily Journal",
   partner: "Partner",
   du: "Ty",
   gast: "Gość",
@@ -4396,6 +5069,64 @@ ru: {
   regeln: "📖 Правила",
   fortsetzen: "↩ Вернуться к партии",
   statZeile: "Партий: {p} · Побед: {s}",
+  statistik: "Статистика",
+  appTeilen: "Поделиться приложением",
+  appTeilenText: "Сыграй со мной в батак – соперники из кофейни, тренер и раздача дня:",
+  teilenDanke: "Спасибо, что поделились! 24 часа: тренер без видео и без рекламы при открытии.",
+  teilenSchon: "Спасибо, что поделились! Награда даётся раз в день.",
+  freiBis: "Тренер бесплатно и без рекламы до {zeit}",
+  statTitel: "Твоя статистика",
+  statLeer: "Пока нет завершённых партий. Сыграй раздачу!",
+  statSpielart: "Вариант",
+  statPartien: "Партий",
+  statSiege: "Побед",
+  statQuote: "Доля",
+  statGesamt: "Всего",
+  statRunden: "Сыграно раздач: {n}",
+  statGebote: "Свои заявки выполнены: {ok} из {n} ({q} %)",
+  statHoechst: "Самая высокая выполненная заявка: {g}",
+  statBatar: "Батар: {n}",
+  statOnline: "Онлайн-партий в роли хозяина: {n}",
+  statTag: "Раздача дня сыграна: {n} · лучший результат: {p}",
+  statLieblings: "Чаще всего побеждён: {name} ({n}×)",
+  statHinweis: "Считаются завершённые партии против компьютера и онлайн в роли хозяина. Всё остаётся на твоём телефоне.",
+  rangliste: "Рейтинг",
+  ranglisteTitel: "Раздача дня за {datum}",
+  ranglisteLeer: "Пока никого нет. Будь первым!",
+  ranglisteProfil: "Для рейтинга нужен онлайн-профиль (имя и код друга). Он создаётся в разделе онлайн-игры.",
+  ranglisteMitmachen: "Создать профиль",
+  ranglisteDein: "Твоё место: {p} из {n}",
+  ranglisteNochNicht: "Сыграй сегодняшнюю раздачу, и ты появишься здесь.",
+  ranglisteErster: "Считается только первая попытка дня.",
+  ranglisteLaedt: "Загрузка рейтинга …",
+  admKnopf: "Разобрать жалобы",
+  admTitel: "Игроки с жалобами",
+  admLeer: "Открытых жалоб нет.",
+  admZeile: "Жалоб: {n} · пожаловались: {m} · последняя {datum}",
+  admName: "Сбросить имя",
+  admSperren: "Забанить",
+  admErledigt: "Готово",
+  admSperrenFrage: "Точно забанить {name}? Профиль больше не сможет играть онлайн.",
+  admGesperrt: "забанен",
+  admOk: "Готово.",
+  profilGesperrt: "Этот профиль заблокирован после жалоб.",
+  wa_titel: "Ещё от WellApps",
+  wa_wellapps: "Все наши игры бесплатно в браузере",
+  wa_mahjong: "Маджонг-пасьянс, дуэли и риичи",
+  wa_fixthemix: "Сортировка цветов в сок-баре",
+  wa_anigosha: "Аниме-викторина и дуэли",
+  wa_swaply: "Меняй вредные привычки на полезные",
+  wa_weltgeschichte: "Эпохи, лента времени и викторина",
+  wa_watten: "Классические альпийские карточные игры",
+  wa_fullrep: "Трекер тренировок и питания",
+  wa_schach: "Учись шахматам: задачи и партии онлайн",
+  wa_wormattack: "Дуэли червей на арене",
+  wa_loonpop: "Приключение воздушного шарика с воздуходувкой",
+  wa_calcumeter: "Калькулятор, валюты и единицы",
+  wa_tagebuch: "Личный дневник с капсулой времени",
+  wa_nWeltgeschichte: "Всемирная история",
+  wa_nSchach: "Chess University",
+  wa_nTagebuch: "Daily Journal",
   partner: "Партнёр",
   du: "Ты",
   gast: "Гость",
@@ -4712,7 +5443,15 @@ const CHAR = {}; for (const c of CHARAKTERE) CHAR[c.id] = c;
 const ICH_LOOK = { bild: "ich", bg: "#8a6a2a", haut: "#e2ad85", haar: "#3a2516", frisur: "kurz", hemd: "#1d6b45" };
 
 // Gesicht: gemaltes Porträt (bilder/figuren), darunter die eigene SVG-Zeichnung als Rückfall
-const gesicht = look => gezeichnet(look) + ((look || ICH_LOOK).bild ? `<img class="foto" src="bilder/figuren/${(look || ICH_LOOK).bild}.webp" alt="" onerror="this.remove()">` : "");
+// Stimmungs-Bilder (bilder/figuren/<id>-froh.webp, -sauer.webp) erst eintragen, wenn sie im Repo liegen.
+// Ohne Bild zeigt sich die Stimmung nur über Rahmen und Bewegung (CSS .froh / .sauer).
+const STIMMUNG_BILDER = new Set([]);
+const gesicht = (look, stimmung) => {
+  const b = (look || ICH_LOOK).bild;
+  const datei = b && stimmung && STIMMUNG_BILDER.has(b + "-" + stimmung) ? b + "-" + stimmung : b;
+  return gezeichnet(look) + (b ? `<img class="foto" src="bilder/figuren/${datei}.webp" alt="" onerror="this.remove()">` : "");
+};
+const STIMMUNG = { geschafft: "froh", spott: "froh", sieg: "froh", koz: "froh", batar: "sauer", verloren: "sauer" };
 function gezeichnet(look) {
   const L = look || ICH_LOOK;
   let s = `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="${L.bg}"/>`;
@@ -4995,13 +5734,20 @@ function rundeVorbei() {
       st.partien++; if (sg.includes(spiel.ich)) st.siege++;
       speicher.set("stats", st);
     }
+    if (!spiel.tag) zaehlePartie(R.r.modus, sg);
   }
+  if (!spiel.tag) zaehleRunde(R);
   if (spiel.tag) {
     const key = "tag_" + spiel.tag.datum;
     if (!speicher.get(key, null)) {
       const ich = spiel.ich;
       speicher.set(key, { punkte: R.punkte[ich], stiche: R.stiche[ich], gebot: R.bieter === ich ? R.gebot : 0, koz: R.koz,
         bieter: R.bieter, erfuellt: R.bieter === ich ? R.stiche[ich] >= R.gebot : null });
+      const st = statistik();
+      st.tag++; st.tagBest = st.tagBest === null ? R.punkte[ich] : Math.max(st.tagBest, R.punkte[ich]);
+      speicher.set("statistik", st);
+      speicher.set("tagOffen", { datum: spiel.tag.datum, punkte: R.punkte[ich], stiche: R.stiche[ich] });
+      tagNachsenden();
     }
   }
 }
@@ -5017,10 +5763,13 @@ function weiterRunde() {
 
 /* ---------- Sprechblasen ---------- */
 function sage(s, art, d, p) {
-  if (!spiel || spiel.sitze[s].typ !== "bot" || Math.random() > p) return;
+  if (!spiel || spiel.sitze[s].typ !== "bot") return;
   if (!CHAR[spiel.sitze[s].ch]) return;
+  // Freude und Ärger zeigt das Gesicht immer, die Sprechblase nur mit Wahrscheinlichkeit p
+  const still = Math.random() > p;
+  if (still && !STIMMUNG[art]) return;
   // Nur ein Verweis wird gemerkt und verschickt – jeder sieht den Spruch in seiner eigenen Sprache
-  app.sprueche.push({ id: ++app.sprId, s, art, i: (Math.random() * 1000) | 0, g: d.g });
+  app.sprueche.push({ id: ++app.sprId, s, art, i: (Math.random() * 1000) | 0, g: d.g, ...(still ? { still: 1 } : {}) });
   if (app.sprueche.length > 20) app.sprueche.shift();
 }
 function spruchText(v, sp) {
@@ -5117,7 +5866,12 @@ function render() {
   setHTML($("leisteMitte"), `${v.tag ? t("tagesBlatt") : t("rundeKopf", { modus: MODUS_NAME[v.modus], n: v.nr + 1, m: v.runden })}<br>${t("w_koz")} ${kozT}${ihale}`);
   $("trainerKnopf").classList.toggle("an", !!einst.trainer);
 
-  // Gegner
+  // Gegner (Stimmung aus den Sprüchen der letzten 2,9 s)
+  const stimmung = {};
+  for (const sp of v.sprueche || []) {
+    if (!app.gesehen[sp.id]) app.gesehen[sp.id] = jetzt;
+    if (STIMMUNG[sp.art] && jetzt - app.gesehen[sp.id] < 2900) stimmung[sp.s] = STIMMUNG[sp.art];
+  }
   for (let r = 1; r < 4; r++) {
     const s = (v.s + r) % 4;
     let info = "";
@@ -5126,7 +5880,7 @@ function render() {
     if (v.modus === "esli" && r === 2) info += ` <span class="marke team">${t("partner")}</span>`;
     const dran = v.am === s && v.phase !== "ende";
     $("s" + r).classList.toggle("dran", dran);
-    setHTML($("s" + r), `<div class="bild">${gesicht(lookVon(v, s))}</div>${v.geber === s ? `<span class="geberChip" title="${t("geber")}">${t("geberKurz")}</span>` : ""}
+    setHTML($("s" + r), `<div class="bild${stimmung[s] ? " " + stimmung[s] : ""}">${gesicht(lookVon(v, s), stimmung[s])}</div>${v.geber === s ? `<span class="geberChip" title="${t("geber")}">${t("geberKurz")}</span>` : ""}
       <div class="name">${esc(v.namen[s])}</div><div class="info">${info}</div>
       <div class="info"><span class="ruecken"></span> ${v.anzahl[s]}</div>`);
   }
@@ -5228,7 +5982,7 @@ function zeichneBlasen(v) {
   const letzte = {};
   for (const sp of aktiv) letzte[sp.s] = sp;
   const pos = { 1: "right:8px;bottom:calc(64% + 4px);border-bottom-right-radius:3px", 2: "left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 168px)", 3: "left:8px;bottom:calc(64% + 4px);border-bottom-left-radius:3px" };
-  setHTML(el, Object.values(letzte).filter(sp => rel(v, sp.s) > 0 && spruchText(v, sp)).map(sp => `<div class="blase" style="${pos[rel(v, sp.s)]}">${esc(spruchText(v, sp))}</div>`).join(""));
+  setHTML(el, Object.values(letzte).filter(sp => rel(v, sp.s) > 0 && !sp.still && spruchText(v, sp)).map(sp => `<div class="blase" style="${pos[rel(v, sp.s)]}">${esc(spruchText(v, sp))}</div>`).join(""));
   if (aktiv.length) { clearTimeout(app.blasenTimer); app.blasenTimer = setTimeout(render, 800); }
 }
 
@@ -5287,6 +6041,7 @@ function zeichneRundeEnde(v, an) {
     const erg = speicher.get("tag_" + v.tag, null);
     unten = `<div class="trainerZeile">${t("tagVom", { datum: datumText(v.tag) })}${erg ? `<br>${t("tagErgebnis", { p: vz(erg.punkte), t: erg.stiche })}` : ""}</div>
       <button class="gross" data-a="teilen">${t("teilen")}</button>
+      <button class="zweit" data-a="rangliste">🏆 ${t("rangliste")}</button>
       <div class="reihe"><button class="zweit" data-a="rueck">${t("rueckblick")}</button><button class="zweit" data-a="menu">${t("menu")}</button></div>`;
   } else if (v.vorbei) {
     const sg = v.sieger || [];
@@ -5430,6 +6185,7 @@ $("rundePanel").addEventListener("click", e => {
   else if (a === "menu") zumMenu();
   else if (a === "nochmal") nochmal();
   else if (a === "teilen") teileTag();
+  else if (a === "rangliste") oeffneRangliste(app.v && app.v.tag);
 });
 $("rueckPanel").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -5472,6 +6228,10 @@ function zeichneMenu() {
   const heute = speicher.get("tag_" + tagesDatum(), null);
   $("tagKnopf").innerHTML = ikonen(esc(t("tagesBlatt"))) + (heute ? " ✅" : "");
   zeige("fortsetzenKnopf", !!(spiel || app.modus === "gast") && app.modus !== "menu");
+  const frei = freiBis();
+  zeige("freiZeile", frei > Date.now());
+  if (frei > Date.now()) $("freiZeile").textContent = t("freiBis", { zeit: new Date(frei).toLocaleString(sprache, { weekday: "short", hour: "2-digit", minute: "2-digit" }) });
+  zeichneWellApps();
 }
 const menuWahl = (id, fn) => $(id).addEventListener("click", e => { const b = e.target.closest(".wahl"); if (b) { fn(b.dataset); merkeEinst(); zeichneMenu(); } });
 menuWahl("modusWahl", d => (einst.modus = d.m));
@@ -5484,6 +6244,9 @@ $("andereGegner").onclick = () => { einst.gegner = waehleGegner(zufallsSeed()); 
 $("spielenKnopf").onclick = () => starteLokal();
 $("tagKnopf").onclick = () => starteTag();
 $("regelKnopf").onclick = () => zeige("regelPanel", true);
+$("statKnopf").onclick = () => { zeichneStatistik(); zeige("statPanel", true); };
+$("teilenKnopf").onclick = () => appTeilen();
+$("admKnopf").onclick = () => { zeige("admPanel", true); ladeMeldungen(); };
 $("regelZurueck").onclick = () => zeige("regelPanel", false);
 $("fortsetzenKnopf").onclick = () => zeige("menuPanel", false);
 $("onlineKnopf").onclick = oeffneOnline;
@@ -5547,8 +6310,7 @@ function teileTag() {
   const zeile = e.bieter === v.s ? t(e.erfuellt ? "tagIhaleOk" : "tagIhaleBatar", { g: e.gebot, sym: SYM[e.koz] }) : e.bieter >= 0 ? t("tagGegen", { sym: SYM[e.koz] }) : "";
   const url = location.origin + location.pathname;
   const text = `${t("tagTeilenKopf", { datum })}\n${zeile}\n${t("tagStiche", { t: e.stiche, p: vz(e.punkte) })}\n${t("tagFrage")}`;
-  if (navigator.share) navigator.share({ title: "Kahvehane Batak", text, url }).catch(() => {});
-  else { try { navigator.clipboard.writeText(text + "\n" + url); hinweis(t("kopiert")); } catch { hinweis(text, 5000); } }
+  teile(text, url, "kopiert");
 }
 
 /* ================================================================
@@ -5789,6 +6551,7 @@ function zVerbinden() {
       const p = await zRoh({ k: "anmelden", id: Z.profil.id, geheim: Z.profil.geheim });
       if (p.k === "profil") zProfil(p);
       else if (p.f === "unbekannt") { Z.profil = null; speicher.set("profil", null); }
+      else if (p.f === "gesperrt") { Z.gesperrt = true; Z.aus = true; Z.versucht = true; try { ws.close(); } catch {} hinweis(t("profilGesperrt"), 3500); return zeichneOnline(); }
     }
     if (!Z.profil && !Z.geloescht) {
       let p = await zRoh({ k: "neu", name: einst.name || "Batak " + (1000 + ((Math.random() * 9000) | 0)) });
@@ -5800,6 +6563,7 @@ function zVerbinden() {
     if (Z.bereit) {
       if (Z.spielt) ws.send(JSON.stringify({ k: "status", spielt: true }));
       if (Z.freundCode) { const c = Z.freundCode; Z.freundCode = null; zFreundDazu(c); }
+      tagNachsenden();
     }
     zeichneOnline();
   };
@@ -5828,7 +6592,7 @@ const zFrag = m => Z.bereit ? zRoh(m) : Promise.resolve({ k: "fehler", f: "netz"
 setInterval(() => { if (Z.ws && Z.ws.readyState === 1) Z.ws.send("ping"); }, 25000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Z.profil && !Z.ws) { Z.versuch = 0; zVerbinden(); } });
 function zProfil(p) {
-  Z.profil = { id: p.id, name: p.name, code: p.code, geheim: p.geheim || (Z.profil && Z.profil.geheim) };
+  Z.profil = { id: p.id, name: p.name, code: p.code, geheim: p.geheim || (Z.profil && Z.profil.geheim), ...(p.admin ? { admin: true } : {}) };
   speicher.set("profil", Z.profil);
   if (einst.name !== p.name) { einst.name = p.name; merkeEinst(); if (document.activeElement !== $("nameFeld")) $("nameFeld").value = p.name; }
 }
@@ -5839,6 +6603,7 @@ function zNachricht(m) {
   else if (m.k === "gefunden") zGefunden(m);
   else if (m.k === "keiner") { Z.sucht = null; Z.keiner = true; zeichneOnline(); }
   else if (m.k === "geloescht") zGeloescht();
+  else if (m.k === "gesperrt") { Z.gesperrt = true; Z.aus = true; Z.bereit = false; hinweis(t("profilGesperrt"), 3500); zeichneOnline(); }
 }
 function zStatus(spielt) {
   if (Z.spielt === spielt) return;
@@ -5868,6 +6633,7 @@ function zeichneOnline() {
   setHTML($("schnellBereich"), s);
   let f = "";
   if (!Z.profil && Z.geloescht) f = `<button class="zweit" data-a="anlegen">${t("profilAnlegen")}</button>`;
+  else if (Z.gesperrt) f = `<div class="status err">${t("profilGesperrt")}</div>`;
   else if (!verbunden) f = `<div class="status ${Z.versucht ? "err" : ""}">${Z.versucht ? t("keinServer") : t("verbinde")}</div>`;
   else {
     const zt = { online: t("zOnline"), spielt: t("zSpielt"), aus: t("zAus") };
@@ -5879,6 +6645,7 @@ function zeichneOnline() {
   }
   setHTML($("freundeBereich"), f);
   $("profilLoeschen").classList.toggle("hidden", !Z.profil);
+  zeige("admKnopf", !!(Z.profil && Z.profil.admin && verbunden));
 }
 $("onlinePanel").addEventListener("click", e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
@@ -5914,8 +6681,7 @@ async function zFreundDazu(code) {
 function teileCode() {
   if (!Z.profil) return;
   const text = t("freundText", { code: Z.profil.code }), url = `${WEB}?freund=${Z.profil.code}`;
-  if (navigator.share) navigator.share({ title: "Kahvehane Batak", text, url }).catch(() => {});
-  else { try { navigator.clipboard.writeText(text + "\n" + url); hinweis(t("linkKopiert")); } catch { hinweis(url, 5000); } }
+  teile(text, url, "linkKopiert");
 }
 async function zSperre(art, id, name) {
   if (!id) return;
@@ -5962,6 +6728,186 @@ $("einladung").addEventListener("click", e => {
   if (app.net || spiel || app.v) zumMenu();
   oeffneOnline(); beitreten(String(m.tisch), true);
 });
+
+/* ================================================================
+   Teilen (natives Teilen-Menü der App, sonst Browser, sonst Zwischenablage)
+   ================================================================ */
+// Ergebnis: "geteilt", "kopiert" oder "" (abgebrochen/fehlgeschlagen)
+async function teile(text, url, kopiertText) {
+  const cap = window.Capacitor;
+  try {
+    if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.isPluginAvailable && cap.isPluginAvailable("Share")) {
+      await cap.registerPlugin("Share").share({ title: "Kahvehane Batak", text, url, dialogTitle: "Kahvehane Batak" });
+      return "geteilt";
+    }
+  } catch (e) { return ""; }
+  if (navigator.share) {
+    try { await navigator.share({ title: "Kahvehane Batak", text, url }); return "geteilt"; } catch (e) { if (e && e.name === "AbortError") return ""; }
+  }
+  try { await navigator.clipboard.writeText(text + "\n" + url); hinweis(t(kopiertText)); return "kopiert"; } catch (e) { hinweis(url, 5000); return ""; }
+}
+// App teilen: einmal am Tag 24 Stunden lang Trainer ohne Video und keine App-Start-Werbung.
+// Belohnt wird nur das Teilen selbst, nie eine Installation oder Bewertung (Store-Regeln).
+const freiBis = () => +speicher.get("freiBis", 0) || 0;
+const STORE_LINK = "https://kahvehane-batak.pages.dev/get.html";
+async function appTeilen() {
+  const erg = await teile(t("appTeilenText"), STORE_LINK, "linkKopiert");
+  if (!erg) return;
+  const heute = tagesDatum();
+  if (speicher.get("teilenTag", "") === heute) { hinweis(t("teilenSchon"), 2600); return; }
+  speicher.set("teilenTag", heute);
+  speicher.set("freiBis", Date.now() + 24 * 3600000);
+  hinweis(t("teilenDanke"), 3600); zeichneMenu(); if (app.v) render();
+}
+
+/* ================================================================
+   Statistik (nur auf dem Handy): fertige Partien gegen den Computer und als Gastgeber
+   ================================================================ */
+function statistik() {
+  return Object.assign({ modi: {}, runden: 0, gebote: 0, erfuellt: 0, hoechst: 0, batar: 0, online: 0, tag: 0, tagBest: null, besiegt: {} },
+    speicher.get("statistik", {}));
+}
+function zaehleRunde(R) {
+  const st = statistik(), ich = spiel.ich;
+  st.runden++;
+  if (R.bieter === ich) {
+    st.gebote++;
+    if (eigeneStiche(R.r.modus, R.stiche, ich) >= R.gebot) { st.erfuellt++; st.hoechst = Math.max(st.hoechst, R.gebot); } else st.batar++;
+  }
+  speicher.set("statistik", st);
+}
+function zaehlePartie(modus, sieger) {
+  const st = statistik(), ich = spiel.ich, gewonnen = sieger.includes(ich);
+  const m = st.modi[modus] || (st.modi[modus] = { p: 0, s: 0 });
+  m.p++; if (gewonnen) m.s++;
+  if (app.modus === "host") st.online++;
+  if (gewonnen) for (let i = 0; i < 4; i++) {
+    const s = spiel.sitze[i];
+    if (s.typ === "bot" && CHAR[s.ch] && !sieger.includes(i)) st.besiegt[s.ch] = (st.besiegt[s.ch] || 0) + 1;
+  }
+  speicher.set("statistik", st);
+}
+function zeichneStatistik() {
+  const st = statistik();
+  const pz = (s, p) => p ? Math.round(100 * s / p) + " %" : "–";
+  const zeilen = ["ihaleli", "esli", "kozmaca"].map(m => { const x = st.modi[m] || { p: 0, s: 0 }; return `<tr><td class="n">${MODUS_NAME[m]}</td><td>${x.p}</td><td>${x.s}</td><td>${pz(x.s, x.p)}</td></tr>`; });
+  const sum = ["ihaleli", "esli", "kozmaca"].reduce((a, m) => { const x = st.modi[m] || { p: 0, s: 0 }; return { p: a.p + x.p, s: a.s + x.s }; }, { p: 0, s: 0 });
+  const lieb = Object.entries(st.besiegt).sort((a, b) => b[1] - a[1])[0];
+  const punkte = [
+    st.runden ? t("statRunden", { n: st.runden }) : "",
+    st.gebote ? t("statGebote", { ok: st.erfuellt, n: st.gebote, q: Math.round(100 * st.erfuellt / st.gebote) }) : "",
+    st.hoechst ? t("statHoechst", { g: st.hoechst }) : "",
+    st.batar ? t("statBatar", { n: st.batar }) : "",
+    st.online ? t("statOnline", { n: st.online }) : "",
+    st.tag ? t("statTag", { n: st.tag, p: vz(st.tagBest) }) : "",
+    lieb && CHAR[lieb[0]] ? t("statLieblings", { name: esc(CHAR[lieb[0]].name), n: lieb[1] }) : "",
+  ].filter(Boolean);
+  setHTML($("statPanel"), `<h2>${t("statTitel")}</h2>
+    ${sum.p ? `<table class="tafel"><tr><th></th><th>${t("statPartien")}</th><th>${t("statSiege")}</th><th>${t("statQuote")}</th></tr>${zeilen.join("")}
+      <tr class="ich"><td class="n">${t("statGesamt")}</td><td>${sum.p}</td><td>${sum.s}</td><td>${pz(sum.s, sum.p)}</td></tr></table>` : `<div class="unter">${t("statLeer")}</div>`}
+    ${punkte.length ? `<ul class="statListe">${punkte.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
+    <button class="zweit" data-a="rangliste">🏆 ${t("rangliste")}</button>
+    <button class="gross" data-a="zu">${t("zurueck")}</button>
+    <div class="kleinLinks">${t("statHinweis")}</div>`);
+}
+$("statPanel").addEventListener("click", e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  if (b.dataset.a === "zu") zeige("statPanel", false);
+  else if (b.dataset.a === "rangliste") oeffneRangliste(tagesDatum());
+});
+
+/* ================================================================
+   Rangliste fürs Tages-Blatt (über die Zentrale; nur mit Online-Profil)
+   ================================================================ */
+async function tagNachsenden() {
+  const o = speicher.get("tagOffen", null);
+  if (!o || !Z.profil) return;
+  if (!Z.bereit) return zVerbinden();
+  const a = await zFrag({ k: "tagErgebnis", ...o });
+  if (a.k === "ok" || a.f === "daten") speicher.set("tagOffen", null);
+}
+async function bisVerbunden() {
+  if (!Z.bereit && Z.profil && !Z.gesperrt) { Z.aus = false; zVerbinden(); }
+  for (let i = 0; i < 40 && !Z.bereit && Z.profil && !Z.gesperrt; i++) await new Promise(r => setTimeout(r, 150));
+  return Z.bereit;
+}
+async function oeffneRangliste(datum) {
+  datum = datum || tagesDatum();
+  const el = $("ranglistePanel"), kopf = `<h2>🏆 ${t("ranglisteTitel", { datum: datumText(datum) })}</h2>`;
+  const zu = `<button class="gross" data-a="zu">${t("zurueck")}</button>`;
+  zeige("ranglistePanel", true);
+  if (!Z.profil) return setHTML(el, `${kopf}<div class="unter">${t("ranglisteProfil")}</div><button class="zweit" data-a="profil">${t("ranglisteMitmachen")}</button>${zu}`);
+  setHTML(el, `${kopf}<div class="unter">${t("ranglisteLaedt")}</div>${zu}`);
+  if (!await bisVerbunden()) return setHTML(el, `${kopf}<div class="status err">${t(Z.gesperrt ? "profilGesperrt" : "keinServer")}</div>${zu}`);
+  await tagNachsenden();
+  const a = await zFrag({ k: "tagListe", datum });
+  if (a.k !== "tagListe") return setHTML(el, `${kopf}<div class="status err">${t("keinServer")}</div>${zu}`);
+  const zeile = x => `<div class="rang${x.ich ? " ich" : ""}"><span class="nr">${x.platz}</span><bdi>${esc(x.name)}</bdi><small>${t("spStiche")}: ${x.stiche}</small><span class="pk ${x.punkte < 0 ? "minus" : "plus"}">${vz(x.punkte)}</span></div>`;
+  let liste = a.liste.length ? a.liste.map(zeile).join("") : `<div class="unter">${t("ranglisteLeer")}</div>`;
+  if (a.ich && a.ich.platz > a.liste.length) liste += `<div class="unter">…</div>` + zeile(a.ich);
+  const dein = a.ich ? t("ranglisteDein", { p: a.ich.platz, n: a.anzahl }) : t("ranglisteNochNicht");
+  setHTML(el, `${kopf}<div class="unter">${dein}</div>${liste}<div class="kleinLinks">${t("ranglisteErster")}</div>${zu}`);
+}
+$("ranglistePanel").addEventListener("click", e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  zeige("ranglistePanel", false);
+  if (b.dataset.a === "profil") { zeige("statPanel", false); oeffneOnline(); }
+});
+
+/* ================================================================
+   Meldungen bearbeiten (nur das Verwalter-Profil sieht den Knopf; der Server prüft es selbst)
+   ================================================================ */
+async function ladeMeldungen() {
+  const el = $("admPanel"), kopf = `<h2>${t("admTitel")}</h2>`, zu = `<button class="gross" data-a="zu">${t("zurueck")}</button>`;
+  setHTML(el, `${kopf}<div class="unter">…</div>${zu}`);
+  const a = await zFrag({ k: "admMeldungen" });
+  if (a.k !== "admMeldungen") return setHTML(el, `${kopf}<div class="status err">${t("keinServer")}</div>${zu}`);
+  const liste = a.liste.map(x => `<div class="admEintrag"><b><bdi>${esc(x.name || "?")}</bdi></b> <small>${esc(x.code || "")}</small>${x.gesperrt ? ` <span class="marke">${t("admGesperrt")}</span>` : ""}
+    <div>${t("admZeile", { n: x.n, m: x.melder, datum: new Date(x.zuletzt).toLocaleString(sprache, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) })}</div>
+    <div class="reihe"><button class="zweit" data-a="admName" data-id="${esc(x.id)}">${t("admName")}</button>
+      <button class="zweit" data-a="admSperren" data-id="${esc(x.id)}" data-n="${esc(x.name || "")}">${t("admSperren")}</button>
+      <button class="zweit" data-a="admErledigt" data-id="${esc(x.id)}">${t("admErledigt")}</button></div></div>`).join("");
+  setHTML(el, `${kopf}${liste || `<div class="unter">${t("admLeer")}</div>`}${zu}`);
+}
+$("admPanel").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const a = b.dataset.a;
+  if (a === "zu") return zeige("admPanel", false);
+  if (a === "admSperren" && !confirm(t("admSperrenFrage", { name: b.dataset.n }))) return;
+  const r = await zFrag({ k: a, id: b.dataset.id });
+  hinweis(r.k === "ok" ? t("admOk") : t("keinServer"), 1800);
+  ladeMeldungen();
+});
+
+/* ================================================================
+   Mehr von WellApps – die anderen eigenen Apps (Liste in allen Apps gleich, ohne die eigene)
+   ================================================================ */
+const WELLAPPS = [
+  { id: "wellapps", name: "WELLapps", url: "https://wellapps.app/" },
+  { id: "mahjong", name: "Mahjong Royale", ios: "6787721454", android: "com.mahjongroyale.app" },
+  { id: "fixthemix", name: "FixTheMix", ios: "6818787934", android: "at.gallab.fixthemix" },
+  { id: "anigosha", name: "Anigosha", ios: "6797757350", android: "at.gallab.animequiz" },
+  { id: "swaply", name: "Swaply", ios: "6787695557", android: "at.gallab.swaply" },
+  { id: "weltgeschichte", nameKey: "wa_nWeltgeschichte", ios: "6811862606", android: "de.almaz.weltgeschichte" },
+  { id: "watten", name: "Watten & Schnapsen", ios: "6800774882", android: "at.doppeldeutsch.karten" },
+  { id: "fullrep", name: "FullRep", ios: "6788461300", android: "at.gallab.mypeak" },
+  { id: "schach", nameKey: "wa_nSchach", ios: "6846095638", android: "at.gallab.schach" },
+  { id: "wormattack", name: "Worm Attack", ios: "6842128809", android: "io.github.almaz6380.wormattack" },
+  { id: "loonpop", name: "LoonPop", ios: "6818854983", android: "at.gallab.loonpop" },
+  { id: "calcumeter", name: "Calcumeter", ios: "6821628971", android: "com.almaz6380.calcumeter" },
+  { id: "tagebuch", nameKey: "wa_nTagebuch", android: "io.github.almaz6380.tagebuch" },
+];
+function aufApple() {
+  try { const cap = window.Capacitor; if (cap && cap.getPlatform && cap.getPlatform() === "ios") return true; } catch (e) {}
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function zeichneWellApps() {
+  const apple = aufApple();
+  const apps = WELLAPPS.filter(a => a.url || (apple ? a.ios : a.android));
+  const link = a => a.url || (apple ? `https://apps.apple.com/app/id${a.ios}` : `https://play.google.com/store/apps/details?id=${a.android}`);
+  setHTML($("wellappsBereich"), `<h3>${t("wa_titel")}</h3><div class="waListe">${apps.map(a => `<a class="waZeile" href="${link(a)}" target="_blank" rel="noopener">
+    <img src="bilder/wellapps/${a.id}.webp" alt="" loading="lazy"><span><b>${esc(a.nameKey ? t(a.nameKey) : a.name)}</b><small>${esc(t("wa_" + a.id))}</small></span></a>`).join("")}</div>`);
+}
 
 /* ================================================================
    Start
@@ -6055,7 +7001,7 @@ function werbungStart() {
 // App-Start-Werbung: weg = Zeitpunkt, an dem die App zuletzt aktiv war (0 = noch nie)
 async function werbungBeimOeffnen(weg) {
   const jetzt = Date.now(), a = W.appStart;
-  if (!W.an || !W.ids.appStart || !weg || jetzt - weg < W.pause || jetzt - wLies(W_APPSTART) < W.pause || app.net || W.praemie.offen) return false;
+  if (!W.an || !W.ids.appStart || !weg || freiBis() > jetzt || jetzt - weg < W.pause || jetzt - wLies(W_APPSTART) < W.pause || app.net || W.praemie.offen) return false;
   try {
     if (!a.bereit) {
       const geladen = await Promise.race([W.plugin.loadAppOpen({ adId: W.ids.appStart }).then(() => true, () => false),
@@ -6079,6 +7025,7 @@ function praemieLaden() {
 }
 // Trainer-Tipps zählen nur in Partien gegen den Computer in der App
 function trainerZaehlt() {
+  if (freiBis() > Date.now()) return false;
   if (!W.an || !W.ids || !W.ids.praemie || app.net || !spiel) return false;
   if (W.partie !== spiel) { W.partie = spiel; W.tipps = 0; W.frei = false; W.gemeldet = false; }
   return !W.frei;
@@ -6118,7 +7065,7 @@ function zurueckTaste(cap) {
   const App = W.app, offen = id => !$(id).classList.contains("hidden");
   App.addListener("backButton", () => {
     if (offen("sprachListe")) return zeige("sprachListe", false);
-    for (const id of ["regelPanel", "rueckPanel", "tafelPanel"]) if (offen(id)) { if (id === "rueckPanel") app.rk = null; return zeige(id, false); }
+    for (const id of ["ranglistePanel", "admPanel", "statPanel", "regelPanel", "rueckPanel", "tafelPanel"]) if (offen(id)) { if (id === "rueckPanel") app.rk = null; return zeige(id, false); }
     if (offen("onlinePanel")) return $("onlineZurueck").click();
     if (offen("lobbyPanel")) { const b = $("lobbyPanel").querySelector("button[data-a=weg]"); return b ? b.click() : zumMenu(); }
     if (offen("menuPanel")) return spiel || app.modus === "gast" ? zeige("menuPanel", false) : App.exitApp();
@@ -6138,7 +7085,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 
 window.BT = {
   app, einst, get spiel() { return spiel; }, Partie, Runde, sicht, botZug, erlaubt, bewerten, schaetzen, wertung, CHARAKTERE,
-  starteLokal, starteTag, weiterRunde, zumMenu, aktion, t, TEXTE, SPRACHEN, fehlendeTexte, spruchText, get sprache() { return sprache; }, Z, W, trainerGesperrt, werbungBeimOeffnen,
+  starteLokal, starteTag, weiterRunde, zumMenu, aktion, t, TEXTE, SPRACHEN, fehlendeTexte, spruchText, get sprache() { return sprache; }, Z, W, trainerGesperrt, werbungBeimOeffnen, zFrag, zVerbinden, statistik, freiBis,
   info() {
     const v = app.v;
     return { modus: app.modus, phase: v && v.phase, nr: v && v.nr, vorbei: v && v.vorbei, am: v && v.am, ich: v && v.s,

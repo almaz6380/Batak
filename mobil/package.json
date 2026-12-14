@@ -1,7 +1,7 @@
 {
   "name": "kahvehane-batak-mobil",
   "private": true,
-  "description": "App-H\u00fclle (Capacitor) f\u00fcr iPhone und Android \u2013 die Spieldateien liegen im Paket",
+  "description": "App-Hülle (Capacitor) für iPhone und Android – die Spieldateien liegen im Paket",
   "scripts": {
     "www": "node www-kopieren.js",
     "sync": "node www-kopieren.js && npx cap sync"
@@ -11,7 +11,8 @@
     "@capacitor/android": "8.6.2",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.2",
-    "@capacitor/ios": "8.6.2"
+    "@capacitor/ios": "8.6.2",
+    "@capacitor/share": "8.0.3"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.2"
