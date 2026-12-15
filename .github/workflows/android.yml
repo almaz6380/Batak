@@ -1,0 +1,59 @@
+# Android-App bauen, signieren und (auf Wunsch) zu Google Play hochladen – ohne Josefs Rechner.
+# Schlüssel: Secrets BATAK_KEYSTORE_BASE64 + BATAK_KEYSTORE_PASSWORD (Alias „upload“), erzeugt am 15.12.2026 vom
+# anigosha-Workflow „Batak Upload-Schluessel neu“. Play-Zugang: PLAY_SERVICE_ACCOUNT_JSON.
+# Nur von Hand (Actions → „Android“ → Run workflow). Standard: nur bauen (Probe), nichts hochladen.
+name: Android
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Zu Google Play hochladen (Produktion, an alle)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: android
+  cancel-in-progress: false
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Spieldateien einpacken
+        run: cd mobil && npm ci && node www-kopieren.js && npx cap sync android
+      - name: Signieren vorbereiten
+        env:
+          KS: ${{ secrets.BATAK_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.BATAK_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [ -n "$KS" ] && [ -n "$PW" ] || { echo "Secrets BATAK_KEYSTORE_BASE64 / BATAK_KEYSTORE_PASSWORD fehlen." >&2; exit 1; }
+          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=upload\nkeyPassword=%s\n' "$RUNNER_TEMP/upload.jks" "$PW" "$PW" > mobil/android/keystore.properties
+      - name: Bauen
+        run: |
+          cd mobil/android && chmod +x gradlew && ./gradlew --no-daemon bundleRelease
+          grep -m1 versionCode app/build.gradle
+          keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | grep -E "SHA256:" | head -1
+      - name: Zu Google Play hochladen
+        if: ${{ inputs.upload }}
+        env:
+          PLAY_KEY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          pip3 install --quiet pyjwt cryptography
+          printf '%s' "$PLAY_KEY_JSON" > "$RUNNER_TEMP/play.json"
+          PLAY_KEY="$RUNNER_TEMP/play.json" python3 werkzeug/play-upload.py --aab mobil/android/app/build/outputs/bundle/release/app-release.aab \
+            --track production --complete --notes-texte
+      - name: Aufräumen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks" "$RUNNER_TEMP/play.json" mobil/android/keystore.properties
