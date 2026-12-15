@@ -198,6 +198,9 @@ Android versionCode 5 (4 wurde nie hochgeladen), iOS-Build = Laufnummer + 100 (a
   SHA-256 `86:C7:C2:F2:…:71:A6`. Workflow **„Android“** (`.github/workflows/android.yml`) baut und signiert (Probelauf
   grün, vc5), mit `upload` → Play-Produktion an alle. **Erst hochladen, wenn Google die Zurücksetzung des
   Upload-Schlüssels bestätigt hat** (Josef hat das Zertifikat bekommen).
+  **Nachtrag 15.12.:** Der alte Upload-Schlüssel (SHA-256 `48:9F:…:D5:26`, Alias `upload`) existiert doch noch: Er lag
+  im Scratchpad der Sitzung vom 7.–11.12. und ist am 15.12. als Datei (`upload-key.jks` + Passwort) an Josef
+  gegangen. Falls Googles Zurücksetzung noch nicht durch ist, kann man mit ihm weiter hochladen. Nie ins Repo.
 
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):
