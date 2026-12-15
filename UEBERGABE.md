@@ -192,7 +192,12 @@ Android versionCode 5 (4 wurde nie hochgeladen), iOS-Build = Laufnummer + 100 (a
 - Datenschutzerklärung (de+en, Stand 15.12.) um Rangliste, Sperrliste und Teilen ergänzt. „Neu“-Texte in `store/texte/*.json`.
 - Geprüft: `sim`, `sprachen`, `ui`, `online local`/`server`, `werbung`, `freunde`, `server/test.js` (mit ADMIN_TEST) und neu
   `tests/extras.test.js` – alles im simulierten Handy und lokalen Worker. **Nicht** auf echten Handys, Server nicht deployt.
-- **Für Android fehlt ein Bauweg ohne Josefs Rechner:** Der Batak-Upload-Schlüssel liegt nicht als GitHub-Secret vor.
+- **Android-Bauweg (15.12.2026):** Der alte Upload-Schlüssel lag nur auf dem gelöschten Rechner der Sitzung vom 7.–11.12.
+  Neuer Schlüssel vom anigosha-Workflow „Batak Upload-Schluessel neu“ (`batak-schluessel-neu.yml`, braucht dort
+  `BATAK_TOKEN`), liegt nur als Batak-Secrets `BATAK_KEYSTORE_BASE64`/`BATAK_KEYSTORE_PASSWORD`, Alias `upload`,
+  SHA-256 `86:C7:C2:F2:…:71:A6`. Workflow **„Android“** (`.github/workflows/android.yml`) baut und signiert (Probelauf
+  grün, vc5), mit `upload` → Play-Produktion an alle. **Erst hochladen, wenn Google die Zurücksetzung des
+  Upload-Schlüssels bestätigt hat** (Josef hat das Zertifikat bekommen).
 
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):

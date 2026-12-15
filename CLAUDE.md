@@ -149,6 +149,8 @@ rund 80 %. Eşli, Team Stufe 5 gegen Team Stufe 2: +1,8. **Ob die Stufen für Me
   ```
 - Veröffentlichen auf Cloudflare: `werkzeug/pages-deploy.sh` (braucht `CLOUDFLARE_ACCOUNT_ID`; das Token setzt der
   Proxy ein, `CLOUDFLARE_API_TOKEN=dummy`). Nach jeder Änderung an der App beides: push auf `main` **und** deploy.
+- **Android auf GitHub:** Workflow „Android“ (Run workflow, `upload` an = Play-Produktion an alle), Schlüssel aus den
+  Secrets `BATAK_KEYSTORE_*` (seit 15.12.2026, neuer Upload-Schlüssel). Lokal wie folgt:
 - Android-Paket: `cd mobil && npm ci && node www-kopieren.js && npx cap sync android`, dann in `mobil/android`
   `./gradlew bundleRelease` (JDK 21, Android-SDK platform 36). Signiert wird über `mobil/android/keystore.properties`
   (nie ins Repo; Upload-Schlüssel hat der User). `versionCode` in `mobil/android/app/build.gradle` bei jedem Upload hochzählen.
