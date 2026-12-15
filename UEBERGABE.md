@@ -159,7 +159,13 @@ User: „Mach du das! Bei meiner Planetenapp hast du das auch alles gemacht!!“
   play,ios69`). Play: ar, fa, fr-FR, es-ES, it-IT, nl-NL, pl-PL, ru-RU. Apple: ar-SA, fr-FR, es-ES, it, nl-NL, pl, ru
   (Apple hat kein Persisch). Kurdisch gibt es in keinem der beiden Stores als Eintragssprache.
 
-## Version 1.1 (14./15.12.2026, Branch `claude/zealous-planck-ix3dj2`, NICHT ausgeliefert)
+## Version 1.1 (14./15.12.2026)
+**Ausgeliefert 15.12.2026 (Josefs „Ja“):** Worker + Pages deployt (`CLOUDFLARE_ACCOUNT_ID=786a5c47bdc8bbd933efe2763b957d70`
+– die Variable der Umgebung zeigt auf ein anderes Konto, damit scheitert `wrangler deploy` mit „Authentication error“),
+`main` gepusht (GitHub Pages, sw v11). iPhone 1.1.0 / Build 104 (anigosha „Batak iPhone“ Lauf 4) eingereicht,
+WAITING_FOR_REVIEW. **Offen:** Android (Upload-Schlüssel fehlt als Secret), `ADMIN_CODES` (Josefs Freundescode),
+Apple „App-Datenschutz“ und Play „Datensicherheit“ um Spielergebnisse ergänzen (von Hand), Gemini-Bilder für die Gesichter.
+ASC aus der Sitzung: `ASC_KEY_P8` liegt base64-kodiert in der Umgebung, vor `werkzeug/asc.py` dekodieren.
 User-Wahl: Meldungen in der App bearbeiten, „Mehr von WellApps“, Statistik, Rangliste fürs Tages-Blatt,
 Gesichtsausdrücke, App teilen (Belohnung: 24 h Trainer frei UND keine App-Start-Werbung). Versionen: 1.1.0,
 Android versionCode 5 (4 wurde nie hochgeladen), iOS-Build = Laufnummer + 100 (anigosha „Batak iPhone“).
