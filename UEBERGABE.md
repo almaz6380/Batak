@@ -201,6 +201,12 @@ Android versionCode 5 (4 wurde nie hochgeladen), iOS-Build = Laufnummer + 100 (a
   **Nachtrag 15.12.:** Der alte Upload-Schlüssel (SHA-256 `48:9F:…:D5:26`, Alias `upload`) existiert doch noch: Er lag
   im Scratchpad der Sitzung vom 7.–11.12. und ist am 15.12. als Datei (`upload-key.jks` + Passwort) an Josef
   gegangen. Falls Googles Zurücksetzung noch nicht durch ist, kann man mit ihm weiter hochladen. Nie ins Repo.
+- **Android 1.1.0 / vc5 ausgeliefert (17.12.2026):** in der Play-Produktion an alle, Versionshinweise in 11 Sprachen,
+  signiert mit dem neuen Schlüssel (SHA-256 `86:C7:…:71:A6`, von Google seit 17.12. 15:16 angenommen).
+  ⚠ Im Batak-Repo fehlt das Secret `PLAY_SERVICE_ACCOUNT_JSON` (Workflow „Android“ mit `upload` brach mit leerem
+  Zugang ab). Deshalb legt der Workflow das signierte AAB jetzt als Artefakt `batak-aab` ab; hochgeladen wurde es aus der
+  Sitzung mit `werkzeug/play-upload.py` (Zugang dort als Umgebungsvariable). Dauerhaft: anigosha-Workflow
+  „Schluessel nach Batak“ einmal laufen lassen (Josef oder mit seiner Freigabe), dann geht `upload=true` direkt.
 
 ## Stand
 Alles oben Genannte ist gebaut und automatisch getestet (siehe `CLAUDE.md`, Abschnitt Arbeitsweise):
