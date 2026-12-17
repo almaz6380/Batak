@@ -44,6 +44,14 @@ jobs:
           cd mobil/android && chmod +x gradlew && ./gradlew --no-daemon bundleRelease
           grep -m1 versionCode app/build.gradle
           keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | grep -E "SHA256:" | head -1
+      # Signiertes Paket zum Herunterladen (z. B. wenn der Play-Zugang hier fehlt und aus der Sitzung hochgeladen wird).
+      - name: Paket ablegen
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: batak-aab
+          path: mobil/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 2
       - name: Zu Google Play hochladen
         if: ${{ inputs.upload }}
         env:
